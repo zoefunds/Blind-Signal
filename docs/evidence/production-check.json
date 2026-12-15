@@ -1,0 +1,11 @@
+{
+  "frontend": "https://blind-signal.vercel.app/marketplace",
+  "browser": "Playwright Chromium, 390x844",
+  "serviceCardsFromAPI": 3,
+  "horizontalOverflow": false,
+  "pageErrors": [],
+  "apiReadinessUrl": "https://blind-signal-api.vercel.app/readyz",
+  "apiStatus": 200,
+  "apiBody": {"ready": true, "network": "testnet", "indexLagLedgers": 82, "asOfLedger": 6269481},
+  "scope": "Single observed production read check; not a wallet-signing or continuous-uptime test"
+}
