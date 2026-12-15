@@ -1,0 +1,25 @@
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { Address } from '@stellar/stellar-sdk';
+import { randomBytes } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { identity, Operation, submit, scValToNative, network, json, read, nativeToScVal as sc, SAC, NETWORK, RPC_URL } from './testnet-lib.mjs';
+import { hash } from '../packages/zk/encoding.mjs';
+const kp=identity('deployer');
+mkdirSync('deployments',{recursive:true});
+if(existsSync('deployments/testnet.json'))throw new Error('Deployment exists: verify rather than replace');
+const verifier=JSON.parse(readFileSync('docs/evidence/verifier-deployment.json'));
+const vkHash=Buffer.from(await read(kp,verifier.id,'vk_hash'));
+if(vkHash.toString('hex')!==hash(readFileSync('circuits/build/verification_key.json')))throw new Error('VK_MISMATCH');
+const wasm=readFileSync('contracts/target/wasm32v1-none/release/blindsignal_protocol.wasm');
+const upload=await submit(kp,Operation.uploadContractWasm({wasm}),'protocol-upload');
+let domain;
+if(existsSync('docs/evidence/deployment-domain.json'))domain=JSON.parse(readFileSync('docs/evidence/deployment-domain.json')).domain;
+else {domain=randomBytes(32).toString('hex');json('docs/evidence/deployment-domain.json',{domain});}
+const treasury=identity('treasury').publicKey();
+const deployed=await submit(kp,Operation.createCustomContract({address:Address.fromString(kp.publicKey()),wasmHash:scValToNative(upload.returnValue),constructorArgs:[sc(Buffer.from(domain,'hex')),sc(Address.fromString(verifier.id)),sc(vkHash),sc(Address.fromString(treasury))]}),'protocol-deploy');
+const protocolId=scValToNative(deployed.returnValue);
+const config=await read(kp,protocolId,'get_config');
+if(config.asset!==SAC||config.verifier!==verifier.id||config.fee_bps!==200)throw new Error('CONFIG_MISMATCH');
+const manifest={schemaVersion:1,network:'testnet',networkPassphrase:NETWORK,networkPassphraseHash:hash(Buffer.from(NETWORK)),deploymentId:domain,protocolVersion:(await network()).protocolVersion,rpcUrl:RPC_URL,horizonUrl:'https://horizon-testnet.stellar.org',deploymentLedger:deployed.ledger,deploymentTime:deployed.createdAt,gitCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),protocolId,verifierId:verifier.id,protocolWasmSha256:hash(wasm),verifierWasmSha256:verifier.wasmHash,circuit:'threshold_sum_v1',circuitVersion:1,vkHash:vkHash.toString('hex'),artifacts:JSON.parse(readFileSync('circuits/artifacts.manifest.json')),asset:{code:'USDC',issuer:'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',sac:SAC,decimals:7},feeBps:200,treasury,transactions:{protocol:JSON.parse(readFileSync('docs/evidence/protocol-deploy.json')).hash,verifier:JSON.parse(readFileSync('docs/evidence/verifier-deploy.json')).hash},explorerBase:'https://stellar.expert/explorer/testnet',publicDemoServiceIds:[]};
+json('deployments/testnet.json',manifest);
+console.log('Deployed immutable protocol:',protocolId);

@@ -1,0 +1,10 @@
+{
+  "hash": "c4aef61326d8add75adb814b238e01260e96cc17cc9bc292af5b52631cea25ee",
+  "label": "smoke-b6e6d34d22-revenue-yes-settle",
+  "status": "SUCCESS",
+  "ledger": 6268835,
+  "createdAt": "1797367828",
+  "minResourceFee": "68241",
+  "resultXdr": "AAAAAAAA5VQAAAAAAAAAAQAAAAAAAAAYAAAAAOTyWy3B6TK2pj1yAc9ve53qY8yyZfHXA3eEMf/vUDaYAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

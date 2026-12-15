@@ -13,3 +13,4 @@ coverage/
 .next/
 .vercel/
 **/test_snapshots/
+.vercel

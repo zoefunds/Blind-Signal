@@ -1,0 +1,404 @@
+{
+  "run": "b6e6d34d22",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "cases": [
+    {
+      "name": "inventory-yes-fund",
+      "status": "PASS",
+      "jobId": "1",
+      "before": {
+        "buyer": "195000000",
+        "provider": "4900000",
+        "treasury": "100000",
+        "escrow": "0"
+      },
+      "after": {
+        "buyer": "190000000",
+        "provider": "4900000",
+        "treasury": "100000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "inventory-yes-invalid-proof",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #12)",
+      "balances": {
+        "buyer": "190000000",
+        "provider": "4900000",
+        "treasury": "100000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "inventory-yes-settlement",
+      "status": "PASS",
+      "jobId": "1",
+      "expected": true,
+      "provingMs": 800,
+      "before": {
+        "buyer": "190000000",
+        "provider": "4900000",
+        "treasury": "100000",
+        "escrow": "5000000"
+      },
+      "after": {
+        "buyer": "190000000",
+        "provider": "9800000",
+        "treasury": "200000",
+        "escrow": "0"
+      },
+      "digest": "799cf51c1c643f27322978aaa56bf0b6efd1f463aa6657a78906a2d1aea288e2"
+    },
+    {
+      "name": "inventory-yes-replay",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #9)",
+      "balances": {
+        "buyer": "190000000",
+        "provider": "9800000",
+        "treasury": "200000",
+        "escrow": "0"
+      }
+    },
+    {
+      "name": "inventory-no-fund",
+      "status": "PASS",
+      "jobId": "2",
+      "before": {
+        "buyer": "190000000",
+        "provider": "9800000",
+        "treasury": "200000",
+        "escrow": "0"
+      },
+      "after": {
+        "buyer": "185000000",
+        "provider": "9800000",
+        "treasury": "200000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "inventory-no-invalid-proof",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #12)",
+      "balances": {
+        "buyer": "185000000",
+        "provider": "9800000",
+        "treasury": "200000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "inventory-no-settlement",
+      "status": "PASS",
+      "jobId": "2",
+      "expected": false,
+      "provingMs": 566,
+      "before": {
+        "buyer": "185000000",
+        "provider": "9800000",
+        "treasury": "200000",
+        "escrow": "5000000"
+      },
+      "after": {
+        "buyer": "185000000",
+        "provider": "14700000",
+        "treasury": "300000",
+        "escrow": "0"
+      },
+      "digest": "8794c5c8467b10bf6de408deb6cc579f4e3ddf954ac3df5f8b14b6c68159c54a"
+    },
+    {
+      "name": "inventory-no-replay",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #9)",
+      "balances": {
+        "buyer": "185000000",
+        "provider": "14700000",
+        "treasury": "300000",
+        "escrow": "0"
+      }
+    },
+    {
+      "name": "revenue-yes-fund",
+      "status": "PASS",
+      "jobId": "3",
+      "before": {
+        "buyer": "185000000",
+        "provider": "14700000",
+        "treasury": "300000",
+        "escrow": "0"
+      },
+      "after": {
+        "buyer": "180000000",
+        "provider": "14700000",
+        "treasury": "300000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "revenue-yes-invalid-proof",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #12)",
+      "balances": {
+        "buyer": "180000000",
+        "provider": "14700000",
+        "treasury": "300000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "revenue-yes-settlement",
+      "status": "PASS",
+      "jobId": "3",
+      "expected": true,
+      "provingMs": 650,
+      "before": {
+        "buyer": "180000000",
+        "provider": "14700000",
+        "treasury": "300000",
+        "escrow": "5000000"
+      },
+      "after": {
+        "buyer": "180000000",
+        "provider": "19600000",
+        "treasury": "400000",
+        "escrow": "0"
+      },
+      "digest": "2110960f9d178553df76e6ffe45ad6e8be764b8d6a896603d7865619a1b0ac1d"
+    },
+    {
+      "name": "revenue-yes-replay",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #9)",
+      "balances": {
+        "buyer": "180000000",
+        "provider": "19600000",
+        "treasury": "400000",
+        "escrow": "0"
+      }
+    },
+    {
+      "name": "revenue-no-fund",
+      "status": "PASS",
+      "jobId": "4",
+      "before": {
+        "buyer": "180000000",
+        "provider": "19600000",
+        "treasury": "400000",
+        "escrow": "0"
+      },
+      "after": {
+        "buyer": "175000000",
+        "provider": "19600000",
+        "treasury": "400000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "revenue-no-invalid-proof",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #12)",
+      "balances": {
+        "buyer": "175000000",
+        "provider": "19600000",
+        "treasury": "400000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "revenue-no-settlement",
+      "status": "PASS",
+      "jobId": "4",
+      "expected": false,
+      "provingMs": 595,
+      "before": {
+        "buyer": "175000000",
+        "provider": "19600000",
+        "treasury": "400000",
+        "escrow": "5000000"
+      },
+      "after": {
+        "buyer": "175000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "0"
+      },
+      "digest": "aba41e97f0d3aa6d4a42c4db69f1dd81da51dc118ffdd9a5a614566768bb6b37"
+    },
+    {
+      "name": "revenue-no-replay",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #9)",
+      "balances": {
+        "buyer": "175000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "0"
+      }
+    },
+    {
+      "name": "early-refund",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #11)",
+      "balances": {
+        "buyer": "170000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "5000000"
+      }
+    },
+    {
+      "name": "full-direct-refund",
+      "status": "PASS",
+      "jobId": "5",
+      "before": {
+        "buyer": "170000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "5000000"
+      },
+      "after": {
+        "buyer": "175000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "0"
+      }
+    },
+    {
+      "name": "vault-deposit",
+      "status": "PASS",
+      "vaultId": "1",
+      "vault": {
+        "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+        "allowed": [
+          "1",
+          "3"
+        ],
+        "available": "20000000",
+        "expires_at": "1797371528",
+        "gross_cap": "15000000",
+        "gross_reserved_ever": "0",
+        "id": "1",
+        "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+        "pending": "0",
+        "per_job_max": "5000000",
+        "revoked": false
+      }
+    },
+    {
+      "name": "agent-per-job-limit",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #17)",
+      "balances": {
+        "buyer": "155000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "20000000"
+      }
+    },
+    {
+      "name": "agent-service-denied",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #16)",
+      "balances": {
+        "buyer": "155000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "20000000"
+      }
+    },
+    {
+      "name": "agent-invalid-proof",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #12)",
+      "balances": {
+        "buyer": "155000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "20000000"
+      }
+    },
+    {
+      "name": "agent-settlement",
+      "status": "PASS",
+      "jobId": "6",
+      "expected": true,
+      "provingMs": 1029,
+      "before": {
+        "buyer": "155000000",
+        "provider": "24500000",
+        "treasury": "500000",
+        "escrow": "20000000"
+      },
+      "after": {
+        "buyer": "155000000",
+        "provider": "29400000",
+        "treasury": "600000",
+        "escrow": "15000000"
+      },
+      "digest": "38d16c26eed2be5505055832a16a5c18d852bea50975387fdd2dfd22e1cd7418"
+    },
+    {
+      "name": "agent-replay",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #9)",
+      "balances": {
+        "buyer": "155000000",
+        "provider": "29400000",
+        "treasury": "600000",
+        "escrow": "15000000"
+      }
+    },
+    {
+      "name": "revoked-agent",
+      "status": "PASS",
+      "kind": "SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION",
+      "error": "HostError: Error(Contract, #14)",
+      "balances": {
+        "buyer": "155000000",
+        "provider": "29400000",
+        "treasury": "600000",
+        "escrow": "15000000"
+      }
+    },
+    {
+      "name": "vault-refund-keeps-gross",
+      "status": "PASS",
+      "vault": {
+        "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+        "allowed": [
+          "1",
+          "3"
+        ],
+        "available": "15000000",
+        "expires_at": "1797371528",
+        "gross_cap": "15000000",
+        "gross_reserved_ever": "10000000",
+        "id": "1",
+        "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+        "pending": "0",
+        "per_job_max": "5000000",
+        "revoked": true
+      }
+    },
+    {
+      "name": "owner-recovery-after-revoke",
+      "status": "PASS"
+    }
+  ]
+}

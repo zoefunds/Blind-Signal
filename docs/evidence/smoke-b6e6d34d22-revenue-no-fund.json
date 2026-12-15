@@ -1,0 +1,10 @@
+{
+  "hash": "03f7b5cbfb2cfe6dea7ad81619ceea549b989225ace61fb8f8a5e0452b2b963d",
+  "label": "smoke-b6e6d34d22-revenue-no-fund",
+  "status": "SUCCESS",
+  "ledger": 6268839,
+  "createdAt": "1797367848",
+  "minResourceFee": "587523",
+  "resultXdr": "AAAAAAAHwfoAAAAAAAAAAQAAAAAAAAAYAAAAAKBooMdLUVBd6nzpsMGQrQpkgS8U5GD7ePA5FV1sL1L/AAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAE"
+}

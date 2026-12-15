@@ -1,0 +1,10 @@
+{
+  "hash": "2f92b8a6fe45420ef8dc59841c87f5fb899b10689d9fbf60b0a7a885469c7173",
+  "label": "smoke-b6e6d34d22-revenue-yes-fund",
+  "status": "SUCCESS",
+  "ledger": 6268832,
+  "createdAt": "1797367813",
+  "minResourceFee": "587523",
+  "resultXdr": "AAAAAAAHwfoAAAAAAAAAAQAAAAAAAAAYAAAAAFC+u/JOVjctrQYz4TtscEx13Sv6swGvYWSDxjStmt/YAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAD"
+}

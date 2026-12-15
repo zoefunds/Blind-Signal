@@ -1,0 +1,10 @@
+{
+  "hash": "d8e40be07e8233196b9fa3414d8777e429439d32ec15524610d21b39499ce456",
+  "label": "smoke-b6e6d34d22-inventory-no-settle",
+  "status": "SUCCESS",
+  "ledger": 6268829,
+  "createdAt": "1797367798",
+  "minResourceFee": "68240",
+  "resultXdr": "AAAAAAAA5VMAAAAAAAAAAQAAAAAAAAAYAAAAAK8RirPoxgRC/7NhwloqzHYbnFu+tESVONv9BocRmpukAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

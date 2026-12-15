@@ -1,0 +1,10 @@
+{
+  "hash": "1fa4f0f062a9c117b7e13394c37fbf5b1d7d09f858eb337b0d4025171d71e417",
+  "label": "smoke-b6e6d34d22-vault",
+  "status": "SUCCESS",
+  "ledger": 6268857,
+  "createdAt": "1797367938",
+  "minResourceFee": "255532",
+  "resultXdr": "AAAAAAADWcoAAAAAAAAAAQAAAAAAAAAYAAAAACHX/9xmECUVzGcu18L5MbttSyyJKp0oPIDxI75LV4AdAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAB"
+}

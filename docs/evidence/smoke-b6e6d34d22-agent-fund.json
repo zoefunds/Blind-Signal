@@ -1,0 +1,10 @@
+{
+  "hash": "623bc160a3b9c1cc667f45a5dd5ef667d608e053c2deb435f5a34bac7b5d4b6f",
+  "label": "smoke-b6e6d34d22-agent-fund",
+  "status": "SUCCESS",
+  "ledger": 6268862,
+  "createdAt": "1797367963",
+  "minResourceFee": "607938",
+  "resultXdr": "AAAAAAAIBeUAAAAAAAAAAQAAAAAAAAAYAAAAAJW87aRoDDEi2CuXRMSt+l4gg/ao2084uATzFgYqiGp7AAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAG"
+}

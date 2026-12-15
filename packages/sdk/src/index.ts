@@ -1,0 +1,44 @@
+import {Address,Contract,TransactionBuilder,rpc,nativeToScVal,scValToNative,type Transaction} from '@stellar/stellar-sdk';
+import {Client} from '../../contracts/src/client.js';
+import type {Job,Vault,Service,Snapshot,Quote,Config,Counters,Accounting} from '../../contracts/src/types.js';
+import {parseDeployment,NETWORK,SAC,type Deployment} from '../../config/src/index.js';
+export * from '../../contracts/src/types.js';
+export type Signer={publicKey:string;networkPassphrase:string;signTransaction:(xdr:string)=>Promise<string>};
+export type TxResult<T>={hash:string;status:'SUCCESS';ledger:number;result:T}|{hash:string;status:'PENDING'};
+export const MUTATIONS=['register_provider','update_provider','create_service','update_service_price','set_service_active','publish_snapshot','create_direct_job','create_vault','deposit_vault','withdraw_vault','revoke_vault','create_agent_job','settle_job','refund_job'] as const;
+export type Mutation=typeof MUTATIONS[number];
+export class BlindSignalClient {
+  readonly deployment:Deployment;readonly server:rpc.Server;readonly abi:Client;
+  constructor(manifest:unknown,readonly signer?:Signer){this.deployment=parseDeployment(manifest);this.server=new rpc.Server(this.deployment.rpcUrl);this.abi=new Client({contractId:this.deployment.protocolId,rpcUrl:this.deployment.rpcUrl,networkPassphrase:NETWORK});}
+  async assertNetwork(){const n=await this.server.getNetwork();if(n.passphrase!==NETWORK||Number(n.protocolVersion)<25)throw new Error('WRONG_NETWORK');if(this.signer&&this.signer.networkPassphrase!==NETWORK)throw new Error('WRONG_NETWORK');}
+  async transaction(method:string,args:object={},source=this.signer?.publicKey??this.deployment.readSource){await this.assertNetwork();return new TransactionBuilder(await this.server.getAccount(source),{fee:'1000',networkPassphrase:NETWORK}).addOperation(new Contract(this.deployment.protocolId).call(method,...this.abi.spec.funcArgsToScVals(method,args))).setTimeout(180).build();}
+  async read<T>(method:string,args:object={}):Promise<T>{if(!method.startsWith('get_'))throw new Error('READ_ONLY_METHOD');const sim=await this.server.simulateTransaction(await this.transaction(method,args));if(!rpc.Api.isSimulationSuccess(sim))throw new Error(`CHAIN_READ_FAILED:${sim.error??'restore required'}`);return this.abi.spec.funcResToNative(method,sim.result!.retval) as T;}
+  getConfig(){return this.read<Config>('get_config');}getCounters(){return this.read<Counters>('get_counters');}getAccounting(){return this.read<Accounting>('get_accounting');}
+  getService(id:bigint){return this.read<Service>('get_service',{id});}getJob(id:bigint){return this.read<Job>('get_job',{id});}getVault(id:bigint){return this.read<Vault>('get_vault',{id});}
+  getSnapshot(id:bigint,version:bigint){return this.read<Snapshot>('get_snapshot',{id,version});}
+  async verifyDeployment(){await this.assertNetwork();const c=await this.getConfig();if(c.asset!==SAC||c.verifier!==this.deployment.verifierId||c.treasury!==this.deployment.treasury||c.fee_bps!==200||hex(c.vk_hash)!==this.deployment.vkHash||hex(c.domain)!==this.deployment.deploymentId)throw new Error('DEPLOYMENT_RESET_OR_MISMATCH');return c;}
+  async ledger(){const l=await this.server.getLatestLedger();const res=await fetch(`${this.deployment.horizonUrl}/ledgers/${l.sequence}`,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw new Error('RPC_UNAVAILABLE');const data=await res.json() as {closed_at:string};return {sequence:l.sequence,timestamp:BigInt(Math.floor(Date.parse(data.closed_at)/1000))};}
+  async quote(id:bigint,threshold:bigint):Promise<Quote & {expiresAt:bigint;fee:bigint;payout:bigint;asOfLedger:number}>{
+    await this.verifyDeployment();const service=await this.getService(id);if(!service.active||service.latest===0n)throw new Error('SERVICE_INACTIVE');
+    if(!service.terms.thresholds.includes(threshold))throw new Error('THRESHOLD_NOT_ALLOWED');
+    const snapshot=await this.getSnapshot(id,service.latest),ledger=await this.ledger();const expiresAt=[ledger.timestamp+service.terms.timeout,snapshot.data.observed_at+service.terms.max_age].reduce((a,b)=>a<b?a:b);
+    if(expiresAt<ledger.timestamp+30n)throw new Error('SNAPSHOT_TOO_OLD');const fee=service.terms.price*200n/10000n;
+    return {service_id:id,snapshot_version:service.latest,root:snapshot.data.root,scope_tag:service.scope_tag,template_id:service.terms.template_id,threshold,price:service.terms.price,valid_until:ledger.timestamp+120n,expiresAt,fee,payout:service.terms.price-fee,asOfLedger:ledger.sequence};
+  }
+  async buildMutation(method:Mutation,args:object,source:string){if(!MUTATIONS.includes(method))throw new Error('METHOD_DENIED');await this.verifyDeployment();const tx=await this.transaction(method,args,source);const sim=await this.server.simulateTransaction(tx);if(!rpc.Api.isSimulationSuccess(sim))throw new Error(`TX_SIMULATION_FAILED:${sim.error??'STORAGE_RESTORE_REQUIRED'}`);return {transaction:rpc.assembleTransaction(tx,sim).build(),resourceFee:sim.minResourceFee};}
+  async mutate<T>(method:Mutation,args:object,onSubmitted?:(hash:string)=>void):Promise<TxResult<T>>{
+    if(!this.signer)throw new Error('SIGNER_REQUIRED');const {transaction}=await this.buildMutation(method,args,this.signer.publicKey);
+    const signed=TransactionBuilder.fromXDR(await this.signer.signTransaction(transaction.toXDR()),NETWORK) as Transaction;
+    if(hex(signed.hash())!==hex(transaction.hash()))throw new Error('SIGNED_INTENT_CHANGED');
+    const hash=hex(signed.hash());onSubmitted?.(hash);const sent=await this.server.sendTransaction(signed);if(sent.status==='ERROR')throw new Error(`TX_REJECTED:${hash}`);
+    for(let i=0;i<45;i++){const result=await this.server.getTransaction(hash);if(result.status==='SUCCESS')return {hash,status:'SUCCESS',ledger:result.ledger,result:this.abi.spec.funcResToNative(method,result.returnValue!) as T};if(result.status==='FAILED')throw new Error(`TX_FAILED:${hash}`);await new Promise(r=>setTimeout(r,2000));}return {hash,status:'PENDING'};
+  }
+  async listServices(){const c=await this.getCounters();const out:Service[]=[];for(let i=1n;i<=c.services&&i<=100n;i++)out.push(await this.getService(i));return out;}
+  async waitForJob(id:bigint,options:{timeoutMs:number;signal?:AbortSignal}){const end=Date.now()+options.timeoutMs;while(Date.now()<end){options.signal?.throwIfAborted();const j=await this.getJob(id);if(j.status!==1)return j;await new Promise(r=>setTimeout(r,3000));}throw new Error('JOB_WAIT_TIMEOUT');}
+  createDirectJob(quote:Quote,onSubmitted?:(hash:string)=>void){return this.mutate<bigint>('create_direct_job',{buyer:this.signer?.publicKey,quote},onSubmitted);}
+  createAgentJob(id:bigint,quote:Quote){return this.mutate<bigint>('create_agent_job',{id,quote});}
+  refundJob(id:bigint){return this.mutate<void>('refund_job',{id});}
+  settleJob(id:bigint,proof:Uint8Array,signals:Uint8Array[]){return this.mutate<void>('settle_job',{id,proof,signals});}
+  async verifyReceipt(id:bigint){await this.verifyDeployment();const job=await this.getJob(id);return {deployment:true,chainTerminal:job.status===2||job.status===3,proofVerifiedOnChain:job.status===2,job,limitations:['Provider self-attested data','Answers and settlement public','Testnet single-operator ceremony']};}
+}
+export function hex(b:Uint8Array){return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}

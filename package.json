@@ -7,11 +7,18 @@
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",
     "circomlibjs": "0.1.7",
-    "snarkjs": "0.8.0"
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.10",
+    "postgres": "4.3.0",
+    "snarkjs": "0.8.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/node": "22.19.15",
     "circom2": "0.2.23",
-    "circomlib": "2.0.5"
+    "circomlib": "2.0.5",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
   },
   "scripts": {
     "zk:build": "node scripts/zk-build.mjs",

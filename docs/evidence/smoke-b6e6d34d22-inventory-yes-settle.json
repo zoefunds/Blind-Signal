@@ -1,0 +1,10 @@
+{
+  "hash": "1616bfdd4501eae77f9a241cf524e4d43a203d1c0860bfb98750b8b847485c71",
+  "label": "smoke-b6e6d34d22-inventory-yes-settle",
+  "status": "SUCCESS",
+  "ledger": 6268822,
+  "createdAt": "1797367763",
+  "minResourceFee": "68241",
+  "resultXdr": "AAAAAAAA5VQAAAAAAAAAAQAAAAAAAAAYAAAAAAUNufv4cl1IkyUcDVaZwlvUdDbjq0o2e+8ggWzbSowKAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

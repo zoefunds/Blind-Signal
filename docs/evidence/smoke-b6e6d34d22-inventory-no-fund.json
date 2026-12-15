@@ -1,0 +1,10 @@
+{
+  "hash": "05a8029f6d8ef8866fc8ee08bd7b990641f221a6b800805c2d1720980a98d47c",
+  "label": "smoke-b6e6d34d22-inventory-no-fund",
+  "status": "SUCCESS",
+  "ledger": 6268826,
+  "createdAt": "1797367783",
+  "minResourceFee": "587523",
+  "resultXdr": "AAAAAAAHwfoAAAAAAAAAAQAAAAAAAAAYAAAAACBmCsXNCiWeftRRS3tbCrsmxHLjG4LbfgM1VdifhMlaAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAC"
+}

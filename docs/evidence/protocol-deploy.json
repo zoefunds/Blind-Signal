@@ -1,0 +1,10 @@
+{
+  "hash": "61ab26546673ffbd4806dae8ae3a2ef3ac82eaaadd10f79b7bd16f14b1d1a8cb",
+  "label": "protocol-deploy",
+  "status": "SUCCESS",
+  "ledger": 6268792,
+  "createdAt": "1797367613",
+  "minResourceFee": "313401",
+  "resultXdr": "AAAAAAAEGxIAAAAAAAAAAQAAAAAAAAAYAAAAAHgrEkEc2bbKNLFmO1zd6e/YgM9vDaYcSexs9EjncvXlAAAAAA==",
+  "returnValue": "AAAAEgAAAAEcLLVMj3USnUHAT8DgG1yN9Uig/ukOotjlsjhxFPiCpg=="
+}

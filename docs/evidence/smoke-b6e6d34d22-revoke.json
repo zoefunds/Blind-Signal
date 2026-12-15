@@ -1,0 +1,10 @@
+{
+  "hash": "317e3d244a40812154e1895e0cc4fb3f58bb353052757178fbab6c8849d02ded",
+  "label": "smoke-b6e6d34d22-revoke",
+  "status": "SUCCESS",
+  "ledger": 6268870,
+  "createdAt": "1797368003",
+  "minResourceFee": "8676",
+  "resultXdr": "AAAAAAAAD1MAAAAAAAAAAQAAAAAAAAAYAAAAAMzcFlIlj9wPcPKovLsTU/ZXzQia3X9UcWTcAPMJsyzeAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

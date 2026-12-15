@@ -14,7 +14,7 @@
 | Phase | Status | Evidence |
 |---|---|---|
 | 0: real proof + official USDC settlement | PASS (core feasibility) | Full-circuit proof + actual official USDC payout; docs/evidence/spike-settlement-balances.json |
-| 1: core protocol | IN PROGRESS | 23-method contract compiles; host tests under development |
+| 1: core protocol | CORE LIVE SMOKE PASS; hardening ongoing | Five host tests + full real protocol smoke b6e6d34d22 |
 | 2: provider/prover | NOT RUN | |
 | 3: API/indexer/agent/SDK/MCP | NOT RUN | |
 | 4: full UX | NOT RUN | |
@@ -47,3 +47,16 @@ No public app, audit, final protocol deployment, or submission is claimed.
 - Requested frontend URL https://blind-signal.vercel.app/ currently returns DEPLOYMENT_NOT_FOUND; no matching project in available Vercel scope. Will create/link target during frontend deployment.
 - User requested buyer secret: provided ONLY in ignored owner-readable local private/buyer-wallet.secret.txt. Explicit Git/Docker/Vercel exclusions protect private files. No secret in public evidence.
 - Standalone Rust 1.95.0 toolchain installation hit a download race; existing stable reports identical 1.95.0 and builds work with RUSTUP_TOOLCHAIN=stable. Resolve reproducible toolchain install before clean-clone gate.
+
+### Core protocol and backend checkpoint
+
+- Core protocol deployed: CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS. Deployment tx 61ab26546673ffbd4806dae8ae3a2ef3ac82eaaadd10f79b7bd16f14b1d1a8cb, ledger 6268792. Real manifest in deployments/testnet.json.
+- Three real services/snapshots registered: inventory ID 1, revenue ID 2, explicit timeout scenario ID 3.
+- Five host protocol tests pass with explicit auth trees (no mock_all_auths). Isolated test constructor metadata stub clearly labeled; live constructor independently verified on Testnet.
+- Full protocol smoke b6e6d34d22 PASSED: inventory YES/NO and revenue YES/NO each paid 0.49/0.01 USDC, tamper/replay simulation rejection, early refund rejection, full direct refund, vault deposit, disallowed/per-job rejection, agent-only authorized purchase and settlement, revocation denial, vault refund preserving gross cap, owner withdrawal. See docs/evidence/latest-smoke.json and referenced public evidence.
+- Combined Phase 0 verification+settlement simulation declared 39,975,567 instructions against live 400,000,000 transaction limit (~10%). Verification alone 38,889,884. Fees recorded separately in XLM atomic units.
+- Generated TS bindings from actual WASM using JS SDK CLI. Shared typed SDK/config/schemas added; strict typecheck in progress.
+- PostgreSQL 16.14 local database `blindsignal` created. Public-only migrations applied. First indexer run ingested 20 events and 15 objects, no history gap. Proof bundles recovered from actual settlement invocation and checked against on-chain digest.
+- API implements bounded catalog/quotes/state/receipts/proofs, SEP-53 one-time auth, secure cookies/CSRF/origin controls, durable rate buckets, wallet/funding status, metadata, provider inbox/heartbeat, events/stats/SSE. Integration tests and deployment remain pending.
+- Vercel projects `blind-signal` and `blind-signal-api` created in the available user scope. Requested frontend target retained. No live application claimed yet.
+- Latest frontend steering accepted: full commercial-quality journey, profiles/settings/notifications/support, responsive design system and real interactive states; no placeholder metrics or transactions.

@@ -1,0 +1,10 @@
+{
+  "hash": "e8641834a041dd194a258c8c1ab1af8db1a5185f04846bded4c509faa826ea6e",
+  "label": "smoke-b6e6d34d22-revenue-no-settle",
+  "status": "SUCCESS",
+  "ledger": 6268842,
+  "createdAt": "1797367863",
+  "minResourceFee": "68240",
+  "resultXdr": "AAAAAAAA5VMAAAAAAAAAAQAAAAAAAAAYAAAAAA0ZaPsJOLbJ32xeUsx72Eb/G8qmi4EuwosbfypVSxOoAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

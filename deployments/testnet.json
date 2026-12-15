@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "networkPassphraseHash": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "protocolVersion": 30,
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "deploymentLedger": 6268792,
+  "deploymentTime": "1797367613",
+  "gitCommit": "c130b306fde6412dfb1b58dca523a0b466b5355e",
+  "protocolId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+  "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "protocolWasmSha256": "8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49",
+  "verifierWasmSha256": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+  "circuit": "threshold_sum_v1",
+  "circuitVersion": 1,
+  "vkHash": "7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a",
+  "artifacts": {
+    "circuit": "threshold_sum_v1",
+    "ceremony": "TESTNET_SINGLE_OPERATOR_NOT_PRODUCTION",
+    "files": {
+      "threshold_sum_v1.r1cs": "cab9b2993659b5af920929318a09e34b6b08a21e674f42d721a0025410226f9c",
+      "threshold_sum_v1.sym": "3c3f35eb9aa0aacc09cbff5191d8ae5d3cd86e8aebf8f7073a672d3b703e507c",
+      "threshold_sum_v1_js/threshold_sum_v1.wasm": "af6fa09edaf89457184b28f1b14415ed3fd0ccff55d7aecab8bea1d7020c47ce",
+      "pot.ptau": "2c566935d0055f8ec274ecd434360d3d19746aed57a01fa51a1d6c20827afb4a",
+      "threshold.zkey": "3ccc2d33915a9bfbfa527bf82cfb4f480320d008b67e73dc218249691f5621b7",
+      "verification_key.json": "7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a"
+    }
+  },
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "feeBps": 200,
+  "treasury": "GBZAC5O7YOF345TCOYGAIPIG2K4TPCFDGATVMEI6N5OXSD64ZLOQOD6D",
+  "transactions": {
+    "protocol": "61ab26546673ffbd4806dae8ae3a2ef3ac82eaaadd10f79b7bd16f14b1d1a8cb",
+    "verifier": "747e70c7caa17f8e8c05d073800bed45f3de6844734fac69065aa7dd15088e19"
+  },
+  "explorerBase": "https://stellar.expert/explorer/testnet",
+  "publicDemoServiceIds": [
+    "1",
+    "2",
+    "3"
+  ],
+  "readSource": "GCC7YKG3TK4Y5OW2X624HIFLLR3I6R7IGRTQGJ64Z6RNTGEZWXIDWI6Z"
+}

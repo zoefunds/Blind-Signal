@@ -1,5 +1,18 @@
 [
   {
+    "type": "invoke_host_function",
+    "hash": "bcb8da68619d75aebc767bd483a588aa187423ef10dcb74ebc41b06a9844aa7f"
+  },
+  {
+    "type": "payment",
+    "hash": "521ca7e61279d376d0b32416100e1f263a7c5384db8ab2f811e8f579d8bcc22e",
+    "asset": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "amount": "20.0000000",
+    "from": "GAYF33NNNMI2Z6VNRFXQ64D4E4SF77PM46NW3ZUZEEU5X7FCHAZCMHKU",
+    "to": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+  },
+  {
     "type": "create_account",
     "hash": "fd8fb7566296ba3c450580f60d9deb8abb8e7020a360a62878c699ae4de8fdef"
   }

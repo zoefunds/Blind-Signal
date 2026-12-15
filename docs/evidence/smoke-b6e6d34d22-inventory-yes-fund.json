@@ -1,0 +1,10 @@
+{
+  "hash": "794f6df66978172a75c41855b965160beda8fc0e9f76e7b8ff3a0d58ccf3e29b",
+  "label": "smoke-b6e6d34d22-inventory-yes-fund",
+  "status": "SUCCESS",
+  "ledger": 6268819,
+  "createdAt": "1797367748",
+  "minResourceFee": "993139",
+  "resultXdr": "AAAAAAANJDUAAAAAAAAAAQAAAAAAAAAYAAAAAKQ6LCOhxbn+rrMYvnS+2OqIPlQv2Zkmd3gb018KGRrEAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAB"
+}

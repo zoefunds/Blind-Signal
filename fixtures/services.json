@@ -1,0 +1,116 @@
+[
+  {
+    "key": "inventory",
+    "id": "1",
+    "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "metadata": {
+      "title": "Sensor inventory · Synthetic demo",
+      "description": "Public synthetic fixture. Provider self-attested; proof confirms computation, not real-world inventory or revenue.",
+      "scope": {
+        "version": 1,
+        "template": 1,
+        "unit": "units",
+        "sku": "BS-SENSOR-01",
+        "slots": [
+          "warehouse-0",
+          "warehouse-1",
+          "warehouse-2",
+          "warehouse-3",
+          "warehouse-4",
+          "warehouse-5",
+          "warehouse-6",
+          "warehouse-7",
+          "warehouse-8",
+          "warehouse-9",
+          "warehouse-10",
+          "warehouse-11",
+          "warehouse-12",
+          "warehouse-13",
+          "warehouse-14",
+          "warehouse-15"
+        ]
+      },
+      "scopeHash": "12909da4700d4256d08e3ad60d4c5c729f61e049b8554f64e76751ba13f6ed25",
+      "provenance": "PROVIDER_SELF_ATTESTED_SYNTHETIC"
+    },
+    "metadataCanonical": "{\"description\":\"Public synthetic fixture. Provider self-attested; proof confirms computation, not real-world inventory or revenue.\",\"provenance\":\"PROVIDER_SELF_ATTESTED_SYNTHETIC\",\"scope\":{\"sku\":\"BS-SENSOR-01\",\"slots\":[\"warehouse-0\",\"warehouse-1\",\"warehouse-2\",\"warehouse-3\",\"warehouse-4\",\"warehouse-5\",\"warehouse-6\",\"warehouse-7\",\"warehouse-8\",\"warehouse-9\",\"warehouse-10\",\"warehouse-11\",\"warehouse-12\",\"warehouse-13\",\"warehouse-14\",\"warehouse-15\"],\"template\":1,\"unit\":\"units\",\"version\":1},\"scopeHash\":\"12909da4700d4256d08e3ad60d4c5c729f61e049b8554f64e76751ba13f6ed25\",\"title\":\"Sensor inventory · Synthetic demo\"}",
+    "metadataHash": "ac6ffd466a6b03aece54d40aac7f1bb42052eeb7a35ab284334d8f5be5fab68f",
+    "scopeCanonical": "{\"sku\":\"BS-SENSOR-01\",\"slots\":[\"warehouse-0\",\"warehouse-1\",\"warehouse-2\",\"warehouse-3\",\"warehouse-4\",\"warehouse-5\",\"warehouse-6\",\"warehouse-7\",\"warehouse-8\",\"warehouse-9\",\"warehouse-10\",\"warehouse-11\",\"warehouse-12\",\"warehouse-13\",\"warehouse-14\",\"warehouse-15\"],\"template\":1,\"unit\":\"units\",\"version\":1}"
+  },
+  {
+    "key": "revenue",
+    "id": "2",
+    "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "metadata": {
+      "title": "Revenue threshold · Synthetic demo",
+      "description": "Public synthetic fixture. Provider self-attested; proof confirms computation, not real-world inventory or revenue.",
+      "scope": {
+        "version": 1,
+        "template": 2,
+        "unit": "USD cents",
+        "period": "2026-12-synthetic",
+        "slots": [
+          "record-0",
+          "record-1",
+          "record-2",
+          "record-3",
+          "record-4",
+          "record-5",
+          "record-6",
+          "record-7",
+          "record-8",
+          "record-9",
+          "record-10",
+          "record-11",
+          "record-12",
+          "record-13",
+          "record-14",
+          "record-15"
+        ]
+      },
+      "scopeHash": "a489666597598312eed1ac7006f4731508a436dd3527dba1362b1d305b967ea9",
+      "provenance": "PROVIDER_SELF_ATTESTED_SYNTHETIC"
+    },
+    "metadataCanonical": "{\"description\":\"Public synthetic fixture. Provider self-attested; proof confirms computation, not real-world inventory or revenue.\",\"provenance\":\"PROVIDER_SELF_ATTESTED_SYNTHETIC\",\"scope\":{\"period\":\"2026-12-synthetic\",\"slots\":[\"record-0\",\"record-1\",\"record-2\",\"record-3\",\"record-4\",\"record-5\",\"record-6\",\"record-7\",\"record-8\",\"record-9\",\"record-10\",\"record-11\",\"record-12\",\"record-13\",\"record-14\",\"record-15\"],\"template\":2,\"unit\":\"USD cents\",\"version\":1},\"scopeHash\":\"a489666597598312eed1ac7006f4731508a436dd3527dba1362b1d305b967ea9\",\"title\":\"Revenue threshold · Synthetic demo\"}",
+    "metadataHash": "7afb29ffd42043e02a343d07bf5bc022f3b69c9ada12061d0688ca8dcaceec31",
+    "scopeCanonical": "{\"period\":\"2026-12-synthetic\",\"slots\":[\"record-0\",\"record-1\",\"record-2\",\"record-3\",\"record-4\",\"record-5\",\"record-6\",\"record-7\",\"record-8\",\"record-9\",\"record-10\",\"record-11\",\"record-12\",\"record-13\",\"record-14\",\"record-15\"],\"template\":2,\"unit\":\"USD cents\",\"version\":1}"
+  },
+  {
+    "key": "timeout",
+    "id": "3",
+    "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "metadata": {
+      "title": "Timeout refund · Explicit demo scenario",
+      "description": "Public synthetic fixture. Provider self-attested; proof confirms computation, not real-world inventory or revenue.",
+      "scope": {
+        "version": 1,
+        "template": 1,
+        "unit": "units",
+        "sku": "TIMEOUT-SYNTHETIC",
+        "slots": [
+          "warehouse-0",
+          "warehouse-1",
+          "warehouse-2",
+          "warehouse-3",
+          "warehouse-4",
+          "warehouse-5",
+          "warehouse-6",
+          "warehouse-7",
+          "warehouse-8",
+          "warehouse-9",
+          "warehouse-10",
+          "warehouse-11",
+          "warehouse-12",
+          "warehouse-13",
+          "warehouse-14",
+          "warehouse-15"
+        ]
+      },
+      "scopeHash": "30c3951a0ee56b06e7ebdf6b4d482a2082db60c504ac9247bf8d0289b7b76c86",
+      "provenance": "PROVIDER_SELF_ATTESTED_SYNTHETIC"
+    },
+    "metadataCanonical": "{\"description\":\"Public synthetic fixture. Provider self-attested; proof confirms computation, not real-world inventory or revenue.\",\"provenance\":\"PROVIDER_SELF_ATTESTED_SYNTHETIC\",\"scope\":{\"sku\":\"TIMEOUT-SYNTHETIC\",\"slots\":[\"warehouse-0\",\"warehouse-1\",\"warehouse-2\",\"warehouse-3\",\"warehouse-4\",\"warehouse-5\",\"warehouse-6\",\"warehouse-7\",\"warehouse-8\",\"warehouse-9\",\"warehouse-10\",\"warehouse-11\",\"warehouse-12\",\"warehouse-13\",\"warehouse-14\",\"warehouse-15\"],\"template\":1,\"unit\":\"units\",\"version\":1},\"scopeHash\":\"30c3951a0ee56b06e7ebdf6b4d482a2082db60c504ac9247bf8d0289b7b76c86\",\"title\":\"Timeout refund · Explicit demo scenario\"}",
+    "metadataHash": "987fb633b3597ee7a47878d815ac9adf86f0c267ac1dabd379089319614139a1",
+    "scopeCanonical": "{\"sku\":\"TIMEOUT-SYNTHETIC\",\"slots\":[\"warehouse-0\",\"warehouse-1\",\"warehouse-2\",\"warehouse-3\",\"warehouse-4\",\"warehouse-5\",\"warehouse-6\",\"warehouse-7\",\"warehouse-8\",\"warehouse-9\",\"warehouse-10\",\"warehouse-11\",\"warehouse-12\",\"warehouse-13\",\"warehouse-14\",\"warehouse-15\"],\"template\":1,\"unit\":\"units\",\"version\":1}"
+  }
+]

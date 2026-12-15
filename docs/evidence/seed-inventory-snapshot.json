@@ -1,0 +1,10 @@
+{
+  "hash": "2eb387157e23063e4e4e5570b2481dda2a416b1ce88802372b49bddfdb60268f",
+  "label": "seed-inventory-snapshot",
+  "status": "SUCCESS",
+  "ledger": 6268809,
+  "createdAt": "1797367698",
+  "minResourceFee": "175681",
+  "resultXdr": "AAAAAAACR+cAAAAAAAAAAQAAAAAAAAAYAAAAAALVFtgteKbzNGJJcFzGveHtIR++UnfDmNW/qpIAr9pxAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

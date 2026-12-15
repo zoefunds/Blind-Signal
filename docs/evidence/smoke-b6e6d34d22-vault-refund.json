@@ -1,0 +1,10 @@
+{
+  "hash": "543f1cb1b1c451fc4ad850c2844f4619ef399991ed1da544e0be12778b184756",
+  "label": "smoke-b6e6d34d22-vault-refund",
+  "status": "SUCCESS",
+  "ledger": 6268877,
+  "createdAt": "1797368038",
+  "minResourceFee": "15595",
+  "resultXdr": "AAAAAAAAKKMAAAAAAAAAAQAAAAAAAAAYAAAAAP85cC3IBeos/q3MRBBTX9v0I6r8gAkO6NlSXFDWBw31AAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

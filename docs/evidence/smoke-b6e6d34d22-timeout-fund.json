@@ -1,0 +1,10 @@
+{
+  "hash": "a7ab7d9d8b4ce0b137361a8a83765e87fa6eca83489075a3e184430ac65ef0ee",
+  "label": "smoke-b6e6d34d22-timeout-fund",
+  "status": "SUCCESS",
+  "ledger": 6268846,
+  "createdAt": "1797367883",
+  "minResourceFee": "587523",
+  "resultXdr": "AAAAAAAHwfoAAAAAAAAAAQAAAAAAAAAYAAAAAMb++4ucT1VS9+GU7lHOnWgsnk2T9WNNy0DQzHd3Cw0LAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAF"
+}

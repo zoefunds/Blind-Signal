@@ -1,0 +1,10 @@
+{
+  "hash": "9ca5b9830dba4d5dd208b958d8c3a6aa52fd97ec5342afaf0bb224da90f3a0b6",
+  "label": "smoke-b6e6d34d22-refund",
+  "status": "SUCCESS",
+  "ledger": 6268854,
+  "createdAt": "1797367923",
+  "minResourceFee": "18570",
+  "resultXdr": "AAAAAAAAM+kAAAAAAAAAAQAAAAAAAAAYAAAAAGKD27Qy+pZBRnD/CkKAmtb0DxH0qIGFosoAAZY6lfCMAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

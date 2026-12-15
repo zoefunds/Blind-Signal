@@ -1,0 +1,10 @@
+{
+  "hash": "83d5797498316c728b81779fff54057dcbba3584116a680234dacb81913c09b7",
+  "label": "smoke-b6e6d34d22-agent-settle",
+  "status": "SUCCESS",
+  "ledger": 6268865,
+  "createdAt": "1797367978",
+  "minResourceFee": "70006",
+  "resultXdr": "AAAAAAAA7FAAAAAAAAAAAQAAAAAAAAAYAAAAAA9pWpsQlgFTGbJMA9YOzo7kaM8rtoW2nCsSKIzzyXr+AAAAAA==",
+  "returnValue": "AAAAAQ=="
+}
