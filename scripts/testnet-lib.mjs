@@ -47,12 +47,23 @@ export async function build(kp, op) {
   return new TransactionBuilder(await server.getAccount(kp.publicKey()), { fee: '1000', networkPassphrase: NETWORK }).addOperation(op).setTimeout(180).build();
 }
 export async function submit(kp, op, label) {
+  const priorPath = `docs/evidence/${label}-submission.json`;
+  if (existsSync(priorPath)) {
+    const prior = JSON.parse(readFileSync(priorPath));
+    const result = await server.getTransaction(prior.hash);
+    if (result.status !== 'SUCCESS') throw new Error(`PRIOR_SUBMISSION_REQUIRES_RECONCILIATION:${prior.hash}:${result.status}`);
+    json(`docs/evidence/${label}.json`, { hash: prior.hash, label, status: result.status, ledger: result.ledger, createdAt: result.createdAt, minResourceFee: prior.minResourceFee, resultXdr: result.resultXdr.toXDR('base64'), returnValue: result.returnValue?.toXDR('base64') });
+    return result;
+  }
   const tx = await build(kp, op);
   const sim = await server.simulateTransaction(tx);
-  if (!rpc.Api.isSimulationSuccess(sim)) throw new Error(`SIMULATION_FAILED:${label}:${sim.error ?? 'restore required'}`);
+  if (!rpc.Api.isSimulationSuccess(sim)) {
+    json(`docs/evidence/${label}-simulation-error.json`, {error: sim.error, events: sim.events?.map(e => e.toJSON())});
+    throw new Error(`SIMULATION_FAILED:${label}:${sim.error ?? 'restore required'}`);
+  }
   const prepared = rpc.assembleTransaction(tx, sim).build();
   prepared.sign(kp);
-  const hash = prepared.hash().toString('hex');
+  const hash = Buffer.from(prepared.hash()).toString('hex');
   mkdirSync('docs/evidence', { recursive: true });
   json(`docs/evidence/${label}-submission.json`, { hash, label, status: 'SUBMITTING', minResourceFee: sim.minResourceFee, resources: sim.transactionData.build().resources.toXDR('base64') });
   const sent = await server.sendTransaction(prepared);

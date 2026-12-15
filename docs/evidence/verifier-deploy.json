@@ -1,0 +1,10 @@
+{
+  "hash": "747e70c7caa17f8e8c05d073800bed45f3de6844734fac69065aa7dd15088e19",
+  "label": "verifier-deploy",
+  "status": "SUCCESS",
+  "ledger": 6268603,
+  "createdAt": "1797366668",
+  "minResourceFee": "53213",
+  "resultXdr": "AAAAAAAApn8AAAAAAAAAAQAAAAAAAAAYAAAAAOaSfJjQRM0hPscvbQIahobi9j0/w9wMVW6l9YKQoV2EAAAAAA==",
+  "returnValue": "AAAAEgAAAAFbJhgtqxb1wdqHQtV4qToMPltfgr76AbvvWSc4Sf5rrQ=="
+}

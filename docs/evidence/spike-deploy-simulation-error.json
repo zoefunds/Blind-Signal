@@ -1,0 +1,187 @@
+{
+  "error": "HostError: Error(Context, InvalidAction)",
+  "events": [
+    {
+      "in_successful_contract_call": false,
+      "event": {
+        "ext": "v0",
+        "contract_id": null,
+        "type": "diagnostic",
+        "body": {
+          "v0": {
+            "topics": [
+              {
+                "symbol": "fn_call"
+              },
+              {
+                "bytes": "037b3ba7264ddce42a9f860b12ad1d71dfb11d16dd01d092f5ed0854db201fda"
+              },
+              {
+                "symbol": "__constructor"
+              }
+            ],
+            "data": {
+              "map": [
+                {
+                  "key": {
+                    "string": "asset"
+                  },
+                  "val": {
+                    "address": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+                  }
+                },
+                {
+                  "key": {
+                    "string": "buyer"
+                  },
+                  "val": {
+                    "address": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+                  }
+                },
+                {
+                  "key": {
+                    "string": "inputs"
+                  },
+                  "val": {
+                    "vec": [
+                      {
+                        "bytes": "2f019e148b3a27028965d2d0c83d0cb755018b815b90cc8890d695e797455e7d"
+                      },
+                      {
+                        "bytes": "093a82c7f5a38b30d36c6d224985a5ab10b320b4c78a0a68cec7c213c1746b0f"
+                      },
+                      {
+                        "bytes": "0000000000000000000000000000000000000000000000000000000000000001"
+                      },
+                      {
+                        "bytes": "0000000000000000000000000000000000000000000000000000000000000001"
+                      },
+                      {
+                        "bytes": "00000000000000000000000000000000000000000000000000000000000001f4"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "string": "provider"
+                  },
+                  "val": {
+                    "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH"
+                  }
+                },
+                {
+                  "key": {
+                    "string": "treasury"
+                  },
+                  "val": {
+                    "address": "GBZAC5O7YOF345TCOYGAIPIG2K4TPCFDGATVMEI6N5OXSD64ZLOQOD6D"
+                  }
+                },
+                {
+                  "key": {
+                    "string": "verifier"
+                  },
+                  "val": {
+                    "address": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "in_successful_contract_call": false,
+      "event": {
+        "ext": "v0",
+        "contract_id": "CABXWO5HEZG5ZZBKT6DAWEVNDVY57MI5C3OQDUES6XWQQVG3EAP5VZZU",
+        "type": "diagnostic",
+        "body": {
+          "v0": {
+            "topics": [
+              {
+                "symbol": "error"
+              },
+              {
+                "error": {
+                  "value": "unexpected_type"
+                }
+              }
+            ],
+            "data": {
+              "string": "escalating error to VM trap from failed host function call: sparse_map_unpack_to_linear_memory"
+            }
+          }
+        }
+      }
+    },
+    {
+      "in_successful_contract_call": false,
+      "event": {
+        "ext": "v0",
+        "contract_id": "CABXWO5HEZG5ZZBKT6DAWEVNDVY57MI5C3OQDUES6XWQQVG3EAP5VZZU",
+        "type": "diagnostic",
+        "body": {
+          "v0": {
+            "topics": [
+              {
+                "symbol": "log"
+              }
+            ],
+            "data": {
+              "vec": [
+                {
+                  "string": "VM call trapped with HostError"
+                },
+                {
+                  "symbol": "__constructor"
+                },
+                {
+                  "error": {
+                    "value": "unexpected_type"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "in_successful_contract_call": false,
+      "event": {
+        "ext": "v0",
+        "contract_id": null,
+        "type": "diagnostic",
+        "body": {
+          "v0": {
+            "topics": [
+              {
+                "symbol": "error"
+              },
+              {
+                "error": {
+                  "context": "invalid_action"
+                }
+              }
+            ],
+            "data": {
+              "vec": [
+                {
+                  "string": "constructor invocation has failed with error"
+                },
+                {
+                  "error": {
+                    "value": "unexpected_type"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

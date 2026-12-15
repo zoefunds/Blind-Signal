@@ -1,0 +1,12 @@
+{
+  "network": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "id": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "wasmHash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+  "vkHash": "7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a",
+  "deploymentHash": "747e70c7caa17f8e8c05d073800bed45f3de6844734fac69065aa7dd15088e19",
+  "ledger": 6268603
+}

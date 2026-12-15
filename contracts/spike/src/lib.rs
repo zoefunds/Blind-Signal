@@ -1,7 +1,10 @@
 #![no_std]
 // PHASE 0 ONLY: single-job feasibility contract, not the marketplace protocol.
 use soroban_sdk::{contract, contractimpl, contracttype, contracterror, Address, BytesN, Env, Vec, token, xdr::ToXdr, symbol_short};
-use blindsignal_verifier::VerifierClient;
+#[soroban_sdk::contractclient(name = "VerifierClient")]
+pub trait VerifierInterface {
+    fn verify(e: Env, proof: BytesN<256>, signals: Vec<BytesN<32>>) -> bool;
+}
 
 #[contracttype]
 #[derive(Clone)]

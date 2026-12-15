@@ -1,0 +1,10 @@
+{
+  "hash": "4c1bf1beeb4a255423dee9733568de7b189324f118f8880af5a263fb895fe798",
+  "label": "verifier-valid-proof",
+  "status": "SUCCESS",
+  "ledger": 6268605,
+  "createdAt": "1797366678",
+  "minResourceFee": "19139",
+  "resultXdr": "AAAAAAAAOF8AAAAAAAAAAQAAAAAAAAAYAAAAACSd9t66rXopFiB/t/BWPsZ4+3dhRASfFXJZr63aHcEnAAAAAA==",
+  "returnValue": "AAAAAAAAAAE="
+}
