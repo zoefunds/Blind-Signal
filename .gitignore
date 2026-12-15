@@ -1,0 +1,13 @@
+node_modules/
+target/
+.tools/
+.cache/
+.env*
+!.env.example
+private/
+*.wtns
+circuits/build/
+.stellar/
+.DS_Store
+coverage/
+.next/

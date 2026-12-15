@@ -1,0 +1,16 @@
+{
+  "name": "blindsignal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.0"
+  },
+  "devDependencies": {
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5"
+  }
+}
