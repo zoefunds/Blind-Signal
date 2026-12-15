@@ -1,0 +1,10 @@
+{
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "serviceId": "1",
+  "snapshotVersion": "2",
+  "jobId": "8",
+  "fundingTx": "ec70366afa7e6aa452c075f97bc1638b87f7656d4c0bb1e2151fd9d4105f748a",
+  "settlement": "CONFIRMED_ON_CHAIN",
+  "answer": true,
+  "proofDigest": "ecb9a88da5dc9a6b9575b94a7ae99079cc191e23f8d97024d39ddb92a1de677f"
+}

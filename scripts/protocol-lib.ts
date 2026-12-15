@@ -16,6 +16,8 @@ export async function writeChain<T>(kp:Keypair,name:string,args:object,label:str
 }
 export async function ledgerNow():Promise<bigint>{
   const latest=await server.getLatestLedger();
-  const ledger=await horizon.ledgers().ledger(latest.sequence).call();
+  const response=await fetch(`${deployment.horizonUrl}/ledgers/${latest.sequence}`,{signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error('HORIZON_LEDGER_UNAVAILABLE');
+  const ledger=await response.json() as {closed_at:string};
   return BigInt(Math.floor(Date.parse(ledger.closed_at)/1000));
 }

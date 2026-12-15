@@ -1,4 +1,5 @@
 import {preferenceRoutes} from './preferences.js';
+import {randomUUID} from 'node:crypto';
 import Fastify from 'fastify';
 import {z} from 'zod';
 import {readFileSync} from 'node:fs';
@@ -22,9 +23,9 @@ export function createApp(sql:Database=database()){
     if(rate.hits>(req.url.startsWith('/v1/auth')?15:180))throw Object.assign(new Error('RATE_LIMIT'),{statusCode:429});
   });
   app.setErrorHandler((caught,req,reply)=>{const error=caught instanceof Error?caught:new Error('INTERNAL_ERROR');const status=error instanceof z.ZodError?400:(error as any).statusCode??(/NotFound|#1\)/.test(error.message)?404:503);reply.code(status).send({error:{code:error instanceof z.ZodError?'VALIDATION_ERROR':error.message.split(':')[0],message:status>=500?'Service temporarily unavailable. Retry after checking network status.':error.message,requestId:req.id},...(error instanceof z.ZodError?{issues:error.issues.map(i=>({path:i.path,message:i.message}))}:{})});});
-  const envelope=async(data:unknown)=>{const [cursor]=await sql`SELECT ledger,heartbeat,coverage_gap FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;return {data:wire(data),deploymentId:deployment.deploymentId,asOfLedger:Number(cursor?.ledger??deployment.deploymentLedger),indexedAt:cursor?.heartbeat??null,coverageGap:cursor?.coverage_gap??true,stale:!cursor||Date.now()-new Date(cursor.heartbeat).getTime()>120000};};
+  const envelope=async(data:unknown)=>{const [cursor]=await sql`SELECT ledger,heartbeat,coverage_gap FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;return {data:wire(data),deploymentId:deployment.deploymentId,asOfLedger:Number(cursor?.ledger??deployment.deploymentLedger),indexedAt:cursor?.heartbeat??null,coverageGap:cursor?.coverage_gap??true,stale:!cursor||Date.now()-new Date(cursor.heartbeat).getTime()>600000};};
   app.get('/healthz',()=>({status:'ok',network:'testnet'}));
-  app.get('/readyz',async(_req,reply)=>{await sql`SELECT 1`;await chain.verifyDeployment();const [cursor]=await sql`SELECT ledger,heartbeat FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;const latest=await chain.server.getLatestLedger();const lag=latest.sequence-Number(cursor?.ledger??0);reply.code(lag>30?503:200);return {ready:lag<=30,network:'testnet',indexLagLedgers:lag,asOfLedger:latest.sequence};});
+  app.get('/readyz',async(_req,reply)=>{await sql`SELECT 1`;await chain.verifyDeployment();const [cursor]=await sql`SELECT ledger,heartbeat FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;const latest=await chain.server.getLatestLedger();const lag=latest.sequence-Number(cursor?.ledger??0);reply.code(lag>180?503:200);return {ready:lag<=180,network:'testnet',indexLagLedgers:lag,asOfLedger:latest.sequence};});
   app.get('/v1/config',()=>deployment);
   authRoutes(app,sql);preferenceRoutes(app,sql);
   app.get('/v1/wallets/:address/status',async(req)=>{const {address}=addressParams(req);try{const a=await horizon.loadAccount(address);const trust=a.balances.find((b:any)=>b.asset_code==='USDC'&&b.asset_issuer===ISSUER);return {address,exists:true,balances:a.balances,hasTrustline:!!trust,usdcBalance:trust?.balance??'0',sequence:a.sequence,subentryCount:a.subentry_count};}catch(e:any){if(e.response?.status===404)return {address,exists:false,hasTrustline:false,balances:[],usdcBalance:'0'};throw e;}});
@@ -65,6 +66,12 @@ export function createApp(sql:Database=database()){
   app.get('/v1/providers/:address/inbox',async(req)=>{const {address}=addressParams(req);const s=await session(sql,req);if(s.address!==address)throw Object.assign(new Error('FORBIDDEN'),{statusCode:403});const rows=await sql`SELECT data FROM chain_objects WHERE deployment_id=${deployment.deploymentId} AND kind='job' AND data->'terms'->>'provider'=${address} AND data->>'status'='1' ORDER BY id LIMIT 100`;return envelope(rows.map(r=>r.data));});
   app.get('/v1/transactions/:hash',async(req)=>{const {hash}=z.object({hash:Hash}).parse(req.params);const t=await chain.server.getTransaction(hash);return {hash,status:t.status,...(t.status==='SUCCESS'||t.status==='FAILED'?{ledger:t.ledger}:{})};});
   app.post('/v1/transactions/observe',async(req)=>{checkOrigin(req);const {hash}=z.object({hash:Hash}).strict().parse(req.body);const t=await chain.server.getTransaction(hash);if(t.status!=='SUCCESS')return {hash,status:t.status};const tx=TransactionBuilder.fromXDR(t.envelopeXdr.toXDR('base64'),NETWORK) as Transaction;const op=tx.operations[0];if(op.type!=='invokeHostFunction'||op.func.type!=='hostFunctionTypeInvokeContract'||Address.fromScAddress(op.func.invokeContract.contractAddress).toString()!==deployment.protocolId)throw Object.assign(new Error('FOREIGN_TRANSACTION'),{statusCode:400});await sql`INSERT INTO transactions(deployment_id,hash,status,ledger,data) VALUES(${deployment.deploymentId},${hash},'SUCCESS',${t.ledger},'{}') ON CONFLICT DO NOTHING`;return {hash,status:t.status,ledger:t.ledger};});
-  app.post('/internal/index',async(req)=>{const token=req.headers.authorization;if(!process.env.CRON_SECRET||token!==`Bearer ${process.env.CRON_SECRET}`)throw Object.assign(new Error('FORBIDDEN'),{statusCode:403});return indexOnce(sql);});
+  app.post('/internal/index',async(req)=>{
+    const token=req.headers.authorization;if(!process.env.CRON_SECRET||token!==`Bearer ${process.env.CRON_SECRET}`)throw Object.assign(new Error('FORBIDDEN'),{statusCode:403});
+    const worker=randomUUID();
+    const lease=await sql`INSERT INTO worker_leases(deployment_id,operation,worker,expires_at) VALUES(${deployment.deploymentId},'index',${worker},now()+interval '4 minutes') ON CONFLICT(deployment_id,operation) DO UPDATE SET worker=EXCLUDED.worker,expires_at=EXCLUDED.expires_at,attempts=worker_leases.attempts+1 WHERE worker_leases.expires_at<now() RETURNING worker`;
+    if(!lease.length)return {status:'INDEXER_ALREADY_RUNNING'};
+    try{return await indexOnce(sql);}finally{await sql`DELETE FROM worker_leases WHERE deployment_id=${deployment.deploymentId} AND operation='index' AND worker=${worker}`;}
+  });
   app.addHook('onClose',()=>sql.end());return app;
 }

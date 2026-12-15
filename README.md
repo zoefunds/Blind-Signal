@@ -1,45 +1,45 @@
-# BlindSignal — Buy Answers. Not Data.
+# BlindSignal — Buy answers. Not data.
 
-BlindSignal is being built as a marketplace for proof-bound answers from committed private datasets. The intended settlement path verifies a real Groth16 proof on Stellar Testnet before releasing official testnet USDC.
+[Live Stellar Testnet app](https://blind-signal.vercel.app/) · [Public API](https://blind-signal-api.vercel.app/v1/config) · [Source](https://github.com/zoefunds/Blind-Signal) · [Progress and limitations](PROGRESS.md)
 
-**Development status: Phase 0 feasibility. Not yet a complete app or submission.**
-Test assets have no monetary value. No mainnet support. No audit or production-readiness claim.
+BlindSignal sells fixed inventory and revenue threshold answers backed by real Groth16 proofs. A provider proves locally against a committed 16-slot snapshot. The Stellar Testnet contract verifies the proof before atomic settlement in official Circle test USDC. Both YES and NO are billable. Unsettled jobs can be fully refunded after expiry. Test assets have no monetary value.
 
-## Verified so far
+The deployed contract is `CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS`; its immutable verifier is `CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`. Always read [the full deployment manifest](deployments/testnet.json) and verify the Testnet passphrase. There is no mainnet configuration.
 
-- Full 16-slot threshold circuit: 38 real local checks, including fresh inventory/revenue YES/NO proofs and negative witnesses.
-- Native Soroban verifier tests with actual proof bundles and malformed-input rejection.
-- [Confirmed full-circuit proof verification on Stellar Testnet](https://stellar.expert/explorer/testnet/tx/4c1bf1beeb4a255423dee9733568de7b189324f118f8880af5a263fb895fe798).
-- Immutable verifier: `CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`.
-- Official USDC SAC derived and metadata verified: `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`.
+## Try the live app
 
-See [PROGRESS.md](PROGRESS.md), [public evidence](docs/evidence), and [cryptographic decision](docs/adr/0001-native-groth16.md). The USDC settlement gate remains open pending buyer funding. Frontend/API will be deployed to Vercel; no live app URL yet.
+1. Open the [guided demo](https://blind-signal.vercel.app/demo). Browse without connecting a wallet.
+2. Install Freighter, select Stellar Testnet, and [set up XLM and the official USDC trustline](https://blind-signal.vercel.app/onboarding). Circle's faucet supplies test USDC; Friendbot supplies XLM only.
+3. Pick an approved inventory or revenue threshold in the [marketplace](https://blind-signal.vercel.app/marketplace), review the exact quote, sign the escrow transaction, and track the on-chain job.
+4. If the provider worker settles, inspect the public receipt and run independent proof verification. If the job expires, request a full refund. The timeout service deliberately demonstrates this branch.
+5. Providers can register and publish service metadata and a commitment from a local-only snapshot. Agent owners can create narrow vault policies, deposit, revoke, and withdraw available funds.
+
+No real funds or personal records belong on this public Testnet. Demo records are synthetic and self-attested. A proof establishes computation against a snapshot, not its truth or completeness. Answers, proof, addresses, timestamps, and payments are public.
+
+## Evidence
+
+- [Feasibility settlement](https://stellar.expert/explorer/testnet/tx/3ebcda0a93386eb978124f84b189c3e03bc11f8a1ca2cf99d1d5a37abadd6cf7): valid proof released official test USDC.
+- [Core protocol smoke](docs/evidence/latest-smoke.json): both templates and both answer outcomes, invalid proof/replay rejection simulations, direct and vault refunds, constrained agent purchase, revocation, and owner recovery.
+- [Shared SDK funding](https://stellar.expert/explorer/testnet/tx/ec70366afa7e6aa452c075f97bc1638b87f7656d4c0bb1e2151fd9d4105f748a) and [provider-worker settlement](https://stellar.expert/explorer/testnet/tx/c18946f6dcead10c878c0efead50f3afee85ab3e59747c6c1f9fed8bcbf259cf) on refreshed snapshot v2.
+- [Public proof receipt](https://blind-signal.vercel.app/receipts/8), with browser-side digest checking and direct native-verifier simulation.
+- [Browser route and viewport checks](docs/evidence/ui/browser-smoke.json) and [interaction checks](docs/evidence/ui/interactions.json). These do not replace a manual Freighter signing test.
+
+The verifier uses a single-operator Testnet-only setup and has not been independently audited. The public app is a hackathon prototype, not a mainnet financial product. See [PROGRESS.md](PROGRESS.md) for current unfinished work, including ongoing worker operations and acceptance gates.
 
 ## Development
 
-Current tested environment: macOS ARM64 Apple M1, Node 26.0.0, pnpm 9.15.9, Rust 1.95.0, Stellar CLI 30.0.1. Node LTS validation remains pending (the existing Node 22 installation on the build host has a broken shared-library dependency).
-
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm zk:build
-# For a NEW test-only setup (changes VK and deployment):
-pnpm zk:setup
+pnpm install --frozen-lockfile
+pnpm artifacts:verify
 pnpm zk:test
-pnpm zk:export-vk
-pnpm contracts:build
 pnpm contracts:test
+pnpm exec tsc --noEmit
+pnpm web:build
+pnpm ui:test
 ```
 
-The build currently expects Stellar CLI 30.0.1 in `.tools/stellar`; install the official binary there. Existing deployment artifacts must match `circuits/artifacts.manifest.json`; regenerating a ceremony will NOT reproduce its hashes. Pinned artifact distribution is being prepared.
+Pinned public circuit artifacts are in the [phase 0 release](https://github.com/zoefunds/Blind-Signal/releases/tag/phase0-artifacts-v1). The local provider worker additionally needs the encrypted private demo snapshots and dedicated Testnet account under ignored `private/`. User wallets sign locally; their secret keys never enter the API.
 
-`pnpm testnet:accounts` creates five dedicated ephemeral Testnet identities, stores them AES-GCM encrypted under ignored `private/`, funds XLM through Friendbot and establishes USDC trustlines. The wrapping key is filesystem-protected in the same local directory: a compromised host can decrypt it. Never use these identities for mainnet or valuable assets.
+Set `DATABASE_URL` to a PostgreSQL database, run `pnpm db:migrate`, `pnpm db:seed-metadata`, and `pnpm indexer:once`. Run `pnpm api:dev` and `pnpm web:dev` for a local app. The deployed API and web projects use Vercel; Neon stores only public chain read models and wallet sessions. The scheduled GitHub workflow triggers a protected Vercel indexing endpoint every five minutes. `pnpm provider:run --watch`, `pnpm agent:run --vault <id> --objective inventory`, and `pnpm mcp:stdio` run local services with dedicated encrypted Testnet identities. The MCP server is read-only by default; its agent purchase tool requires `BLINDSIGNAL_MCP_AGENT=local-testnet-agent` and is restricted by the on-chain vault policy.
 
-`pnpm spike:testnet` requires the local operator identities and snapshot that created the deployed single-job spike; it is not a public marketplace command. No USDC means a clear error, not a substitute token.
-
-## Privacy and limitations
-
-Proofs authenticate calculations against committed records, not the truth or completeness of those records. Demo data is synthetic and provider self-attested. Answers, thresholds, timing, addresses and payments are public. Values and high-entropy salt stay local. Multiple threshold queries can narrow a private total. A valid NO is payable.
-
-The current ceremony is single-operator and **test-only**. A production ceremony and independent security review would be required for stronger claims. Testnet resets can invalidate historical addresses and links.
-
-Original application code is GPL-3.0-or-later to remain compatible with snarkjs. The adapted verifier retains Apache-2.0 attribution and license; see [third-party notices](THIRD_PARTY_NOTICES.md).
+Read [BUILD.md](BUILD.md) for the target specification, [PROGRESS.md](PROGRESS.md) for verified status, and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution. Application code is GPL-3.0-or-later; the adapted verifier preserves Apache-2.0 attribution.

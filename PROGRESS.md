@@ -1,6 +1,6 @@
 # BlindSignal progress
 
-## 2026-12-15 — Phase 0 in progress
+## 2026-12-15 — Active implementation ledger
 
 - Read all 1,081 lines of the supplied specification before writing code; preserved it as BUILD.md.
 - Workspace was empty; initialized Git without overwriting existing work.
@@ -15,13 +15,13 @@
 |---|---|---|
 | 0: real proof + official USDC settlement | PASS (core feasibility) | Full-circuit proof + actual official USDC payout; docs/evidence/spike-settlement-balances.json |
 | 1: core protocol | CORE LIVE SMOKE PASS; hardening ongoing | Five host tests + full real protocol smoke b6e6d34d22 |
-| 2: provider/prover | NOT RUN | |
-| 3: API/indexer/agent/SDK/MCP | NOT RUN | |
-| 4: full UX | NOT RUN | |
-| 5: hardening/public deployment | NOT RUN | |
+| 2: provider/prover | LIVE SDK + LOCAL WORKER PASS; hosted availability pending | Job #8 funding and settlement |
+| 3: API/indexer/agent/SDK/MCP | PARTIAL; API/indexer/SDK/MCP live checks passed, agent runner unverified | Hosted API, indexer, MCP handshake |
+| 4: full UX | DEPLOYED; extension E2E and complete acceptance pending | Vercel URL, build, browser route/interactions |
+| 5: hardening/public deployment | PUBLIC DEPLOYMENT; hardening pending | Vercel frontend/API |
 | 6: submission | NOT RUN | |
 
-No public app, audit, final protocol deployment, or submission is claimed.
+Public app and final Testnet protocol are deployed. No independent audit or final submission is claimed.
 
 ### Phase 0 checkpoint
 
@@ -70,3 +70,13 @@ No public app, audit, final protocol deployment, or submission is claimed.
 - Neon Free database provisioned through Vercel, migrations and verified metadata applied. Hosted indexer bootstrap ingested 26 actual events / 16 objects, ledger 6269155, no history gap.
 - Profile/preferences API and wallet-event notifications added with authenticated mutation/CSRF requirements. API integration tests remain pending.
 - Public API Vercel deployment in progress; frontend not yet deployed. Durable hosted worker/scheduling, real wallet manual test, complete security matrix and final handoff remain outstanding.
+
+### Deployed application and live SDK/worker gate
+
+- [Frontend](https://blind-signal.vercel.app/) deployed to the requested Vercel URL; [Fastify API](https://blind-signal-api.vercel.app/healthz) deployed to a second Vercel project. Production same-origin `/api` proxy returned actual catalog and job state. Both production domains are publicly accessible.
+- Browser route smoke: 33 route/viewport pairs at 390/768/1440 px all HTTP 200, no page errors or horizontal overflow. Interaction pass: API template filter/search empty state, tier selection, and real public proof re-verification passed; additional 360/1024/1920 px detail routes had no overflow. See docs/evidence/ui.
+- Refreshed all three demo service commitments to version 2 with fresh salts and encrypted local backups; on-chain refresh transactions in docs/evidence/refresh-*.json. Old version backups preserved for funded job recovery.
+- Shared SDK funded job #8 in tx ec70366afa7e6aa452c075f97bc1638b87f7656d4c0bb1e2151fd9d4105f748a. Local provider worker used v2 private snapshot, verified proof locally, settled tx c18946f6dcead10c878c0efead50f3afee85ab3e59747c6c1f9fed8bcbf259cf. Chain terminal receipt and answer YES confirmed; docs/evidence/sdk-worker-smoke.json.
+- Official MCP SDK stdio initialize/tools/list passed. Read tools query actual Testnet contract; optional local dedicated agent tool is policy-gated on-chain. No remote HTTP MCP claim.
+- Hosted Vercel index endpoint processed 5 new real events and 20 objects at ledger 6269399, no gap; GitHub Actions five-minute schedule added with token in Vercel and GitHub secrets. First scheduled execution and long-running reliability still pending.
+- Manual browser Freighter sign-in/trustline/purchase, complete API auth integration suite, provider worker hosted availability, CI clean-clone validation, security review and every BUILD acceptance ID remain outstanding. Frontend transaction UX is implemented but its real extension path is not yet manually verified.

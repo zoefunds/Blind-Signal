@@ -1,0 +1,14 @@
+import {identity,json} from './testnet-lib.mjs';
+import {deployment} from './protocol-lib.js';
+import {BlindSignalClient} from '../packages/sdk/src/index.ts';
+import {processJob} from '../apps/provider/src/worker.ts';
+import {TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
+const key=identity('buyer');
+const client=new BlindSignalClient(deployment,{publicKey:key.publicKey(),networkPassphrase:deployment.networkPassphrase,signTransaction:async xdr=>{const tx=TransactionBuilder.fromXDR(xdr,deployment.networkPassphrase) as Transaction;tx.sign(key);return tx.toXDR();}});
+const quote=await client.quote(1n,500n);const {expiresAt,fee,payout,asOfLedger,...terms}=quote;
+const funded=await client.createDirectJob(terms);if(funded.status!=='SUCCESS')throw new Error(`PENDING:${funded.hash}`);
+const id=funded.result;console.log(JSON.stringify({stage:'FUNDED',jobId:String(id),hash:funded.hash}));
+await processJob(id);
+const job=await client.getJob(id),receipt=await client.verifyReceipt(id);if(job.status!==2||!receipt.proofVerifiedOnChain)throw new Error('SDK_WORKER_SETTLEMENT_FAILED');
+json('docs/evidence/sdk-worker-smoke.json',{deploymentId:deployment.deploymentId,serviceId:'1',snapshotVersion:String(quote.snapshot_version),jobId:String(id),fundingTx:funded.hash,settlement:'CONFIRMED_ON_CHAIN',answer:job.answer,proofDigest:Buffer.from(job.proof_digest!).toString('hex')});
+console.log(JSON.stringify({stage:'PASS',jobId:String(id),answer:job.answer}));process.exit(0);

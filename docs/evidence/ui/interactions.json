@@ -1,0 +1,30 @@
+{
+  "results": [
+    "Template filter uses API",
+    "Search empty state",
+    "Threshold selector",
+    "Real public proof independently verified",
+    "360px /marketplace/1: no overflow",
+    "360px /jobs/1: no overflow",
+    "360px /receipts/1: no overflow",
+    "360px /agents/new: no overflow",
+    "360px /provider/services/new: no overflow",
+    "360px /demo: no overflow",
+    "360px /docs/api: no overflow",
+    "1024px /marketplace/1: no overflow",
+    "1024px /jobs/1: no overflow",
+    "1024px /receipts/1: no overflow",
+    "1024px /agents/new: no overflow",
+    "1024px /provider/services/new: no overflow",
+    "1024px /demo: no overflow",
+    "1024px /docs/api: no overflow",
+    "1920px /marketplace/1: no overflow",
+    "1920px /jobs/1: no overflow",
+    "1920px /receipts/1: no overflow",
+    "1920px /agents/new: no overflow",
+    "1920px /provider/services/new: no overflow",
+    "1920px /demo: no overflow",
+    "1920px /docs/api: no overflow"
+  ],
+  "errors": []
+}
