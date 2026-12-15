@@ -1,0 +1,28 @@
+import { powersOfTau, zKey } from 'snarkjs';
+import { randomBytes } from 'node:crypto';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { getCurveFromName } from '../node_modules/snarkjs/src/curves.js';
+import { hash } from '../packages/zk/encoding.mjs';
+
+const dir = 'circuits/build';
+if (existsSync(`${dir}/threshold.zkey`)) throw new Error('Refusing to replace existing ceremony artifacts');
+console.log('TESTNET ONLY: local single-operator ceremony, not a production trusted setup.');
+const curve = await getCurveFromName('bn128');
+console.log('Phase 1: power 14');
+await powersOfTau.newAccumulator(curve, 14, `${dir}/pot0.ptau`);
+await powersOfTau.contribute(`${dir}/pot0.ptau`, `${dir}/pot1.ptau`, 'BlindSignal testnet phase 1', randomBytes(64).toString('hex'));
+console.log('Preparing phase 2');
+await powersOfTau.preparePhase2(`${dir}/pot1.ptau`, `${dir}/pot.ptau`);
+if (!await powersOfTau.verify(`${dir}/pot.ptau`)) throw new Error('PTAU_VERIFY_FAILED');
+console.log('Circuit-specific setup');
+await zKey.newZKey(`${dir}/threshold_sum_v1.r1cs`, `${dir}/pot.ptau`, `${dir}/initial.zkey`);
+await zKey.contribute(`${dir}/initial.zkey`, `${dir}/threshold.zkey`, 'BlindSignal testnet phase 2', randomBytes(64).toString('hex'));
+if (!await zKey.verifyFromR1cs(`${dir}/threshold_sum_v1.r1cs`, `${dir}/pot.ptau`, `${dir}/threshold.zkey`)) throw new Error('ZKEY_VERIFY_FAILED');
+const vk = await zKey.exportVerificationKey(`${dir}/threshold.zkey`);
+if (vk.nPublic !== 8) throw new Error('VK_PUBLIC_INPUT_COUNT');
+writeFileSync(`${dir}/verification_key.json`, JSON.stringify(vk, null, 2));
+const files = ['threshold_sum_v1.r1cs', 'threshold_sum_v1.sym', 'threshold_sum_v1_js/threshold_sum_v1.wasm', 'pot.ptau', 'threshold.zkey', 'verification_key.json'];
+writeFileSync('circuits/artifacts.manifest.json', JSON.stringify({ circuit: 'threshold_sum_v1', ceremony: 'TESTNET_SINGLE_OPERATOR_NOT_PRODUCTION', files: Object.fromEntries(files.map(f => [f, hash(readFileSync(`${dir}/${f}`))])) }, null, 2));
+console.log('Setup verified; artifact hashes recorded.');
+await curve.terminate();
+process.exit(0);

@@ -1,0 +1,89 @@
+PASS inventory-yes
+PASS inventory-no
+PASS inventory-equality
+PASS revenue-yes
+PASS revenue-no
+PASS zero
+PASS max
+PASS reject-modified-answer
+PASS reject-modified-job_tag
+PASS reject-modified-root
+PASS reject-modified-scope_tag
+PASS reject-modified-snapshot_version
+PASS reject-modified-template_id
+PASS reject-modified-threshold
+PASS reject-modified-job_context
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-0
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-1
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-2
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-3
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-4
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-5
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-6
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-7
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-8
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-9
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-10
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-11
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-12
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-13
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-14
+ERROR:  4 Error in template ThresholdSumV1_153 line: 51
+
+PASS reject-changed-slot-15
+ERROR:  4 Error in template ThresholdSumV1_153 line: 25
+
+PASS reject-salt-0
+ERROR:  4 Error in template ThresholdSumV1_153 line: 30
+
+PASS reject-threshold-0
+ERROR:  4 Error in template Num2Bits_2 line: 38
+Error in template ThresholdSumV1_153 line: 27
+
+PASS reject-threshold-68719476736
+ERROR:  4 Error in template ThresholdSumV1_153 line: 22
+
+PASS reject-template_id-3
+ERROR:  4 Error in template Num2Bits_0 line: 38
+Error in template ThresholdSumV1_153 line: 21
+
+PASS reject-snapshot_version-18446744073709551616
+ERROR:  4 Error in template Num2Bits_77 line: 38
+Error in template ThresholdSumV1_153 line: 42
+
+PASS reject-record--1
+ERROR:  4 Error in template Num2Bits_77 line: 38
+Error in template ThresholdSumV1_153 line: 42
+
+PASS reject-record-4294967296
+38 circuit/proof checks passed

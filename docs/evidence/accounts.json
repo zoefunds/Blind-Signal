@@ -1,0 +1,100 @@
+{
+  "network": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "sacDerived": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "identities": {
+    "deployer": {
+      "address": "GCC7YKG3TK4Y5OW2X624HIFLLR3I6R7IGRTQGJ64Z6RNTGEZWXIDWI6Z",
+      "friendbotHash": "53c275877240d371e24d26192f4d281e8ff183e42eda3c2a7a182d31e960165a",
+      "trustlineHash": "d82e3457898abcccf004fce0e122d384c1c7efe843a7cad890224cc89e16f9f4",
+      "balances": [
+        {
+          "balance": "0.0000000",
+          "asset_type": "credit_alphanum4",
+          "asset_code": "USDC",
+          "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        {
+          "balance": "9999.9999900",
+          "asset_type": "native"
+        }
+      ]
+    },
+    "buyer": {
+      "address": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+      "friendbotHash": "fd8fb7566296ba3c450580f60d9deb8abb8e7020a360a62878c699ae4de8fdef",
+      "trustlineHash": "25f49cd9b50edc835adbd753bbbe14941690b82dcc44d78ba7b192892be21a83",
+      "balances": [
+        {
+          "balance": "0.0000000",
+          "asset_type": "credit_alphanum4",
+          "asset_code": "USDC",
+          "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        {
+          "balance": "9999.9999900",
+          "asset_type": "native"
+        }
+      ]
+    },
+    "provider": {
+      "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "friendbotHash": "cd30b4bc308bd37ce6ba4460693f908176b1b2700682b56d08627925ad543709",
+      "trustlineHash": "3eb56b2b0b009c4af04cd64fea2a012c957b6904fd9a246b6d07be1d0c76d2a2",
+      "balances": [
+        {
+          "balance": "0.0000000",
+          "asset_type": "credit_alphanum4",
+          "asset_code": "USDC",
+          "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        {
+          "balance": "9999.9999900",
+          "asset_type": "native"
+        }
+      ]
+    },
+    "treasury": {
+      "address": "GBZAC5O7YOF345TCOYGAIPIG2K4TPCFDGATVMEI6N5OXSD64ZLOQOD6D",
+      "friendbotHash": "16372c114c5940d0b9f47db3fe78d8dc9abb28a777dad3337e9b5020310af99a",
+      "trustlineHash": "f9c805279c64771f801082db06dbf9dff04ae7e1a87deb6cdbcd169ab14b94c5",
+      "balances": [
+        {
+          "balance": "0.0000000",
+          "asset_type": "credit_alphanum4",
+          "asset_code": "USDC",
+          "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        {
+          "balance": "9999.9999900",
+          "asset_type": "native"
+        }
+      ]
+    },
+    "agent": {
+      "address": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+      "friendbotHash": "a8e004f619544e54c906473f712afd3fda0b9db1487a18b6f91ac43b59850847",
+      "trustlineHash": "7ae44b2decb7e77a9b0a19ee93a176b3db0a3424246177ce7187e5730d211f3c",
+      "balances": [
+        {
+          "balance": "0.0000000",
+          "asset_type": "credit_alphanum4",
+          "asset_code": "USDC",
+          "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        {
+          "balance": "9999.9999900",
+          "asset_type": "native"
+        }
+      ]
+    }
+  },
+  "token": {
+    "decimals": 7,
+    "name": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "symbol": "USDC"
+  }
+}

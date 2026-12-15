@@ -1,0 +1,175 @@
+{
+  "results": [
+    {
+      "name": "inventory-yes",
+      "status": "PASS",
+      "provingMs": 797
+    },
+    {
+      "name": "inventory-no",
+      "status": "PASS",
+      "provingMs": 1819
+    },
+    {
+      "name": "inventory-equality",
+      "status": "PASS",
+      "provingMs": 1797
+    },
+    {
+      "name": "revenue-yes",
+      "status": "PASS",
+      "provingMs": 1272
+    },
+    {
+      "name": "revenue-no",
+      "status": "PASS",
+      "provingMs": 1270
+    },
+    {
+      "name": "zero",
+      "status": "PASS",
+      "provingMs": 1083
+    },
+    {
+      "name": "max",
+      "status": "PASS",
+      "provingMs": 1008
+    },
+    {
+      "name": "reject-modified-answer",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-job_tag",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-root",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-scope_tag",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-snapshot_version",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-template_id",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-threshold",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-modified-job_context",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-0",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-1",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-2",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-3",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-4",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-5",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-6",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-7",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-8",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-9",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-10",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-11",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-12",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-13",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-14",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-changed-slot-15",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-salt-0",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-threshold-0",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-threshold-68719476736",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-template_id-3",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-snapshot_version-18446744073709551616",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-record--1",
+      "status": "PASS"
+    },
+    {
+      "name": "reject-record-4294967296",
+      "status": "PASS"
+    }
+  ],
+  "passed": 38,
+  "vkHash": "7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a",
+  "publicSignals": [
+    "answer",
+    "job_tag",
+    "root",
+    "scope_tag",
+    "snapshot_version",
+    "template_id",
+    "threshold",
+    "job_context"
+  ]
+}
