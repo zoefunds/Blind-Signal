@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {Keypair} from '@stellar/stellar-sdk';
+const key=Keypair.random(),base='http://127.0.0.1:3001';
+const request=async(path,body,extra={})=>fetch(base+path,{method:'POST',headers:{origin:'http://localhost:3000','content-type':'application/json',...extra},body:JSON.stringify(body)});
+const challenge=await request('/v1/auth/challenge',{address:key.publicKey()});assert.equal(challenge.status,200);const c=await challenge.json();
+const signed=createHash('sha256').update(Buffer.concat([Buffer.from('Stellar Signed Message:\n'),Buffer.from(c.message)])).digest();
+const signature=Buffer.from(key.sign(signed)).toString('base64');
+const wrong=await request('/v1/auth/verify',{nonce:c.nonce,address:key.publicKey(),signature:Buffer.alloc(64).toString('base64')});assert.equal(wrong.status,401);
+const verified=await request('/v1/auth/verify',{nonce:c.nonce,address:key.publicKey(),signature});assert.equal(verified.status,200);const v=await verified.json(),cookie=verified.headers.get('set-cookie').split(';')[0];assert(v.csrfToken);
+const replay=await request('/v1/auth/verify',{nonce:c.nonce,address:key.publicKey(),signature});assert.equal(replay.status,401);
+const session=await fetch(base+'/v1/auth/session',{headers:{cookie}});assert.equal(session.status,200);assert.deepEqual(await session.json(),{address:key.publicKey()});
+const denied=await fetch(base+'/v1/me',{method:'PATCH',headers:{origin:'http://localhost:3000','content-type':'application/json',cookie},body:JSON.stringify({display_name:'Test',bio:'',reduced_motion:true,compact_tables:false})});assert.equal(denied.status,403);
+const saved=await fetch(base+'/v1/me',{method:'PATCH',headers:{origin:'http://localhost:3000','content-type':'application/json',cookie,'x-csrf-token':v.csrfToken},body:JSON.stringify({display_name:'Test',bio:'',reduced_motion:true,compact_tables:false})});assert.equal(saved.status,200);
+const profile=await fetch(base+'/v1/me',{headers:{cookie}});assert.equal(profile.status,200);assert.equal((await profile.json()).display_name,'Test');
+console.log(JSON.stringify({challenge:'PASS',signature:'PASS',replay:'PASS',session:'PASS',csrf:'PASS',profile:'PASS'}));

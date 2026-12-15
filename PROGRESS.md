@@ -80,3 +80,8 @@ Public app and final Testnet protocol are deployed. No independent audit or fina
 - Official MCP SDK stdio initialize/tools/list passed. Read tools query actual Testnet contract; optional local dedicated agent tool is policy-gated on-chain. No remote HTTP MCP claim.
 - Hosted Vercel index endpoint processed 5 new real events and 20 objects at ledger 6269399, no gap; GitHub Actions five-minute schedule added with token in Vercel and GitHub secrets. Manual dispatch of the GitHub workflow failed at startup before any job was created; scheduled reliability is UNVERIFIED. A once-daily Vercel Hobby cron fallback is being deployed.
 - Manual browser Freighter sign-in/trustline/purchase, complete API auth integration suite, provider worker hosted availability, CI clean-clone validation, security review and every BUILD acceptance ID remain outstanding. Frontend transaction UX is implemented but its real extension path is not yet manually verified.
+
+### Wallet authentication and scheduler check
+
+- PostgreSQL-backed local API auth integration passed: one-time challenge, actual Ed25519 SEP-53 signature, invalid signature rejection, replay rejection, session retrieval, CSRF denial, and authorized profile update. Command: `node tests/api/auth.mjs`; test uses an ephemeral public Testnet-format key and stores no secret.
+- Public API deployment rebuilt cleanly on Vercel with a daily authenticated cron fallback. GitHub workflow manual dispatch on run 49653807271 concluded `startup_failure` with zero jobs, despite repository Actions being enabled; five-minute indexing is not claimed operational. The protected Vercel index endpoint remains manually verified and the cron configuration has deployed, but the scheduled firing has not yet occurred.
