@@ -315,6 +315,7 @@ export function TransactionAction({
       if (r.status === "SUCCESS") {
         localStorage.removeItem(key);
         wallet.notify("Transaction confirmed on Stellar Testnet");
+        void api("/v1/transactions/observe", {method:"POST",body:JSON.stringify({hash:r.hash})}).catch(()=>{});
         onSuccess?.(r.result);
       }
     } catch (e) {
@@ -333,6 +334,7 @@ export function TransactionAction({
         localStorage.removeItem(key);
         if (r.status === "SUCCESS") {
           wallet.notify("Transaction confirmed. Refreshing chain state.");
+          void api("/v1/transactions/observe", {method:"POST",body:JSON.stringify({hash})}).catch(()=>{});
           onSuccess?.(undefined);
         }
       }

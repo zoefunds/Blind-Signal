@@ -85,3 +85,5 @@ Public app and final Testnet protocol are deployed. No independent audit or fina
 
 - PostgreSQL-backed local API auth integration passed: one-time challenge, actual Ed25519 SEP-53 signature, invalid signature rejection, replay rejection, session retrieval, CSRF denial, and authorized profile update. Command: `node tests/api/auth.mjs`; test uses an ephemeral public Testnet-format key and stores no secret.
 - Public API deployment rebuilt cleanly on Vercel with a daily authenticated cron fallback. GitHub workflow manual dispatch on run 49653807271 concluded `startup_failure` with zero jobs, despite repository Actions being enabled; five-minute indexing is not claimed operational. The protected Vercel index endpoint remains manually verified and the cron configuration has deployed, but the scheduled firing has not yet occurred.
+
+- Transaction observation now validates a confirmed protocol invocation and refreshes the index under a durable lease. Local integration using real settlement tx c18946f6dcead10c878c0efead50f3afee85ab3e59747c6c1f9fed8bcbf259cf returned `indexed:true`; this improves interactive freshness while the five-minute scheduler is unverified.
