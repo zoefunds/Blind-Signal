@@ -9,6 +9,7 @@ export function preferenceRoutes(app: FastifyInstance, sql: Database) {
     reduced_motion: false,
     compact_tables: false,
     notifications_seen_at: "1970-01-01T00:00:00Z",
+    notifications_seen_ledger: 0,
   };
   app.get("/v1/me", async (req) => {
     const { address } = await session(sql, req);
@@ -32,13 +33,15 @@ export function preferenceRoutes(app: FastifyInstance, sql: Database) {
   });
   app.get("/v1/me/notifications", async (req) => {
     const { address } = await session(sql, req);
+    const [preference] = await sql`SELECT notifications_seen_ledger FROM user_preferences WHERE deployment_id=${deployment.deploymentId} AND address=${address}`;
     const rows =
       await sql`SELECT e.id,e.tx_hash,e.ledger,e.data FROM chain_events e JOIN chain_objects j ON j.deployment_id=e.deployment_id AND j.kind='job' AND j.id=e.data->'data'->>'id' WHERE e.deployment_id=${deployment.deploymentId} AND (j.data->'terms'->>'buyer'=${address} OR j.data->'terms'->>'provider'=${address}) AND e.data->'data'->>'kind' IN ('job_funded','settled','refunded') ORDER BY e.ledger DESC LIMIT 100`;
-    return { data: rows, source: "INDEXED_CHAIN" };
+    return { data: rows, readThroughLedger: Number(preference?.notifications_seen_ledger ?? 0), source: "INDEXED_CHAIN" };
   });
   app.post("/v1/me/notifications/read", async (req) => {
     const { address } = await session(sql, req, true);
-    await sql`INSERT INTO user_preferences(deployment_id,address,notifications_seen_at) VALUES(${deployment.deploymentId},${address},now()) ON CONFLICT(deployment_id,address) DO UPDATE SET notifications_seen_at=now()`;
-    return { read: true };
+    const [latest]=await sql`SELECT COALESCE(MAX(e.ledger),0) AS ledger FROM chain_events e JOIN chain_objects j ON j.deployment_id=e.deployment_id AND j.kind='job' AND j.id=e.data->'data'->>'id' WHERE e.deployment_id=${deployment.deploymentId} AND (j.data->'terms'->>'buyer'=${address} OR j.data->'terms'->>'provider'=${address}) AND e.data->'data'->>'kind' IN ('job_funded','settled','refunded')`;
+    await sql`INSERT INTO user_preferences(deployment_id,address,notifications_seen_at,notifications_seen_ledger) VALUES(${deployment.deploymentId},${address},now(),${latest.ledger}) ON CONFLICT(deployment_id,address) DO UPDATE SET notifications_seen_at=now(),notifications_seen_ledger=GREATEST(user_preferences.notifications_seen_ledger,EXCLUDED.notifications_seen_ledger)`;
+    return { read: true,readThroughLedger:Number(latest.ledger) };
   });
 }

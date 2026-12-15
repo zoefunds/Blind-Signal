@@ -458,23 +458,32 @@ function NotificationList() {
         ledger: number;
         data: { data: { id: string; kind: string } };
       }[];
+      readThroughLedger: number;
     }>("/v1/me/notifications", 15000),
-    [error, setError] = useState<unknown>(null);
+    [error, setError] = useState<unknown>(null),
+    [marking, setMarking] = useState(false);
   return (
     <>
       {!!error && <ErrorBox error={error} />}
       <div className="form-actions" style={{ marginBottom: 20 }}>
         <Button
           className="secondary"
+          busy={marking}
+          disabled={!q.data?.data.some((n) => n.ledger > q.data.readThroughLedger)}
           onClick={async () => {
+            setMarking(true);
+            setError(null);
             try {
               await api("/v1/me/notifications/read", {
                 method: "POST",
                 headers: { "x-csrf-token": w.csrf },
               });
+              await q.refetch();
               w.notify("Notifications marked as read");
             } catch (e) {
               setError(e);
+            } finally {
+              setMarking(false);
             }
           }}
         >
@@ -502,7 +511,9 @@ function NotificationList() {
                   Query #{n.data.data.id} ·{" "}
                   {n.data.data.kind.replaceAll("_", " ")}
                 </h2>
-                <Pill tone="success">Confirmed</Pill>
+                <Pill tone={n.ledger > q.data.readThroughLedger ? "warning" : "success"}>
+                  {n.ledger > q.data.readThroughLedger ? "New" : "Read"}
+                </Pill>
               </div>
               <p>Recorded at ledger {n.ledger.toLocaleString()}.</p>
               <Link className="text-link" href={`/jobs/${n.data.data.id}`}>

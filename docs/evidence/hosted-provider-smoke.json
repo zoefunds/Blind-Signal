@@ -1,0 +1,11 @@
+{
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "serviceId": "1",
+  "snapshotVersion": "2",
+  "jobId": "9",
+  "fundingTx": "0fc065d36fd8437abdf36ddea7ffd2a9597dfff16c5faf374d557c0c5cd9e1b8",
+  "settlementTx": "ded9098859f773512655c7245dc0741608ebd4cd1400ca0abd0213a3b177636c",
+  "settlement": "CONFIRMED_ON_CHAIN",
+  "answer": true,
+  "proofDigest": "7bc7eb5b28d5eef46c57dd9b86a4252918eef72a08ab6b0c1ec665591baf7973"
+}
