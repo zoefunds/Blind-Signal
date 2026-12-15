@@ -1,0 +1,16 @@
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {identity} from './testnet-lib.mjs';
+const key=identity('buyer'),base='https://blind-signal-api.vercel.app';
+const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{origin:'https://blind-signal.vercel.app','content-type':'application/json',...headers},body:JSON.stringify(body)});
+const challengeResponse=await post('/v1/auth/challenge',{address:key.publicKey()});assert.equal(challengeResponse.status,200);
+const challenge=await challengeResponse.json();
+const digest=createHash('sha256').update(Buffer.concat([Buffer.from('Stellar Signed Message:\n'),Buffer.from(challenge.message)])).digest();
+const signature=Buffer.from(key.sign(digest)).toString('base64');
+const verifyResponse=await post('/v1/auth/verify',{nonce:challenge.nonce,address:key.publicKey(),signature});assert.equal(verifyResponse.status,200);
+const {csrfToken}=await verifyResponse.json(),cookie=verifyResponse.headers.get('set-cookie').split(';')[0];
+const get=async()=>{const response=await fetch(base+'/v1/me/notifications',{headers:{cookie}});assert.equal(response.status,200);return response.json()};
+const before=await get();assert(before.data.some(n=>n.data.data.id==='9'));
+const marked=await post('/v1/me/notifications/read',{}, {cookie,'x-csrf-token':csrfToken});assert.equal(marked.status,200);
+const after=await get();assert(after.readThroughLedger>=Math.max(...after.data.map(n=>n.ledger)));
+console.log(JSON.stringify({status:'PASS',events:after.data.length,readThroughLedger:after.readThroughLedger,job9:true}));

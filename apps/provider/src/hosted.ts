@@ -10,7 +10,8 @@ import fixtures from '../../../fixtures/services.json' with {type:'json'};
 const secret=process.env.BLINDSIGNAL_PROVIDER_SECRET;
 const snapshotsRaw=process.env.BLINDSIGNAL_PROVIDER_SNAPSHOTS;
 const databaseUrl=process.env.DATABASE_URL;
-if(!secret||!snapshotsRaw||!databaseUrl)throw new Error('DEMO_PROVIDER_CONFIGURATION_REQUIRED');
+const indexToken=process.env.BLINDSIGNAL_INDEX_CRON_SECRET;
+if(!secret||!snapshotsRaw||!databaseUrl||!indexToken)throw new Error('DEMO_PROVIDER_CONFIGURATION_REQUIRED');
 const key=Keypair.fromSecret(secret);
 const known=fixtures.filter(s=>s.key!=='timeout');
 if(!known.every(s=>s.provider===key.publicKey()))throw new Error('PROVIDER_IDENTITY_MISMATCH');
@@ -54,7 +55,15 @@ async function processJob(id:bigint){
  console.log(JSON.stringify({stage:'SETTLED_ON_CHAIN',jobId:String(id),hash:result.hash,answer:terminal.answer}));
 }
 await client.verifyDeployment();console.log(JSON.stringify({stage:'DEMO_PROVIDER_READY',deploymentId:manifest.deploymentId,provider:key.publicKey(),knownServices:known.map(s=>s.id)}));
-while(!stopping){try{
+let lastIndex=0;
+while(!stopping){
+ if(Date.now()-lastIndex>=60000){
+  try{const response=await fetch('https://blind-signal-api.vercel.app/internal/index',{method:'POST',headers:{Authorization:`Bearer ${indexToken}`},signal:AbortSignal.timeout(240000)});
+   if(!response.ok)throw new Error('INDEX_HTTP_ERROR');
+   const result=await response.json();console.log(JSON.stringify({stage:'INDEX_REFRESHED',result}));lastIndex=Date.now();
+  }catch{console.error(JSON.stringify({stage:'INDEX_REFRESH_FAILED'}));}
+ }
+ try{
  await sql`INSERT INTO provider_presence(deployment_id,address) VALUES(${manifest.deploymentId},${key.publicKey()}) ON CONFLICT(deployment_id,address) DO UPDATE SET last_seen=now()`;
  const counters=await client.getCounters();if(counters.jobs>10000n)throw new Error('JOB_SCAN_BOUND_EXCEEDED');
  for(let id=counters.jobs>100n?counters.jobs-99n:1n;id<=counters.jobs&&!stopping;id++)try{await processJob(id);}catch{console.error(JSON.stringify({stage:'JOB_FAILED_CLOSED',jobId:String(id)}));}
