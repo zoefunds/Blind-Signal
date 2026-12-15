@@ -1,0 +1,17 @@
+{
+  "before": {
+    "buyer": "195000000",
+    "provider": "0",
+    "treasury": "0",
+    "escrow": "5000000"
+  },
+  "after": {
+    "buyer": "195000000",
+    "provider": "4900000",
+    "treasury": "100000",
+    "escrow": "0"
+  },
+  "answer": "1",
+  "replay": "SIMULATION_REJECTED",
+  "status": "PASS"
+}

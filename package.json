@@ -12,5 +12,17 @@
   "devDependencies": {
     "circom2": "0.2.23",
     "circomlib": "2.0.5"
+  },
+  "scripts": {
+    "zk:build": "node scripts/zk-build.mjs",
+    "zk:setup": "node scripts/zk-setup.mjs",
+    "zk:test": "node scripts/zk-test.mjs",
+    "zk:export-vk": "node scripts/zk-export-vk.mjs",
+    "artifacts:verify": "node scripts/verify-artifacts.mjs",
+    "contracts:build": "cd contracts && ../.tools/stellar contract build",
+    "contracts:test": "cargo test --manifest-path contracts/Cargo.toml --locked",
+    "testnet:accounts": "node scripts/testnet-accounts.mjs",
+    "testnet:verifier": "node scripts/verify-testnet.mjs",
+    "spike:testnet": "node scripts/spike.mjs"
   }
 }

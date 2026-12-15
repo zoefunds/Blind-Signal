@@ -1,0 +1,545 @@
+{
+  "verifier": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "kind": "RPC_SIMULATIONS_NOT_LEDGER_TRANSACTIONS",
+  "results": [
+    {
+      "name": "inventory-yes",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "inventory-no",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38887763,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "inventory-equality",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "revenue-yes",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "revenue-no",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38887763,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "zero",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38887763,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "max",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-0",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38887763,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-1",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-2",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-3",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-4",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38887763,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-5",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38887763,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-6",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "modified-signal-7",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 38889884,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "noncanonical-scalar-r",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 475187,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "wrong-signal-count",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 435484,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "infinity-proof",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": null,
+      "resources": {
+        "footprint": {
+          "read_only": [
+            {
+              "contract_data": {
+                "contract": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+                "key": "ledger_key_contract_instance",
+                "durability": "persistent"
+              }
+            },
+            {
+              "contract_code": {
+                "hash": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc"
+              }
+            }
+          ],
+          "read_write": []
+        },
+        "instructions": 450735,
+        "disk_read_bytes": 0,
+        "write_bytes": 0
+      }
+    },
+    {
+      "name": "malformed-curve-point",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": "HostError: Error(Crypto, InvalidInput)",
+      "resources": null
+    },
+    {
+      "name": "wrong-g2-limb-order",
+      "status": "PASS",
+      "kind": "RPC_SIMULATION",
+      "accepted": false,
+      "error": "HostError: Error(Crypto, InvalidInput)",
+      "resources": null
+    }
+  ],
+  "passed": 20
+}

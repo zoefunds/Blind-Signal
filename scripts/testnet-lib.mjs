@@ -14,6 +14,17 @@ export async function network() {
   if (n.passphrase !== NETWORK || n.protocolVersion < 25) throw new Error('WRONG_NETWORK_OR_UNSUPPORTED_PROTOCOL');
   return n;
 }
+export function sealPrivate(path, value) {
+  const key = readFileSync('private/wrapping-key'), iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value),'utf8'),cipher.final()]);
+  writeFileSync(path,JSON.stringify({iv:iv.toString('hex'),tag:cipher.getAuthTag().toString('hex'),ciphertext:ciphertext.toString('hex')}),{mode:0o600,flag:'wx'});
+}
+export function openPrivate(path) {
+  const d=JSON.parse(readFileSync(path)), key=readFileSync('private/wrapping-key');
+  const cipher=createDecipheriv('aes-256-gcm',key,Buffer.from(d.iv,'hex'));cipher.setAuthTag(Buffer.from(d.tag,'hex'));
+  return JSON.parse(Buffer.concat([cipher.update(Buffer.from(d.ciphertext,'hex')),cipher.final()]).toString('utf8'));
+}
 // Dedicated ephemeral testnet identities only. Files never leave ignored private/.
 // Local wrapping key has filesystem protection; a host compromise defeats it.
 export function identity(name) {

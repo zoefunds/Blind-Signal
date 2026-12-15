@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { Address } from '@stellar/stellar-sdk';
 import { groth16 } from 'snarkjs';
-import { identity, Operation, submit, scValToNative, network, json, read, Contract, nativeToScVal as sc, SAC, server, build, rpc } from './testnet-lib.mjs';
+import { identity, Operation, submit, scValToNative, network, json, read, Contract, nativeToScVal as sc, SAC, server, build, rpc, sealPrivate, openPrivate } from './testnet-lib.mjs';
 import { commitment, randomField, fieldBytes, encodeProof, hash } from '../packages/zk/encoding.mjs';
 const deployer = identity('deployer'), buyer = identity('buyer'), provider = identity('provider'), treasury = identity('treasury');
 const verifier = JSON.parse(readFileSync('docs/evidence/verifier-deployment.json')).id;
@@ -12,11 +12,11 @@ if (!existsSync(deploymentPath)) {
   const wasm = readFileSync('contracts/target/wasm32v1-none/release/blindsignal_spike.wasm');
   const uploaded = await submit(deployer, Operation.uploadContractWasm({ wasm }), 'spike-upload');
   let snapshot;
-  if (existsSync('private/spike-snapshot.json')) snapshot = JSON.parse(readFileSync('private/spike-snapshot.json'));
+  if (existsSync('private/spike-snapshot.enc.json')) snapshot = openPrivate('private/spike-snapshot.enc.json');
   else {
     snapshot = { values: Array.from({length:16}, (_, i) => String(30+i)), salt: randomField(), scope_tag: randomField(), snapshot_version: '1', template_id: '1', threshold: '500' };
     snapshot.root = await commitment(snapshot);
-    writeFileSync('private/spike-snapshot.json', JSON.stringify(snapshot), {mode:0o600, flag:'wx'});
+    sealPrivate('private/spike-snapshot.enc.json', snapshot);
   }
   const terms = {
     buyer: Address.fromString(buyer.publicKey()), provider: Address.fromString(provider.publicKey()), treasury: Address.fromString(treasury.publicKey()),
@@ -43,7 +43,7 @@ if (state === 0) {
 }
 if (await read(deployer,id,'state') !== 1) throw new Error('SPIKE_NOT_FUNDED_OR_ALREADY_TERMINAL');
 const context = Buffer.from(await read(deployer,id,'context'));
-const input = {...JSON.parse(readFileSync('private/spike-snapshot.json')), job_context: BigInt('0x'+context.toString('hex')).toString()};
+const input = {...openPrivate('private/spike-snapshot.enc.json'), job_context: BigInt('0x'+context.toString('hex')).toString()};
 const bundle = await groth16.fullProve(input, 'circuits/build/threshold_sum_v1_js/threshold_sum_v1.wasm', 'circuits/build/threshold.zkey');
 assert(await groth16.verify(JSON.parse(readFileSync('circuits/build/verification_key.json')),bundle.publicSignals,bundle.proof));
 json('docs/evidence/spike-public-proof.json', bundle);

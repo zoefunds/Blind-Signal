@@ -1,0 +1,10 @@
+{
+  "hash": "3ebcda0a93386eb978124f84b189c3e03bc11f8a1ca2cf99d1d5a37abadd6cf7",
+  "label": "spike-settle",
+  "status": "SUCCESS",
+  "ledger": 6268727,
+  "createdAt": "1797367288",
+  "minResourceFee": "30315",
+  "resultXdr": "AAAAAAAAY1cAAAAAAAAAAQAAAAAAAAAYAAAAAOfvCjI1PBhBPG8CB0t3G5tRcFMbeT8VaY4bCdYgEqgQAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

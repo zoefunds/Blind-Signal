@@ -1,0 +1,9 @@
+private
+.tools
+.cache
+.git
+contracts/target
+node_modules
+**/test_snapshots
+*.wtns
+.env*

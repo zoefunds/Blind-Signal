@@ -11,3 +11,5 @@ circuits/build/
 .DS_Store
 coverage/
 .next/
+.vercel/
+**/test_snapshots/

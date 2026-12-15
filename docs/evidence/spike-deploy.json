@@ -1,0 +1,10 @@
+{
+  "hash": "32f3636c71d12cbbb4b9d5c5129d922656415c0c39d87ce11d75169c0dec1019",
+  "label": "spike-deploy",
+  "status": "SUCCESS",
+  "ledger": 6268624,
+  "createdAt": "1797366773",
+  "minResourceFee": "335872",
+  "resultXdr": "AAAAAAAEZ/8AAAAAAAAAAQAAAAAAAAAYAAAAAE67ahF4tN1oIlP+bN4YRuwImaoObRDBNoECuC3WVicvAAAAAA==",
+  "returnValue": "AAAAEgAAAAEIYmixR/nOLye+++JiKvgAyRF1LUvvbJpULkkNeXnQ8A=="
+}

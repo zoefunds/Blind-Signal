@@ -1,0 +1,13 @@
+{
+  "id": "CAEGE2FRI7444LZHX356EYRK7AAMSELVFVF663E2KQXESDLZPHIPAL46",
+  "verifier": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "ledger": 6268624,
+  "wasmHash": "a20e1042229f19be344d477a8263dad75b027ef659c0e55d30e212335766e309",
+  "network": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "scope": "PHASE_0_SINGLE_JOB_NOT_FINAL_PROTOCOL"
+}
