@@ -1,0 +1,557 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import {
+  useApi,
+  type Envelope,
+  type Vault,
+  type Service,
+  type Job,
+  money,
+  short,
+  time,
+} from "@/lib/api";
+import {
+  Button,
+  CopyButton,
+  Details,
+  Empty,
+  ErrorBox,
+  Field,
+  IndexStatus,
+  PageTitle,
+  Panel,
+  Pill,
+  Skeleton,
+  Stat,
+} from "./ui";
+import { TransactionAction, useWallet, WalletGate } from "./session";
+import { parseMoney } from "../../../packages/schemas/src/index";
+import { JobsTable } from "./jobs";
+export function Agents() {
+  return (
+    <>
+      <PageTitle
+        eyebrow="Constrained autonomy"
+        title="Agent control center"
+        description="Delegate a narrow budget and policy. Your agent never receives unrestricted control of your wallet."
+        action={
+          <Link href="/agents/new" className="button">
+            Create vault <ArrowUpRight size={16} />
+          </Link>
+        }
+      />
+      <WalletGate>
+        <VaultList />
+      </WalletGate>
+    </>
+  );
+}
+function VaultList() {
+  const w = useWallet(),
+    q = useApi<Envelope<Vault[]>>(
+      `/v1/vaults?owner=${w.address}&limit=100`,
+      15000,
+    );
+  return (
+    <>
+      {q.isPending ? (
+        <Skeleton />
+      ) : q.error ? (
+        <ErrorBox error={q.error} retry={() => void q.refetch()} />
+      ) : !q.data?.data.length ? (
+        <Empty
+          title="Your first agent, your rules"
+          href="/agents/new"
+          label="Create an agent vault"
+        >
+          Choose approved services, spending caps, and an expiry. Funds remain
+          in the on-chain vault until an authorized purchase or owner
+          withdrawal.
+        </Empty>
+      ) : (
+        <div className="grid two">
+          {q.data.data.map((v) => (
+            <Link
+              className="panel service-card"
+              href={`/agents/${v.id}`}
+              key={v.id}
+            >
+              <div className="card-top">
+                <span className="template-icon">
+                  <ShieldCheck size={22} />
+                </span>
+                <Pill
+                  tone={
+                    v.revoked
+                      ? "danger"
+                      : Number(v.expires_at) < Date.now() / 1000
+                        ? "warning"
+                        : "success"
+                  }
+                >
+                  {v.revoked
+                    ? "Revoked"
+                    : Number(v.expires_at) < Date.now() / 1000
+                      ? "Expired"
+                      : "Active policy"}
+                </Pill>
+              </div>
+              <h2>Agent vault #{v.id}</h2>
+              <p className="mono">{short(v.agent)}</p>
+              <Details
+                rows={[
+                  ["Available", `${money(v.available)} USDC`],
+                  ["Pending escrow", `${money(v.pending)} USDC`],
+                  [
+                    "Lifetime allocated",
+                    `${money(v.gross_reserved_ever)} / ${money(v.gross_cap)} USDC`,
+                  ],
+                  ["Approved services", v.allowed.join(", ")],
+                  ["Expiry", time(v.expires_at)],
+                ]}
+              />
+            </Link>
+          ))}
+        </div>
+      )}
+      <IndexStatus data={q.data} />
+    </>
+  );
+}
+export function NewVault() {
+  return (
+    <>
+      <PageTitle
+        eyebrow="New agent policy"
+        title="Define the boundaries"
+        description="A vault is an explicit on-chain permission. Review every limit before depositing Testnet USDC."
+      />
+      <WalletGate>
+        <VaultForm />
+      </WalletGate>
+    </>
+  );
+}
+function VaultForm() {
+  const w = useWallet(),
+    router = useRouter(),
+    services = useApi<Envelope<Service[]>>(
+      "/v1/services?active=true&limit=100",
+    );
+  const [agent, setAgent] = useState(""),
+    [allowed, setAllowed] = useState<string[]>([]),
+    [perJob, setPerJob] = useState("0.50"),
+    [cap, setCap] = useState("5.00"),
+    [deposit, setDeposit] = useState("2.00"),
+    [expiry, setExpiry] = useState(""),
+    [review, setReview] = useState(false),
+    [error, setError] = useState<unknown>(null);
+  async function args() {
+    const { Keypair } = await import("@stellar/stellar-sdk");
+    Keypair.fromPublicKey(agent);
+    if (agent === w.address)
+      throw new Error(
+        "Use a dedicated agent address, separate from the vault owner.",
+      );
+    if (!allowed.length || allowed.length > 8)
+      throw new Error("Choose between one and eight approved services.");
+    const expires = BigInt(Math.floor(Date.parse(expiry) / 1000));
+    if (
+      expires <= BigInt(Math.floor(Date.now() / 1000)) ||
+      expires > BigInt(Math.floor(Date.now() / 1000) + 2592000)
+    )
+      throw new Error("Choose a future policy expiry within 30 days.");
+    const per = parseMoney(perJob),
+      gross = parseMoney(cap),
+      amount = parseMoney(deposit);
+    if (per > gross)
+      throw new Error("Per-query limit must not exceed the lifetime cap.");
+    return {
+      owner: w.address,
+      params: {
+        agent,
+        allowed: allowed.map(BigInt).sort((a, b) => (a < b ? -1 : 1)),
+        per_job_max: per,
+        gross_cap: gross,
+        deposit: amount,
+        expires_at: expires,
+      },
+    };
+  }
+  return (
+    <div className="split">
+      <Panel title="Policy configuration">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError(null);
+            try {
+              await args();
+              setReview(true);
+            } catch (e) {
+              setError(e);
+            }
+          }}
+        >
+          <div className="stack">
+            <Field
+              label="Dedicated agent public address"
+              hint="Generate this in your local runner. Never paste a secret key or seed phrase."
+            >
+              <input
+                required
+                pattern="G[A-Z2-7]{55}"
+                placeholder="G…"
+                value={agent}
+                onChange={(e) => {
+                  setAgent(e.target.value);
+                  setReview(false);
+                }}
+              />
+            </Field>
+            <Field
+              label="Approved services"
+              hint="This allowlist is enforced by the contract."
+            >
+              <div>
+                {services.isPending ? (
+                  <p>Loading registered services…</p>
+                ) : services.error ? (
+                  <ErrorBox
+                    error={services.error}
+                    retry={() => void services.refetch()}
+                  />
+                ) : (
+                  services.data?.data.map((s) => (
+                    <label className="check-row" key={s.id}>
+                      <input
+                        type="checkbox"
+                        checked={allowed.includes(s.id)}
+                        onChange={(e) => {
+                          setAllowed(
+                            e.target.checked
+                              ? [...allowed, s.id]
+                              : allowed.filter((i) => i !== s.id),
+                          );
+                          setReview(false);
+                        }}
+                      />
+                      <span>
+                        {s.metadata?.title ?? `Service #${s.id}`}
+                        <small style={{ display: "block" }}>
+                          {money(s.terms.price)} test USDC per query
+                        </small>
+                      </span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </Field>
+            <div className="form-grid">
+              <Field label="Maximum per query (USDC)">
+                <input
+                  required
+                  inputMode="decimal"
+                  value={perJob}
+                  onChange={(e) => {
+                    setPerJob(e.target.value);
+                    setReview(false);
+                  }}
+                />
+              </Field>
+              <Field label="Lifetime gross cap (USDC)">
+                <input
+                  required
+                  inputMode="decimal"
+                  value={cap}
+                  onChange={(e) => {
+                    setCap(e.target.value);
+                    setReview(false);
+                  }}
+                />
+              </Field>
+              <Field label="Initial deposit (USDC)">
+                <input
+                  required
+                  inputMode="decimal"
+                  value={deposit}
+                  onChange={(e) => {
+                    setDeposit(e.target.value);
+                    setReview(false);
+                  }}
+                />
+              </Field>
+              <Field label="Policy expires (your local time)">
+                <input
+                  type="datetime-local"
+                  required
+                  value={expiry}
+                  onChange={(e) => {
+                    setExpiry(e.target.value);
+                    setReview(false);
+                  }}
+                />
+              </Field>
+            </div>
+            {!!error && <ErrorBox error={error} />}
+            <Button type="submit">Review policy</Button>
+          </div>
+        </form>
+      </Panel>
+      <div className="stack sticky">
+        <Panel title="What this authorizes">
+          <p>
+            The agent may fund queries only for the approved services, within
+            the per-job and lifetime caps, before expiry and while not revoked.
+          </p>
+          <p className="notice">
+            Refunds restore available funds. They do not restore lifetime gross
+            allocation. Revocation blocks new agent purchases; existing jobs can
+            still settle or refund.
+          </p>
+        </Panel>
+        {review && (
+          <Panel title="Ready for wallet review">
+            <Details
+              rows={[
+                ["Agent", short(agent)],
+                ["Approved services", allowed.join(", ")],
+                ["Per query", `${perJob} USDC`],
+                ["Lifetime cap", `${cap} USDC`],
+                ["Deposit", `${deposit} USDC`],
+                ["Expiry", new Date(expiry).toLocaleString()],
+              ]}
+            />
+            <TransactionAction
+              label="Create & fund vault"
+              method="create_vault"
+              args={args}
+              description={`Deposit ${deposit} test USDC into a new vault with the reviewed immutable agent policy. Test assets have no monetary value.`}
+              onSuccess={(id) =>
+                router.push(id != null ? `/agents/${String(id)}` : "/agents")
+              }
+            />
+          </Panel>
+        )}
+      </div>
+    </div>
+  );
+}
+export function VaultDetail({ id }: { id: string }) {
+  return (
+    <>
+      <PageTitle
+        eyebrow="On-chain agent policy"
+        title={`Vault #${id}`}
+        description="Available balance, reserved escrow, and lifetime allocation are separate accounting measures."
+      />
+      <WalletGate>
+        <VaultControls id={id} />
+      </WalletGate>
+    </>
+  );
+}
+function VaultControls({ id }: { id: string }) {
+  const w = useWallet(),
+    q = useApi<Envelope<Vault>>(`/v1/vaults/${id}`, 10000),
+    jobs = useApi<Envelope<Job[]>>(
+      q.data ? `/v1/jobs?buyer=${q.data.data.owner}&limit=100` : null,
+      15000,
+    ),
+    [amount, setAmount] = useState(""),
+    [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
+  if (q.isPending) return <Skeleton />;
+  if (q.error || !q.data)
+    return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
+  const v = q.data.data,
+    isOwner = w.address === v.owner,
+    related =
+      jobs.data?.data.filter(
+        (j) =>
+          j.terms.funding.tag === "Vault" && j.terms.funding.values[0] === id,
+      ) ?? [];
+  return (
+    <>
+      <div className="stats">
+        <Stat
+          label="Available"
+          value={money(v.available)}
+          detail="Test USDC · withdrawable by owner"
+        />
+        <Stat
+          label="Pending escrow"
+          value={money(v.pending)}
+          detail="Locked in funded queries"
+        />
+        <Stat
+          label="Lifetime allocated"
+          value={money(v.gross_reserved_ever)}
+          detail={`Gross cap: ${money(v.gross_cap)} USDC`}
+        />
+        <Stat
+          label="Per-query limit"
+          value={money(v.per_job_max)}
+          detail="Maximum permitted escrow"
+        />
+      </div>
+      <div className="split">
+        <div className="stack">
+          <Panel title="Policy & authority">
+            <Pill tone={v.revoked ? "danger" : "success"}>
+              {v.revoked ? "Revoked" : "Not revoked"}
+            </Pill>
+            <Details
+              rows={[
+                [
+                  "Owner",
+                  <span>
+                    {short(v.owner)}
+                    <CopyButton value={v.owner} />
+                  </span>,
+                ],
+                [
+                  "Agent signer",
+                  <span>
+                    {short(v.agent)}
+                    <CopyButton value={v.agent} />
+                  </span>,
+                ],
+                ["Expiry", time(v.expires_at)],
+                [
+                  "Approved service IDs",
+                  <span>
+                    {v.allowed.map((s) => (
+                      <Link
+                        key={s}
+                        href={`/marketplace/${s}`}
+                        className="text-link"
+                        style={{ marginRight: 12 }}
+                      >
+                        #{s} ↗
+                      </Link>
+                    ))}
+                  </span>,
+                ],
+              ]}
+            />
+            <p className="notice">
+              A refunded job still counts toward lifetime gross allocation.
+              Revocation cannot redirect a pending job’s payout or refund.
+            </p>
+          </Panel>
+          <Panel title="Agent execution">
+            <p>
+              The dedicated agent signs locally. This browser does not hold its
+              private key or impersonate the agent.
+            </p>
+            <pre
+              className="code"
+              style={{ marginTop: 16 }}
+            >{`pnpm agent:run --vault ${id} --objective inventory`}</pre>
+            <Link href="/docs/agents" className="text-link">
+              Runner setup, policy enforcement & recovery →
+            </Link>
+          </Panel>
+          <Panel title="Associated queries">
+            {jobs.isPending ? (
+              <Skeleton rows={1} />
+            ) : jobs.error ? (
+              <ErrorBox error={jobs.error} retry={() => void jobs.refetch()} />
+            ) : related.length ? (
+              <JobsTable jobs={related} />
+            ) : (
+              <Empty title="No queries for this vault">
+                Authorized agent-funded queries will appear here after
+                confirmation.
+              </Empty>
+            )}
+          </Panel>
+        </div>
+        <div className="stack sticky">
+          <Panel title="Manage available funds">
+            {!isOwner ? (
+              <p>
+                Connect the owner wallet to deposit, withdraw, or revoke this
+                vault.
+              </p>
+            ) : (
+              <>
+                <div className="tabs">
+                  <button
+                    className={mode === "deposit" ? "active" : ""}
+                    onClick={() => setMode("deposit")}
+                  >
+                    Deposit
+                  </button>
+                  <button
+                    className={mode === "withdraw" ? "active" : ""}
+                    onClick={() => setMode("withdraw")}
+                  >
+                    Withdraw
+                  </button>
+                </div>
+                <Field label="Amount in test USDC">
+                  <input
+                    inputMode="decimal"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0.00"
+                  />
+                </Field>
+                <div style={{ marginTop: 20 }}>
+                  <TransactionAction
+                    label={
+                      mode === "deposit"
+                        ? "Review deposit"
+                        : "Review withdrawal"
+                    }
+                    method={
+                      mode === "deposit" ? "deposit_vault" : "withdraw_vault"
+                    }
+                    args={() => {
+                      const n = parseMoney(amount);
+                      if (mode === "withdraw" && n > BigInt(v.available))
+                        throw new Error(
+                          "Withdrawal exceeds available funds. Pending escrow cannot be withdrawn.",
+                        );
+                      return { id: BigInt(id), value: n };
+                    }}
+                    description={
+                      mode === "deposit"
+                        ? "Move your Testnet USDC into this vault. Existing limits do not change."
+                        : "Return available Testnet USDC to the immutable vault owner."
+                    }
+                    onSuccess={() => {
+                      setAmount("");
+                      void q.refetch();
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </Panel>
+          {isOwner && (
+            <Panel title="Revoke agent access">
+              <p style={{ marginBottom: 18 }}>
+                Immediately prevent new agent-funded jobs. Pending obligations
+                remain intact and the owner can recover available funds.
+              </p>
+              <TransactionAction
+                label={v.revoked ? "Already revoked" : "Revoke this agent"}
+                method="revoke_vault"
+                args={() => ({ id: BigInt(id) })}
+                disabled={v.revoked}
+                danger
+                description="Revocation is permanent for this vault. It blocks new agent purchases without cancelling existing funded jobs."
+                onSuccess={() => void q.refetch()}
+              />
+            </Panel>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,4 +1,4 @@
-import {Job, Vault, Config, Service, VaultParams, Counters, Provider, Snapshot, ServiceParams, Accounting, Quote, SnapshotParams, ContractEvent} from './types.js';
+import {Job, Vault, Config, Service, VaultParams, Counters, Provider, Snapshot, ServiceParams, Accounting, Quote, SnapshotParams, ContractEvent} from './types.ts';
 import {Spec, AssembledTransaction, Client as ContractClient, ClientOptions as ContractClientOptions, MethodOptions, ExternalExecutableRef} from '@stellar/stellar-sdk/contract';
 import {Address, xdr} from '@stellar/stellar-sdk';
 

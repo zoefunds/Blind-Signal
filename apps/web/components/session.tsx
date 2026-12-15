@@ -1,0 +1,408 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { api, short, explorer } from "@/lib/api";
+import { Button, ErrorBox, Modal, Details } from "./ui";
+import type { Signer, Mutation } from "../../../packages/sdk/src/index";
+import { BlindSignalClient } from "../../../packages/sdk/src/index";
+import manifest from "../../../deployments/testnet.json";
+const NETWORK = "Test SDF Network ; September 2015";
+type Wallet = {
+  address: string;
+  network: string;
+  authenticated: boolean;
+  csrf: string;
+  connect: () => Promise<void>;
+  authenticate: () => Promise<void>;
+  disconnect: () => void;
+  signer: () => Promise<Signer>;
+  notify: (s: string) => void;
+};
+const Context = createContext<Wallet | null>(null);
+export function useWallet() {
+  const v = useContext(Context);
+  if (!v) throw new Error("Wallet provider missing");
+  return v;
+}
+export function Providers({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient()),
+    [address, setAddress] = useState(""),
+    [network, setNetwork] = useState(""),
+    [authenticated, setAuth] = useState(false),
+    [csrf, setCsrf] = useState(""),
+    [message, notify] = useState(""),
+    [error, setError] = useState<unknown>(null),
+    [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const saved = sessionStorage.getItem("bs-wallet");
+    if (saved) {
+      setAddress(saved);
+      api<{ address: string }>("/v1/auth/session")
+        .then((s) => setAuth(s.address === saved))
+        .catch(() => setAuth(false));
+      setCsrf(sessionStorage.getItem("bs-csrf") ?? "");
+    }
+  }, []);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => notify(""), 6000);
+    return () => clearTimeout(timer);
+  }, [message]);
+  async function signer(): Promise<Signer> {
+    const w = await import("@stellar/freighter-api");
+    const a = await w.getAddress(),
+      n = await w.getNetworkDetails();
+    if (a.error || n.error || !a.address)
+      throw new Error("Reconnect your wallet to continue.");
+    setNetwork(n.networkPassphrase);
+    if (n.networkPassphrase !== NETWORK)
+      throw new Error(
+        "Select Stellar Testnet in your wallet. Signing is disabled on other networks.",
+      );
+    if (address && a.address !== address) {
+      setAddress(a.address);
+      setAuth(false);
+      throw new Error("Your wallet account changed. Review the action again.");
+    }
+    return {
+      publicKey: a.address,
+      networkPassphrase: n.networkPassphrase,
+      signTransaction: async (xdr) => {
+        const current = await w.getNetworkDetails();
+        if (current.networkPassphrase !== NETWORK)
+          throw new Error("Wallet network changed. Select Testnet.");
+        const result = await w.signTransaction(xdr, {
+          networkPassphrase: NETWORK,
+          address: a.address,
+        });
+        if (result.error || !result.signedTxXdr)
+          throw new Error(
+            result.error?.message ??
+              "Signature declined. No transaction submitted.",
+          );
+        if (result.signerAddress !== a.address)
+          throw new Error("Unexpected signing account");
+        return result.signedTxXdr;
+      },
+    };
+  }
+  async function connect() {
+    setOpen(true);
+    setBusy(true);
+    setError(null);
+    try {
+      const w = await import("@stellar/freighter-api");
+      if (!(await w.isConnected()).isConnected)
+        throw new Error("Install the Freighter wallet extension, then retry.");
+      const a = await w.requestAccess();
+      if (a.error || !a.address)
+        throw new Error(a.error?.message ?? "Wallet access declined");
+      const n = await w.getNetworkDetails();
+      setAddress(a.address);
+      setNetwork(n.networkPassphrase);
+      sessionStorage.setItem("bs-wallet", a.address);
+      if (n.networkPassphrase !== NETWORK)
+        throw new Error(
+          "Connected in read-only mode. Select Stellar Testnet in your wallet before signing.",
+        );
+      setOpen(false);
+      notify("Wallet connected to Stellar Testnet");
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function authenticate() {
+    const s = await signer();
+    const c = await api<{ nonce: string; message: string }>(
+      "/v1/auth/challenge",
+      { method: "POST", body: JSON.stringify({ address: s.publicKey }) },
+    );
+    const w = await import("@stellar/freighter-api");
+    const r = await w.signMessage(c.message, { address: s.publicKey });
+    if (r.error || !r.signedMessage)
+      throw new Error(r.error?.message ?? "Authentication declined");
+    const session = await api<{ csrfToken: string }>("/v1/auth/verify", {
+      method: "POST",
+      body: JSON.stringify({
+        nonce: c.nonce,
+        address: s.publicKey,
+        signature:
+          typeof r.signedMessage === "string"
+            ? r.signedMessage
+            : r.signedMessage.toString("base64"),
+        client: "browser",
+      }),
+    });
+    setCsrf(session.csrfToken);
+    sessionStorage.setItem("bs-csrf", session.csrfToken);
+    setAuth(true);
+    notify("Wallet ownership verified");
+  }
+  function disconnect() {
+    if (authenticated)
+      void api("/v1/auth/logout", {
+        method: "POST",
+        headers: { "x-csrf-token": csrf },
+      }).catch(() => {});
+    setAddress("");
+    setAuth(false);
+    setCsrf("");
+    sessionStorage.removeItem("bs-wallet");
+    sessionStorage.removeItem("bs-csrf");
+    client.clear();
+    notify("Disconnected from this application");
+  }
+  return (
+    <QueryClientProvider client={client}>
+      <Context.Provider
+        value={{
+          address,
+          network,
+          authenticated,
+          csrf,
+          connect,
+          authenticate,
+          disconnect,
+          signer,
+          notify,
+        }}
+      >
+        {children}
+        <div className="toast" role="status" aria-live="polite">
+          {message}
+        </div>
+        <Modal
+          open={open}
+          onOpenChange={setOpen}
+          title="Connect your wallet"
+          description="Your keys stay in your wallet. BlindSignal uses Stellar Testnet exclusively."
+        >
+          {!!error && <ErrorBox error={error} />}
+          <a
+            href="https://www.freighter.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-link"
+          >
+            Get Freighter ↗
+          </a>
+          <Button busy={busy} onClick={() => void connect()}>
+            Connect Freighter
+          </Button>
+        </Modal>
+      </Context.Provider>
+    </QueryClientProvider>
+  );
+}
+export function WalletGate({
+  children,
+  auth = false,
+}: {
+  children: ReactNode;
+  auth?: boolean;
+}) {
+  const w = useWallet();
+  const [error, setError] = useState<unknown>(null),
+    [busy, setBusy] = useState(false);
+  if (w.address && (!auth || w.authenticated)) return children;
+  return (
+    <div className="empty">
+      <h2>
+        {w.address ? "Verify wallet ownership" : "Your workspace starts here"}
+      </h2>
+      <p>
+        {w.address
+          ? "Sign a short-lived message to securely access your profile and provider tools. This does not move funds."
+          : "Connect a Testnet wallet to see your activity and manage your funds. Public exploration is always available."}
+      </p>
+      {!!error && <ErrorBox error={error} />}
+      <Button
+        busy={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await (w.address ? w.authenticate() : w.connect());
+          } catch (e) {
+            setError(e);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {w.address ? "Sign in with wallet" : "Connect wallet"}
+      </Button>
+    </div>
+  );
+}
+export function TransactionAction({
+  label,
+  method,
+  args,
+  description,
+  onSuccess,
+  danger = false,
+  disabled = false,
+}: {
+  label: string;
+  method: Mutation;
+  args: () => Promise<object> | object;
+  description: string;
+  onSuccess?: (result: unknown) => void;
+  danger?: boolean;
+  disabled?: boolean;
+}) {
+  const wallet = useWallet();
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState<unknown>(null),
+    [fee, setFee] = useState(""),
+    [hash, setHash] = useState(""),
+    [status, setStatus] = useState(""),
+    [intent, setIntent] = useState<object | null>(null);
+  const key = `bs-pending:${manifest.deploymentId}:${wallet.address}:${method}`;
+  useEffect(() => {
+    const prior = localStorage.getItem(key);
+    if (prior) {
+      setHash(prior);
+      setStatus("PENDING");
+    }
+  }, [key]);
+  async function review() {
+    if (!wallet.address) {
+      await wallet.connect();
+      return;
+    }
+    setOpen(true);
+    setError(null);
+    setBusy(true);
+    try {
+      if (hash && status === "PENDING") return;
+      const signer = await wallet.signer();
+      const value = await args();
+      const c = new BlindSignalClient(manifest, signer);
+      const prepared = await c.buildMutation(method, value, signer.publicKey);
+      setFee((Number(prepared.transaction.fee) / 1e7).toFixed(7));
+      setIntent(value);
+      setStatus("REVIEW");
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function confirm() {
+    if (!intent) return;
+    setBusy(true);
+    setError(null);
+    setStatus("SIGNING");
+    try {
+      const c = new BlindSignalClient(manifest, await wallet.signer());
+      const r = await c.mutate(method, intent, (h) => {
+        setHash(h);
+        localStorage.setItem(key, h);
+        setStatus("PENDING");
+      });
+      setStatus(r.status);
+      if (r.status === "SUCCESS") {
+        localStorage.removeItem(key);
+        wallet.notify("Transaction confirmed on Stellar Testnet");
+        onSuccess?.(r.result);
+      }
+    } catch (e) {
+      setError(e);
+      setStatus(localStorage.getItem(key) ? "PENDING" : "REVIEW");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function reconcile() {
+    setBusy(true);
+    try {
+      const r = await api<{ status: string }>(`/v1/transactions/${hash}`);
+      setStatus(r.status === "NOT_FOUND" ? "PENDING" : r.status);
+      if (r.status === "SUCCESS" || r.status === "FAILED") {
+        localStorage.removeItem(key);
+        if (r.status === "SUCCESS") {
+          wallet.notify("Transaction confirmed. Refreshing chain state.");
+          onSuccess?.(undefined);
+        }
+      }
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Button
+        className={danger ? "danger-button" : ""}
+        disabled={disabled}
+        onClick={() => void review()}
+      >
+        {hash && status === "PENDING" ? "Resume transaction" : label}
+      </Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title={status === "SUCCESS" ? "Confirmed on Testnet" : label}
+        description={description}
+      >
+        <p className="notice">
+          STELLAR TESTNET · Test assets have no monetary value.
+        </p>
+        {!!error && <ErrorBox error={error} />}
+        <Details
+          rows={[
+            ["Signer", short(wallet.address)],
+            [
+              "Network fee estimate",
+              fee ? `${fee} XLM` : "Preparing simulation…",
+            ],
+            ["Deployment", short(manifest.deploymentId)],
+          ]}
+        />
+        {hash && (
+          <a
+            className="text-link break"
+            href={explorer(hash)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Inspect transaction {short(hash)} ↗
+          </a>
+        )}
+        {status === "PENDING" ? (
+          <>
+            <p>
+              Submitted intent is unresolved. Check its status before attempting
+              another transaction.
+            </p>
+            <Button busy={busy} onClick={() => void reconcile()}>
+              Check transaction status
+            </Button>
+          </>
+        ) : status === "SUCCESS" ? (
+          <Button onClick={() => setOpen(false)}>Done</Button>
+        ) : (
+          <Button
+            busy={busy}
+            disabled={!intent || status === "FAILED"}
+            onClick={() => void confirm()}
+          >
+            Review in wallet & sign
+          </Button>
+        )}
+      </Modal>
+    </>
+  );
+}

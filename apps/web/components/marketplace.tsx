@@ -1,0 +1,431 @@
+"use client";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Boxes,
+  ChartNoAxesCombined,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  useApi,
+  type Envelope,
+  type Service,
+  money,
+  short,
+  time,
+} from "@/lib/api";
+import {
+  Button,
+  CopyButton,
+  Details,
+  Empty,
+  ErrorBox,
+  Field,
+  IndexStatus,
+  PageTitle,
+  Panel,
+  Pill,
+  Skeleton,
+} from "./ui";
+import { TransactionAction } from "./session";
+import { BlindSignalClient } from "../../../packages/sdk/src/index";
+import manifest from "../../../deployments/testnet.json";
+export function ServiceCard({ service: s }: { service: Service }) {
+  return (
+    <Link href={`/marketplace/${s.id}`} className="panel service-card">
+      <div className="card-top">
+        <span
+          className={`template-icon ${s.terms.template_id === 2 ? "purple" : ""}`}
+        >
+          {s.terms.template_id === 1 ? (
+            <Boxes size={22} />
+          ) : (
+            <ChartNoAxesCombined size={22} />
+          )}
+        </span>
+        <Pill tone="proof">
+          <ShieldCheck size={11} />
+          Proof required
+        </Pill>
+      </div>
+      <div>
+        <h2>{s.metadata?.title ?? `Threshold service #${s.id}`}</h2>
+        <p>
+          {s.metadata?.scope.sku
+            ? `Inventory coverage for ${s.metadata.scope.sku}`
+            : s.metadata?.scope.period
+              ? `Revenue coverage · ${s.metadata.scope.period}`
+              : "A fixed, committed 16-slot threshold computation."}
+        </p>
+      </div>
+      <div className="service-meta">
+        <span className="avatar-dot" style={{ width: 14, height: 14 }} />
+        {short(s.provider, 5)}
+        <span>·</span>
+        <span>{s.terms.thresholds.length} approved tiers</span>
+      </div>
+      <div className="service-meta">
+        <Pill>
+          {s.metadata?.provenance === "PROVIDER_SELF_ATTESTED_SYNTHETIC"
+            ? "Synthetic demo"
+            : "Provider self-attested"}
+        </Pill>
+        <span>Snapshot v{s.latest}</span>
+      </div>
+      <div className="card-bottom">
+        <div className="price">
+          {money(s.terms.price)}
+          <small>test USDC / query</small>
+        </div>
+        <span className="icon-button">
+          <ArrowUpRight size={17} />
+        </span>
+      </div>
+    </Link>
+  );
+}
+export function Marketplace() {
+  const params = useSearchParams(),
+    router = useRouter();
+  const [search, setSearch] = useState(params.get("search") ?? "");
+  const template = params.get("template") ?? "",
+    sort = params.get("sort") ?? "newest",
+    cursor = params.get("cursor") ?? "0";
+  function update(k: string, v: string) {
+    const q = new URLSearchParams(params.toString());
+    if (v) q.set(k, v);
+    else q.delete(k);
+    if (k !== "cursor") q.delete("cursor");
+    router.replace(`/marketplace?${q}`, { scroll: false });
+  }
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (search !== (params.get("search") ?? "")) update("search", search);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+  const query = new URLSearchParams({
+    active: "true",
+    sort,
+    cursor,
+    limit: "12",
+    ...(template ? { template } : {}),
+    ...(params.get("provider") ? { provider: params.get("provider")! } : {}),
+    ...(params.get("search") ? { search: params.get("search")! } : {}),
+  });
+  const q = useApi<Envelope<Service[]>>(`/v1/services?${query}`, 30000);
+  return (
+    <>
+      <PageTitle
+        eyebrow="Private data. Public proof."
+        title="Intelligence marketplace"
+        description="Ask the question you need answered. Leave the underlying data where it belongs."
+        action={
+          <Link href="/provider/services/new" className="button secondary">
+            Publish a service <ArrowUpRight size={16} />
+          </Link>
+        }
+      />
+      <div className="notice">
+        <ShieldCheck size={18} />
+        <div>
+          <strong>No valid proof. No payment.</strong>
+          <p>
+            Every answer is verified on Stellar before escrow settles. Both YES
+            and NO are billable results.
+          </p>
+        </div>
+      </div>
+      <div className="toolbar">
+        <div className="search">
+          <Search size={17} />
+          <input
+            aria-label="Search services"
+            placeholder="Search datasets, use cases, or services…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <select
+          aria-label="Query template"
+          value={template}
+          onChange={(e) => update("template", e.target.value)}
+        >
+          <option value="">All templates</option>
+          <option value="1">Inventory</option>
+          <option value="2">Revenue</option>
+        </select>
+        <select
+          aria-label="Sort services"
+          value={sort}
+          onChange={(e) => update("sort", e.target.value)}
+        >
+          <option value="newest">Recently registered</option>
+          <option value="price">Price: low to high</option>
+        </select>
+      </div>
+      {q.isPending ? (
+        <Skeleton rows={6} />
+      ) : q.error ? (
+        <ErrorBox error={q.error} retry={() => void q.refetch()} />
+      ) : !q.data?.data.length ? (
+        <Empty
+          title="No matching signals"
+          href="/marketplace"
+          label="Reset filters"
+        >
+          Try a different search or template. Only registered services appear
+          here.
+        </Empty>
+      ) : (
+        <div className="grid three">
+          {q.data.data.map((s) => (
+            <ServiceCard key={s.id} service={s} />
+          ))}
+        </div>
+      )}
+      <IndexStatus data={q.data} />
+      <div className="form-actions">
+        {cursor !== "0" && (
+          <Button
+            className="secondary"
+            onClick={() =>
+              update("cursor", String(Math.max(0, Number(cursor) - 12)))
+            }
+          >
+            Previous
+          </Button>
+        )}
+        {q.data?.nextCursor != null && (
+          <Button
+            className="secondary"
+            onClick={() => update("cursor", String(q.data!.nextCursor))}
+          >
+            Next services <ArrowRight size={15} />
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
+export function ServiceDetail({ id }: { id: string }) {
+  const router = useRouter(),
+    q = useApi<Envelope<Service>>(`/v1/services/${id}`, 20000),
+    history = useApi<Envelope<NonNullable<Service["snapshot"]>[]>>(
+      `/v1/services/${id}/snapshots`,
+    );
+  const [threshold, setThreshold] = useState("");
+  const chosen = threshold || q.data?.data.terms.thresholds[0] || "";
+  const quote = useApi<{
+    data: {
+      price: string;
+      fee: string;
+      payout: string;
+      expiresAt: string;
+      asOfLedger: number;
+    };
+  }>(null);
+  if (q.isPending) return <Skeleton />;
+  if (q.error || !q.data)
+    return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
+  const s = q.data.data;
+  const stale =
+    !s.snapshot ||
+    Number(s.snapshot.data.observed_at) + Number(s.terms.max_age) <
+      Date.now() / 1000;
+  return (
+    <>
+      <Link href="/marketplace" className="text-link">
+        ← Back to marketplace
+      </Link>
+      <PageTitle
+        eyebrow={
+          s.terms.template_id === 1
+            ? "Inventory intelligence"
+            : "Financial intelligence"
+        }
+        title={s.metadata?.title ?? `Service #${id}`}
+        description={
+          s.metadata?.description ??
+          "A registered threshold computation over a committed private snapshot."
+        }
+      />
+      <div className="split">
+        <div className="stack">
+          <Panel title="Choose your question">
+            <Pill tone="proof">Groth16 · threshold_sum_v1</Pill>
+            <h2 style={{ marginTop: 20 }}>
+              Is the total {s.terms.template_id === 1 ? "inventory" : "revenue"}{" "}
+              at least…
+            </h2>
+            <div className="tier-options">
+              {s.terms.thresholds.map((t) => (
+                <button
+                  aria-pressed={chosen === t}
+                  key={t}
+                  onClick={() => setThreshold(t)}
+                >
+                  {BigInt(t).toLocaleString()}{" "}
+                  {s.terms.template_id === 1 ? "units" : "cents"}
+                </button>
+              ))}
+            </div>
+            <p>
+              Approved thresholds are fixed for this service. Answers are public
+              and may reveal information across repeated queries.
+            </p>
+          </Panel>
+          <Panel title="Scope & provenance">
+            <Details
+              rows={[
+                [
+                  "Provider",
+                  <span className="mono">
+                    {short(s.provider)}
+                    <CopyButton value={s.provider} />
+                  </span>,
+                ],
+                [
+                  "Coverage",
+                  s.metadata?.scope.sku ??
+                    s.metadata?.scope.period ??
+                    "Registered scope",
+                ],
+                ["Slots", String(s.metadata?.scope.slots.length ?? 16)],
+                [
+                  "Units",
+                  s.terms.template_id === 1
+                    ? "Whole inventory units"
+                    : "USD cents",
+                ],
+                ["Provenance", "Provider self-attested · synthetic"],
+                [
+                  "Scope hash",
+                  <span className="mono">
+                    {short(s.terms.scope_hash.$bytes)}
+                    <CopyButton value={s.terms.scope_hash.$bytes} />
+                  </span>,
+                ],
+              ]}
+            />
+            <div className="grid two" style={{ marginTop: 20 }}>
+              <div>
+                <h3>What is proven</h3>
+                <p>
+                  The answer follows from all 16 committed values, the
+                  registered scope, and your exact job terms.
+                </p>
+              </div>
+              <div>
+                <h3>What is not proven</h3>
+                <p>
+                  Real-world truth, source completeness, or authenticity of the
+                  provider’s records.
+                </p>
+              </div>
+            </div>
+          </Panel>
+          <Panel title="Snapshot history">
+            {history.isPending ? (
+              <Skeleton rows={1} />
+            ) : history.error ? (
+              <ErrorBox
+                error={history.error}
+                retry={() => void history.refetch()}
+              />
+            ) : (
+              history.data?.data.map((snap) => (
+                <Details
+                  key={snap.data.version}
+                  rows={[
+                    [`Version ${snap.data.version}`, time(snap.registered_at)],
+                    ["Observed", time(snap.data.observed_at)],
+                    [
+                      "Commitment",
+                      <span className="mono">
+                        {short(snap.data.root.$bytes)}
+                        <CopyButton value={snap.data.root.$bytes} />
+                      </span>,
+                    ],
+                  ]}
+                />
+              ))
+            )}
+            {history.data?.data.length === 0 && (
+              <p>No snapshots registered yet.</p>
+            )}
+          </Panel>
+        </div>
+        <Panel title="Your query" className="sticky">
+          <div className="price" style={{ fontSize: 34 }}>
+            {money(s.terms.price)}
+            <small>test USDC</small>
+          </div>
+          <Details
+            rows={[
+              [
+                "Threshold",
+                `${chosen} ${s.terms.template_id === 1 ? "units" : "cents"}`,
+              ],
+              [
+                "Provider payout",
+                `${money((BigInt(s.terms.price) * 98n) / 100n)} USDC`,
+              ],
+              [
+                "Protocol fee · 2%",
+                `${money((BigInt(s.terms.price) * 2n) / 100n)} USDC`,
+              ],
+              ["Maximum wait", `${s.terms.timeout} seconds`],
+              ["Snapshot", `v${s.latest}`],
+            ]}
+          />
+          <Pill tone={stale ? "warning" : "success"}>
+            {stale
+              ? "Snapshot stale / unavailable"
+              : "Snapshot within freshness policy"}
+          </Pill>
+          <p className="notice">
+            YES and NO both settle payment. If no valid proof settles before
+            expiry, the full escrow is refundable.
+          </p>
+          <TransactionAction
+            label="Review & purchase"
+            method="create_direct_job"
+            disabled={!s.active || stale || !chosen}
+            description={`Escrow ${money(s.terms.price)} test USDC. 98% goes to the provider and 2% to the protocol only after valid proof. The answer and settlement are public.`}
+            args={async () => {
+              const c = new BlindSignalClient(manifest);
+              const fresh = await c.quote(BigInt(id), BigInt(chosen));
+              if (
+                fresh.price !== BigInt(s.terms.price) ||
+                fresh.snapshot_version !== BigInt(s.latest)
+              )
+                throw new Error(
+                  "Terms changed. Refresh this page and review the new price and snapshot.",
+                );
+              const w = await import("@stellar/freighter-api");
+              const a = await w.getAddress();
+              const { expiresAt, fee, payout, asOfLedger, ...terms } = fresh;
+              return { buyer: a.address, quote: terms };
+            }}
+            onSuccess={(result) => {
+              if (result != null) router.push(`/jobs/${String(result)}`);
+              else router.push("/jobs");
+            }}
+          />
+          <p style={{ fontSize: 10, marginTop: 12 }}>
+            Stellar Testnet only. Test assets have no monetary value.
+          </p>
+          <Link href="/onboarding" className="text-link">
+            Need test tokens? Set up your wallet →
+          </Link>
+        </Panel>
+      </div>
+      <IndexStatus data={q.data} />
+    </>
+  );
+}

@@ -60,3 +60,13 @@ No public app, audit, final protocol deployment, or submission is claimed.
 - API implements bounded catalog/quotes/state/receipts/proofs, SEP-53 one-time auth, secure cookies/CSRF/origin controls, durable rate buckets, wallet/funding status, metadata, provider inbox/heartbeat, events/stats/SSE. Integration tests and deployment remain pending.
 - Vercel projects `blind-signal` and `blind-signal-api` created in the available user scope. Requested frontend target retained. No live application claimed yet.
 - Latest frontend steering accepted: full commercial-quality journey, profiles/settings/notifications/support, responsive design system and real interactive states; no placeholder metrics or transactions.
+
+### Full application frontend checkpoint
+
+- Implemented Next.js application routes for public discovery, service detail/purchase, wallet onboarding, queries/monitor/receipts, provider studio/service wizard/local snapshot manager/inbox/earnings, agent vault creation/management, explorer, profile/preferences/notifications, documentation, support and guided demo.
+- Added responsive shared design tokens/components, accessible Radix dialogs, loading/empty/error states, explicit wallet review, pending-hash persistence and read-only recovery. No simulated financial success or fabricated metrics.
+- Browser snapshot commitment runs in a local Web Worker; encrypted AES-GCM/PBKDF2 backup is required before publishing the public root. Browser proof generation is not yet implemented; local worker integration is next.
+- Strict frontend TypeScript and optimized Next.js production build PASS (25 application routes including dynamic routes). Browser viewport/interaction tests underway; no complete UX acceptance claim yet.
+- Neon Free database provisioned through Vercel, migrations and verified metadata applied. Hosted indexer bootstrap ingested 26 actual events / 16 objects, ledger 6269155, no history gap.
+- Profile/preferences API and wallet-event notifications added with authenticated mutation/CSRF requirements. API integration tests remain pending.
+- Public API Vercel deployment in progress; frontend not yet deployed. Durable hosted worker/scheduling, real wallet manual test, complete security matrix and final handoff remain outstanding.

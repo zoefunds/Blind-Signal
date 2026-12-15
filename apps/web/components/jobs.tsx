@@ -1,0 +1,574 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  Clock,
+  Download,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
+import {
+  useApi,
+  api,
+  type Envelope,
+  type Job,
+  money,
+  time,
+  short,
+  explorer,
+  download,
+} from "@/lib/api";
+import {
+  Button,
+  CopyButton,
+  Details,
+  Empty,
+  ErrorBox,
+  IndexStatus,
+  PageTitle,
+  Panel,
+  Pill,
+  Skeleton,
+} from "./ui";
+import { TransactionAction, useWallet } from "./session";
+import manifest from "../../../deployments/testnet.json";
+export function JobStatus({ status }: { status: number }) {
+  return (
+    <Pill
+      tone={status === 2 ? "success" : status === 3 ? "neutral" : "warning"}
+    >
+      {status === 2
+        ? "Settled"
+        : status === 3
+          ? "Refunded"
+          : "Funded · awaiting proof"}
+    </Pill>
+  );
+}
+export function JobsTable({ jobs }: { jobs: Job[] }) {
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Query</th>
+            <th>Template / threshold</th>
+            <th>Status</th>
+            <th>Escrow</th>
+            <th>Created</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {jobs.map((j) => (
+            <tr key={j.terms.id}>
+              <td>
+                <Link href={`/jobs/${j.terms.id}`}>Query #{j.terms.id} ↗</Link>
+              </td>
+              <td>
+                {j.terms.template_id === 1 ? "Inventory" : "Revenue"} ≥{" "}
+                {j.terms.threshold}
+              </td>
+              <td>
+                <JobStatus status={j.status} />
+              </td>
+              <td>{money(j.terms.price)} USDC</td>
+              <td>{time(j.terms.created_at)}</td>
+              <td>{j.status === 2 ? (j.answer ? "YES" : "NO") : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+export function Jobs({ provider = false }: { provider?: boolean }) {
+  const w = useWallet(),
+    [view, setView] = useState("all"),
+    [status, setStatus] = useState(""),
+    [cursor, setCursor] = useState(0);
+  const q = useApi<Envelope<Job[]>>(
+    `/v1/jobs?limit=24&cursor=${cursor}${status ? `&status=${status}` : ""}${provider && w.address ? `&provider=${w.address}` : view === "mine" && w.address ? `&buyer=${w.address}` : ""}`,
+    10000,
+  );
+  return (
+    <>
+      <PageTitle
+        eyebrow={provider ? "Provider workspace" : "Your intelligence ledger"}
+        title={provider ? "Proof inbox" : "Queries"}
+        description={
+          provider
+            ? "Review funded jobs against their immutable snapshot. Settlement requires your local private material and a valid proof."
+            : "Track every funded question, confirmed result, and refund. Your receipt is independently checkable."
+        }
+        action={
+          <Link className="button" href="/marketplace">
+            New query <ArrowUpRight size={16} />
+          </Link>
+        }
+      />
+      <div className="toolbar">
+        {!provider && (
+          <div className="tabs" style={{ marginBottom: 0, flex: 1 }}>
+            <button
+              className={view === "all" ? "active" : ""}
+              onClick={() => {
+                setView("all");
+                setCursor(0);
+              }}
+            >
+              All public queries
+            </button>
+            <button
+              disabled={!w.address}
+              className={view === "mine" ? "active" : ""}
+              onClick={() => {
+                setView("mine");
+                setCursor(0);
+              }}
+            >
+              My queries{!w.address ? " · connect wallet" : ""}
+            </button>
+          </div>
+        )}
+        <select
+          aria-label="Query status"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setCursor(0);
+          }}
+        >
+          <option value="">All statuses</option>
+          <option value="1">Awaiting proof</option>
+          <option value="2">Settled</option>
+          <option value="3">Refunded</option>
+        </select>
+      </div>
+      {q.isPending ? (
+        <Skeleton />
+      ) : q.error ? (
+        <ErrorBox error={q.error} retry={() => void q.refetch()} />
+      ) : q.data?.data.length ? (
+        <JobsTable jobs={q.data.data} />
+      ) : (
+        <Empty
+          title="No queries in this view"
+          href="/marketplace"
+          label="Explore services"
+        >
+          Fund a query to start building your verifiable intelligence history.
+        </Empty>
+      )}
+      <IndexStatus data={q.data} />
+      <div className="form-actions">
+        {cursor > 0 && (
+          <Button
+            className="secondary"
+            onClick={() => setCursor(Math.max(0, cursor - 24))}
+          >
+            Previous
+          </Button>
+        )}
+        {q.data?.nextCursor != null && (
+          <Button
+            className="secondary"
+            onClick={() => setCursor(q.data!.nextCursor!)}
+          >
+            Next
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
+export function JobDetail({
+  id,
+  receipt = false,
+}: {
+  id: string;
+  receipt?: boolean;
+}) {
+  const q = useApi<Envelope<Job>>(`/v1/jobs/${id}`, 5000),
+    receiptQuery = useApi<
+      Envelope<{
+        transactions: {
+          tx_hash: string;
+          ledger: number;
+          data: { data: { kind: string } };
+        }[];
+      }>
+    >(
+      q.data && q.data.data.status !== 1 ? `/v1/jobs/${id}/receipt` : null,
+      15000,
+    );
+  const [ledgerTime, setLedgerTime] = useState(0),
+    [verify, setVerify] = useState<string[]>([]),
+    [verifying, setVerifying] = useState(false),
+    [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    let active = true;
+    async function update() {
+      try {
+        const { BlindSignalClient } =
+          await import("../../../packages/sdk/src/index");
+        const l = await new BlindSignalClient(manifest).ledger();
+        if (active) setLedgerTime(Number(l.timestamp));
+      } catch {}
+    }
+    void update();
+    const timer = setInterval(() => void update(), 15000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+  async function verifyProof() {
+    setVerifying(true);
+    setError(null);
+    setVerify([]);
+    try {
+      const { BlindSignalClient, hex } =
+        await import("../../../packages/sdk/src/index");
+      const {
+        Contract,
+        TransactionBuilder,
+        rpc,
+        nativeToScVal,
+        scValToNative,
+      } = await import("@stellar/stellar-sdk");
+      const c = new BlindSignalClient(manifest);
+      await c.verifyDeployment();
+      setVerify(["Deployment and immutable verification key match"]);
+      const job = await c.getJob(BigInt(id));
+      if (job.status !== 2)
+        throw new Error("This job has no confirmed proof settlement.");
+      const b = await api<
+        Envelope<{
+          bundle: { proofHex: string; signalsHex: string[]; vkHash: string };
+        }>
+      >(`/v1/jobs/${id}/proof`);
+      const bundle = b.data.bundle;
+      const bytes = (s: string) =>
+        Uint8Array.from(s.match(/../g) ?? [], (x) => parseInt(x, 16));
+      if (bundle.vkHash !== manifest.vkHash)
+        throw new Error("Verification key mismatch");
+      const proof = bytes(bundle.proofHex),
+        signals = bundle.signalsHex.map(bytes);
+      const digestInput = new Uint8Array([
+        ...new TextEncoder().encode("BlindSignal/proof/v1"),
+        ...proof,
+        ...signals.flatMap((b) => Array.from(b)),
+      ]);
+      const digest = hex(
+        new Uint8Array(await crypto.subtle.digest("SHA-256", digestInput)),
+      );
+      if (digest !== hex(job.proof_digest!))
+        throw new Error("Proof bundle does not match the confirmed receipt");
+      setVerify((v) => [...v, "Public proof digest matches the on-chain job"]);
+      const tx = new TransactionBuilder(
+        await c.server.getAccount(manifest.readSource),
+        { networkPassphrase: manifest.networkPassphrase, fee: "1000" },
+      )
+        .addOperation(
+          new Contract(manifest.verifierId).call(
+            "verify",
+            nativeToScVal(proof, { type: "bytes" }),
+            nativeToScVal(
+              signals.map((s) => nativeToScVal(s, { type: "bytes" })),
+            ),
+          ),
+        )
+        .setTimeout(60)
+        .build();
+      const result = await c.server.simulateTransaction(tx);
+      if (
+        !rpc.Api.isSimulationSuccess(result) ||
+        scValToNative(result.result!.retval) !== true
+      )
+        throw new Error("Public proof verification failed");
+      setVerify((v) => [
+        ...v,
+        "Native BN254 verifier accepted the public proof (read-only RPC simulation)",
+        "Confirmed job state records atomic settlement",
+      ]);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setVerifying(false);
+    }
+  }
+  if (q.isPending) return <Skeleton />;
+  if (q.error || !q.data)
+    return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
+  const j = q.data.data,
+    expired = ledgerTime >= Number(j.terms.expires_at);
+  return (
+    <>
+      <Link className="text-link" href="/jobs">
+        ← All queries
+      </Link>
+      <PageTitle
+        eyebrow={receipt ? "Public proof receipt" : "On-chain query monitor"}
+        title={`${receipt ? "Receipt" : "Query"} #${id}`}
+        description={`A ${j.terms.template_id === 1 ? "inventory" : "revenue"} threshold of ${j.terms.threshold}, bound to snapshot v${j.terms.snapshot.data.version}.`}
+        action={<JobStatus status={j.status} />}
+      />
+      <div className="split">
+        <div className="stack">
+          {j.status === 2 && (
+            <Panel>
+              <Pill tone="success">
+                <ShieldCheck size={12} />
+                PROOF VERIFIED · SETTLEMENT CONFIRMED
+              </Pill>
+              <div className={`answer ${!j.answer ? "no" : ""}`}>
+                {j.answer ? "YES" : "NO"}
+              </div>
+              <p>
+                Based on the registered snapshot, the total{" "}
+                {j.answer ? "meets" : "does not meet"} the selected threshold.
+                The underlying records remain private.
+              </p>
+              {!receipt && (
+                <Link
+                  className="button secondary"
+                  style={{ marginTop: 20 }}
+                  href={`/receipts/${id}`}
+                >
+                  Open public receipt <ArrowUpRight size={15} />
+                </Link>
+              )}
+            </Panel>
+          )}
+          <Panel title="Proof-to-payment lifecycle">
+            <div className="timeline">
+              {[
+                [
+                  "Escrow funded",
+                  "The job and its immutable terms are recorded on-chain.",
+                  true,
+                ],
+                [
+                  "Provider proving",
+                  "Private computation runs on the provider’s device. No unverified progress is inferred.",
+                  false,
+                ],
+                [
+                  "Verification & settlement",
+                  j.status === 2
+                    ? "Native proof verification and USDC transfers confirmed atomically."
+                    : j.status === 3
+                      ? "Deadline passed. Full escrow returned."
+                      : "Waiting for a valid provider-submitted proof.",
+                  j.status !== 1,
+                ],
+                [
+                  "Receipt ready",
+                  j.status !== 1
+                    ? "Public terminal state is available for inspection."
+                    : "Available after confirmed settlement or refund.",
+                  j.status !== 1,
+                ],
+              ].map(([title, desc, complete], i) => (
+                <div
+                  className={`timeline-item ${complete ? "complete" : ""}`}
+                  key={String(title)}
+                >
+                  <span className="timeline-icon">
+                    {complete ? <Check size={14} /> : <Clock size={14} />}
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                  {i === 1 && <Pill>Provider telemetry unavailable</Pill>}
+                </div>
+              ))}
+            </div>
+          </Panel>
+          <Panel title="Cryptographic binding">
+            <Details
+              rows={[
+                [
+                  "Snapshot root",
+                  <span className="mono">
+                    {short(j.terms.snapshot.data.root.$bytes)}
+                    <CopyButton value={j.terms.snapshot.data.root.$bytes} />
+                  </span>,
+                ],
+                [
+                  "Job context",
+                  <span className="mono">
+                    {short(j.context.$bytes)}
+                    <CopyButton value={j.context.$bytes} />
+                  </span>,
+                ],
+                [
+                  "Verification key",
+                  <span className="mono">
+                    {short(manifest.vkHash)}
+                    <CopyButton value={manifest.vkHash} />
+                  </span>,
+                ],
+                ["Circuit", "threshold_sum_v1 · Groth16 BN254"],
+                [
+                  "Proof digest",
+                  j.proof_digest ? (
+                    <span className="mono">
+                      {short(j.proof_digest.$bytes)}
+                      <CopyButton value={j.proof_digest.$bytes} />
+                    </span>
+                  ) : (
+                    "No settled proof"
+                  ),
+                ],
+              ]}
+            />
+            {j.status === 2 && (
+              <Button
+                className="secondary"
+                busy={verifying}
+                onClick={() => void verifyProof()}
+              >
+                <ShieldCheck size={16} />
+                Independently verify public proof
+              </Button>
+            )}
+            {verify.map((s) => (
+              <p key={s} className="notice">
+                <Check size={16} />
+                {s}
+              </p>
+            ))}
+            {!!error && <ErrorBox error={error} />}
+          </Panel>
+          <Panel title="Confirmed transactions">
+            {receiptQuery.isPending && j.status !== 1 ? (
+              <Skeleton rows={1} />
+            ) : receiptQuery.error ? (
+              <ErrorBox
+                error={receiptQuery.error}
+                retry={() => void receiptQuery.refetch()}
+              />
+            ) : (
+              receiptQuery.data?.data.transactions.map((t) => (
+                <Details
+                  key={t.tx_hash}
+                  rows={[
+                    [
+                      t.data.data.kind,
+                      <a
+                        className="text-link"
+                        href={explorer(t.tx_hash)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {short(t.tx_hash)} ↗
+                      </a>,
+                    ],
+                    ["Ledger", String(t.ledger)],
+                  ]}
+                />
+              ))
+            )}
+            {j.status === 1 && (
+              <p>
+                Terminal receipt links become available after settlement or
+                refund. The funded job state above is read directly from RPC.
+              </p>
+            )}
+          </Panel>
+        </div>
+        <div className="stack sticky">
+          <Panel title="Escrow breakdown">
+            <div className="price" style={{ fontSize: 32 }}>
+              {money(j.terms.price)}
+              <small>test USDC</small>
+            </div>
+            <Details
+              rows={[
+                ["Provider payout", `${money(j.terms.payout)} USDC`],
+                ["Protocol fee", `${money(j.terms.fee)} USDC`],
+                ["Funding source", j.terms.funding.tag],
+                ["Created", time(j.terms.created_at)],
+                ["Expiry", time(j.terms.expires_at)],
+                [
+                  "Buyer",
+                  <span>
+                    {short(j.terms.buyer)}
+                    <CopyButton value={j.terms.buyer} />
+                  </span>,
+                ],
+                [
+                  "Provider",
+                  <span>
+                    {short(j.terms.provider)}
+                    <CopyButton value={j.terms.provider} />
+                  </span>,
+                ],
+              ]}
+            />
+            {j.status === 1 && (
+              <>
+                <p className="notice">
+                  {expired
+                    ? "The chain deadline has passed. Full escrow can now be refunded."
+                    : `Expiry is evaluated on-chain. Last confirmed ledger time: ${ledgerTime ? time(ledgerTime) : "unavailable"}.`}
+                </p>
+                <TransactionAction
+                  label="Refund full escrow"
+                  method="refund_job"
+                  args={() => ({ id: BigInt(id) })}
+                  disabled={!expired}
+                  description={`Return ${money(j.terms.price)} test USDC to the original ${j.terms.funding.tag === "Vault" ? "vault" : "buyer wallet"}. You pay only the XLM transaction fee.`}
+                  onSuccess={() => void q.refetch()}
+                />
+              </>
+            )}
+            {j.status === 3 && (
+              <p className="notice">
+                Full escrow refunded to the original{" "}
+                {j.terms.funding.tag === "Vault"
+                  ? "vault. The gross allocation counter remains unchanged."
+                  : "buyer wallet."}
+              </p>
+            )}
+          </Panel>
+          <Panel title="Share & export">
+            <Button
+              className="secondary"
+              onClick={() =>
+                download(`blindsignal-job-${id}.json`, {
+                  deployment: manifest,
+                  job: j,
+                  receipt: receiptQuery.data ?? null,
+                })
+              }
+            >
+              <Download size={16} />
+              Export receipt JSON
+            </Button>
+            <div style={{ marginTop: 12 }}>
+              <CopyButton
+                value={`https://blind-signal.vercel.app/receipts/${id}`}
+                label="Copy receipt URL"
+              />
+              Copy public receipt link
+            </div>
+            {receipt && (
+              <Button className="ghost" onClick={() => window.print()}>
+                Print receipt
+              </Button>
+            )}
+            <p style={{ fontSize: 11, marginTop: 16 }}>
+              Provider self-attested synthetic data. Public answers and
+              payments. Testnet setup has a single operator; no independent
+              audit is claimed.
+            </p>
+          </Panel>
+        </div>
+      </div>
+    </>
+  );
+}

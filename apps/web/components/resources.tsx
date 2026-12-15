@@ -1,0 +1,620 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Download,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  Button,
+  CopyButton,
+  Details,
+  ErrorBox,
+  Field,
+  PageTitle,
+  Panel,
+  Pill,
+} from "./ui";
+import { useWallet } from "./session";
+import { useApi, api, download, explorer, short } from "@/lib/api";
+import manifest from "../../../deployments/testnet.json";
+const topics = [
+  [
+    "getting-started",
+    "Get started",
+    "Connect a wallet, establish the official asset trustline, and purchase your first query.",
+  ],
+  [
+    "architecture",
+    "Architecture",
+    "Trace private input through local proof generation and atomic on-chain settlement.",
+  ],
+  [
+    "api",
+    "API reference",
+    "Public read model, authoritative quotes, wallet sessions, and receipts.",
+  ],
+  [
+    "provider",
+    "Provider guide",
+    "Publish a fixed scope, preserve snapshots, and generate proofs locally.",
+  ],
+  [
+    "agents",
+    "Agents & SDK",
+    "Constrain delegated spending and use the same contract guarantees programmatically.",
+  ],
+  [
+    "privacy",
+    "Privacy & trust",
+    "Understand precisely what is private, what is public, and what a proof does not establish.",
+  ],
+] as const;
+export function Docs({ topic }: { topic?: string }) {
+  return (
+    <>
+      <PageTitle
+        eyebrow="Developer hub"
+        title={
+          topic
+            ? (topics.find((t) => t[0] === topic)?.[1] ?? "Documentation")
+            : "Build on verifiable answers"
+        }
+        description="Implementation guides, public interfaces, and the exact Testnet deployment. Inspect the source behind every claim."
+        action={
+          <a
+            className="button secondary"
+            href="https://github.com/zoefunds/Blind-Signal"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View source <ArrowUpRight size={16} />
+          </a>
+        }
+      />
+      {!topic ? (
+        <>
+          <div className="grid three">
+            {topics.map(([slug, title, desc]) => (
+              <Link
+                href={`/docs/${slug}`}
+                className="panel service-card"
+                key={slug}
+              >
+                <BookOpen size={22} color="var(--accent)" />
+                <h2>{title}</h2>
+                <p>{desc}</p>
+                <span className="text-link">Read guide →</span>
+              </Link>
+            ))}
+          </div>
+          <Panel title="Deployment manifest" className="doc-body">
+            <p>
+              The immutable Testnet identifiers and cryptographic artifact
+              hashes are shared across the application, SDK, and contracts.
+            </p>
+            <Button
+              className="secondary"
+              onClick={() => download("blindsignal-testnet.json", manifest)}
+            >
+              <Download size={16} />
+              Download manifest
+            </Button>
+          </Panel>
+        </>
+      ) : (
+        <div className="split">
+          <article className="panel doc-body">
+            <DocContent topic={topic} />
+          </article>
+          <Panel title="In this documentation">
+            <nav className="stack">
+              {topics.map(([slug, title]) => (
+                <Link key={slug} className="text-link" href={`/docs/${slug}`}>
+                  {title} →
+                </Link>
+              ))}
+            </nav>
+          </Panel>
+        </div>
+      )}
+    </>
+  );
+}
+function DocContent({ topic }: { topic: string }) {
+  if (topic === "getting-started")
+    return (
+      <>
+        <h2>Your first purchase</h2>
+        <ol>
+          <li>
+            Connect Freighter and select Stellar Testnet. Mainnet signing is
+            blocked.
+          </li>
+          <li>
+            Use <Link href="/onboarding">wallet setup</Link> to fund XLM, sign
+            the official Circle USDC trustline, and obtain test USDC.
+          </li>
+          <li>
+            Choose an inventory or revenue service and one of its fixed
+            threshold tiers.
+          </li>
+          <li>
+            Review price, fee, payout, snapshot, and expiry. Sign the exact
+            escrow transaction.
+          </li>
+          <li>
+            Follow the job monitor. A valid YES or NO is billable. If no proof
+            settles by expiry, request a full refund.
+          </li>
+          <li>
+            Open the public receipt, export JSON, and independently reverify its
+            proof.
+          </li>
+        </ol>
+        <p>
+          Test assets have no monetary value. Public answers can be reused by
+          anyone.
+        </p>
+        <Link className="button" href="/onboarding">
+          Set up wallet →
+        </Link>
+      </>
+    );
+  if (topic === "architecture")
+    return (
+      <>
+        <h2>Authority stays on-chain</h2>
+        <p>
+          The provider registers a scope and snapshot commitment. A funded job
+          captures its immutable price, snapshot, threshold, deadline, buyer,
+          provider, asset, treasury, and verifier. Settlement checks exact
+          public signals and the pinned Groth16 key before transferring USDC
+          atomically.
+        </p>
+        <pre className="code">{`Provider-local records + secret salt\n    ↓ Poseidon commitment / Circom witness\nGroth16 proof + 8 public signals\n    ↓ provider-authorized settlement\nSoroban native BN254 verifier\n    ↓ atomic success only\nProvider payout + treasury fee`}</pre>
+        <p>
+          PostgreSQL is a replaceable public read model. It cannot authorize
+          payment. The Next.js frontend and Fastify API use a shared runtime
+          manifest and generated contract ABI.
+        </p>
+        <h2>Financial invariants</h2>
+        <ul>
+          <li>One terminal transition per job: settled or refunded.</li>
+          <li>
+            Only the registered provider can settle, and cannot redirect the
+            payout.
+          </li>
+          <li>
+            Refunds return the full escrow to the original wallet or vault.
+          </li>
+          <li>
+            Agent gross allocation increases monotonically, including across
+            refunds.
+          </li>
+          <li>No arbitrary admin drain or mutable verifier exists.</li>
+        </ul>
+      </>
+    );
+  if (topic === "privacy")
+    return (
+      <>
+        <h2>What stays private</h2>
+        <p>
+          The sixteen committed source values, their exact sum, the high-entropy
+          blinding salt, and the witness stay with the provider. The public API
+          does not accept those inputs.
+        </p>
+        <h2>What is public</h2>
+        <p>
+          Addresses, scope, snapshot commitment, selected threshold, binary
+          answer, timing, proof, escrow amounts, fees, and receipt are visible.
+          Repeated threshold queries can reveal information. Fixed tiers limit,
+          but do not eliminate, inference.
+        </p>
+        <h2>What a proof means</h2>
+        <p>
+          A proof validates computation against the committed snapshot. It does
+          not establish the truth, completeness, origin, or real-world freshness
+          of that data. All supplied demo records are synthetic and provider
+          self-attested.
+        </p>
+        <h2>Current trust boundaries</h2>
+        <p>
+          This Testnet deployment uses a single-operator test ceremony and has
+          not received an independent security audit. RPC responses, the token
+          issuer’s controls, provider availability, browser security, and
+          network resets remain operational dependencies. This is not a mainnet
+          financial product.
+        </p>
+        <h2>Local backups</h2>
+        <p>
+          The browser snapshot manager uses PBKDF2-SHA256 with 600,000
+          iterations and AES-GCM to encrypt your downloaded backup. Keep its
+          passphrase separate. A compromised provider browser can still access
+          material while it is decrypted.
+        </p>
+      </>
+    );
+  if (topic === "api")
+    return (
+      <>
+        <h2>Public HTTP interfaces</h2>
+        <p>
+          Same-origin browser requests use <code>/api/v1</code>. Monetary writes
+          are signed locally and submitted directly to Stellar RPC.
+        </p>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                [
+                  "GET",
+                  "/services",
+                  "Search, template, provider, price sort, pagination",
+                ],
+                ["GET", "/services/:id", "Fresh service and latest snapshot"],
+                [
+                  "POST",
+                  "/quotes",
+                  "Authoritative serviceId + threshold quote",
+                ],
+                ["GET", "/jobs/:id", "Authoritative immutable job state"],
+                [
+                  "GET",
+                  "/jobs/:id/receipt",
+                  "Terminal receipt and indexed transaction links",
+                ],
+                [
+                  "GET",
+                  "/jobs/:id/proof",
+                  "Public proof bundle, never witness",
+                ],
+                [
+                  "GET",
+                  "/vaults/:id",
+                  "Authoritative vault policy and accounting",
+                ],
+                ["GET", "/explorer/events", "Paginated confirmed events"],
+                ["POST", "/auth/challenge", "One-time SEP-53 wallet challenge"],
+                [
+                  "POST",
+                  "/auth/verify",
+                  "Bound signature verification and secure session",
+                ],
+              ].map(([m, p, d]) => (
+                <tr key={p}>
+                  <td>{m}</td>
+                  <td>
+                    <code>{p}</code>
+                  </td>
+                  <td>{d}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <pre className="code">{`curl https://blind-signal.vercel.app/api/v1/services\n\ncurl -X POST https://blind-signal.vercel.app/api/v1/quotes \\\n  -H 'Content-Type: application/json' \\\n  -d '{"serviceId":"1","threshold":"500"}'`}</pre>
+        <p>
+          All monetary amounts and u64 IDs are decimal strings. Bytes use{" "}
+          <code>{'{"$bytes":"hex"}'}</code>. Indexed responses disclose
+          deployment, ledger, freshness, and any history gap. Treat stale
+          indexes as discovery data; signing always revalidates current state.
+        </p>
+      </>
+    );
+  if (topic === "provider")
+    return (
+      <>
+        <h2>Publish without disclosing</h2>
+        <ol>
+          <li>Sign in and register the provider wallet.</li>
+          <li>
+            Create an inventory or revenue service with sixteen fixed slot
+            labels and bounded threshold tiers.
+          </li>
+          <li>
+            Import a synthetic JSON array of sixteen integer strings in the
+            local snapshot manager.
+          </li>
+          <li>
+            Download an encrypted backup. Preserve the salt and exact slot
+            order.
+          </li>
+          <li>
+            Sign the public snapshot commitment. Private values never enter that
+            transaction.
+          </li>
+          <li>
+            Use the local worker to load the original snapshot version, generate
+            a fresh proof for the funded job context, and sign settlement.
+          </li>
+        </ol>
+        <p>
+          Never overwrite an old snapshot while funded jobs reference it. If
+          material is lost, do not invent a proof; the job can refund after
+          expiry.
+        </p>
+        <pre className="code">pnpm provider:run --watch</pre>
+        <p>
+          The local worker requires the pinned proving artifacts and dedicated
+          Testnet identity. See the repository’s provider instructions for
+          encrypted-key configuration.
+        </p>
+        <Link className="button" href="/provider">
+          Open provider studio →
+        </Link>
+      </>
+    );
+  return (
+    <>
+      <h2>Policy first, autonomy second</h2>
+      <p>
+        A vault pins its owner, dedicated agent, service allowlist, per-query
+        maximum, lifetime gross cap, and expiry. Only its owner can deposit,
+        withdraw available funds, or revoke new purchases.
+      </p>
+      <pre className="code">{`const client = new BlindSignalClient(manifest, signer);\nconst quote = await client.quote(serviceId, threshold);\nconst result = await client.createAgentJob(vaultId, quote);\n// Never retry an unresolved transaction with a fresh intent.\nconst receipt = await client.verifyReceipt(jobId);`}</pre>
+      <h2>Recovery</h2>
+      <p>
+        Revocation blocks new agent purchases, but existing jobs retain their
+        terms. Expired jobs refund to the vault. The owner can withdraw
+        available funds after revocation. Refunds never reset lifetime gross
+        allocation.
+      </p>
+      <pre className="code">
+        pnpm agent:run --vault &lt;id&gt; --objective inventory
+      </pre>
+      <Link className="button" href="/agents/new">
+        Create a constrained vault →
+      </Link>
+    </>
+  );
+}
+export function Support() {
+  const [issue, setIssue] = useState("pending"),
+    [hash, setHash] = useState(""),
+    [status, setStatus] = useState(""),
+    [error, setError] = useState<unknown>(null),
+    [busy, setBusy] = useState(false);
+  return (
+    <>
+      <PageTitle
+        eyebrow="Help & recovery"
+        title="Keep your next step clear"
+        description="Resolve wallet, funding, transaction, and proof issues without sharing private keys or records."
+      />
+      <div className="split">
+        <Panel title="Find the right recovery path">
+          <Field label="What do you need help with?">
+            <select value={issue} onChange={(e) => setIssue(e.target.value)}>
+              <option value="pending">A transaction is pending</option>
+              <option value="wallet">Wallet or network connection</option>
+              <option value="funding">Test token funding</option>
+              <option value="proof">A provider hasn’t settled my query</option>
+              <option value="snapshot">Missing private snapshot</option>
+            </select>
+          </Field>
+          <div className="doc-body">
+            <h2>
+              {issue === "pending"
+                ? "Reconcile before retrying"
+                : issue === "wallet"
+                  ? "Check the selected network"
+                  : issue === "funding"
+                    ? "XLM and USDC are different assets"
+                    : issue === "proof"
+                      ? "Check the job deadline"
+                      : "Recover the exact snapshot version"}
+            </h2>
+            <p>
+              {issue === "pending"
+                ? "Do not repeat a money-moving action while its hash is unresolved. Check the submitted transaction below. An RPC timeout is not a failed transaction."
+                : issue === "wallet"
+                  ? "Select Stellar Testnet in Freighter, unlock the extension, and reconnect. Account or network changes require a fresh review before signing."
+                  : issue === "funding"
+                    ? "Friendbot supplies XLM. Official Testnet USDC requires a trustline and Circle faucet funding. Faucet limits are external; refresh your actual balance after requesting."
+                    : issue === "proof"
+                      ? "The provider may be offline or missing its snapshot. Your escrow stays locked until a valid proof settles or the deadline passes. After expiry, request a full refund on the job page."
+                      : "Restore your encrypted backup and its separate passphrase. Do not replace a snapshot with different values or salt. If the material is unavailable, allow the job to expire and refund."}
+            </p>
+          </div>
+          {issue === "pending" && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                setError(null);
+                try {
+                  const r = await api<{ status: string }>(
+                    `/v1/transactions/${hash}`,
+                  );
+                  setStatus(r.status);
+                } catch (e) {
+                  setError(e);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <Field label="Transaction hash">
+                <input
+                  required
+                  pattern="[0-9a-f]{64}"
+                  value={hash}
+                  onChange={(e) => setHash(e.target.value)}
+                  placeholder="64-character transaction hash"
+                />
+              </Field>
+              <Button type="submit" busy={busy} style={{ marginTop: 16 }}>
+                Check actual transaction status
+              </Button>
+              {status && (
+                <p className="notice">
+                  RPC status: {status}.{" "}
+                  {status === "NOT_FOUND"
+                    ? "Not found is unresolved; retain the hash and check again."
+                    : ""}
+                </p>
+              )}
+              {!!error && <ErrorBox error={error} />}
+            </form>
+          )}
+          <Link
+            className="text-link"
+            href={
+              issue === "funding" || issue === "wallet"
+                ? "/onboarding"
+                : issue === "snapshot"
+                  ? "/docs/provider"
+                  : "/jobs"
+            }
+          >
+            Open recovery workspace →
+          </Link>
+        </Panel>
+        <div className="stack">
+          <Panel title="Report an issue">
+            <p>
+              Include the public transaction hash, deployment ID, steps to
+              reproduce, and browser version. Never include seed phrases, salts,
+              witness files, or private datasets.
+            </p>
+            <a
+              className="button secondary"
+              style={{ marginTop: 20 }}
+              href="https://github.com/zoefunds/Blind-Signal/issues/new"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open GitHub issue <ArrowUpRight size={16} />
+            </a>
+            <Button
+              className="ghost"
+              onClick={() =>
+                download("blindsignal-diagnostics.json", {
+                  deploymentId: manifest.deploymentId,
+                  network: "testnet",
+                  browser: navigator.userAgent,
+                  timestamp: new Date().toISOString(),
+                })
+              }
+            >
+              <Download size={16} />
+              Download public diagnostics
+            </Button>
+          </Panel>
+          <Panel title="Network & contracts">
+            <Link className="text-link" href="/explorer">
+              View indexed network activity →
+            </Link>
+            <a
+              className="text-link"
+              href={explorer(manifest.protocolId, "contract")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Inspect protocol contract ↗
+            </a>
+          </Panel>
+        </div>
+      </div>
+    </>
+  );
+}
+export function Demo() {
+  const w = useWallet();
+  const steps = [
+    [
+      "01",
+      "Prepare your wallet",
+      "Connect a Testnet wallet, fund XLM, and obtain official test USDC.",
+      "/onboarding",
+      "Open wallet setup",
+    ],
+    [
+      "02",
+      "Buy an inventory answer",
+      "Choose an approved threshold. Both YES and NO require real proof and both pay the provider.",
+      "/marketplace/1",
+      "Ask an inventory question",
+    ],
+    [
+      "03",
+      "Inspect the proof receipt",
+      "Watch the query until actual confirmation. Export the receipt and independently verify the public proof.",
+      "/jobs",
+      "Open query monitor",
+    ],
+    [
+      "04",
+      "Exercise the refund path",
+      "The timeout service intentionally has no automatic settlement. Fund a query, wait for the chain deadline, then refund.",
+      "/marketplace/3",
+      "Open timeout scenario",
+    ],
+    [
+      "05",
+      "Constrain an agent",
+      "Create a vault with an allowlist and caps. The dedicated local agent must sign within that policy.",
+      "/agents/new",
+      "Configure an agent vault",
+    ],
+  ];
+  return (
+    <>
+      <PageTitle
+        eyebrow="Guided live Testnet demo"
+        title="Follow the proof. Follow the payment."
+        description="These actions use real Stellar Testnet contracts and official test USDC. Nothing on this page simulates a transaction."
+      />
+      <div className="notice warning">
+        The demo provider must be running to settle new queries. If it is
+        unavailable, funded jobs remain refundable after expiry. Provider
+        telemetry is not a settlement guarantee.
+      </div>
+      <div className="stack">
+        {steps.map(([n, title, desc, href, label]) => (
+          <Panel key={n}>
+            <div className="panel-heading">
+              <Pill tone="proof">STEP {n}</Pill>
+              {n === "01" && w.address && (
+                <Pill tone="success">Wallet connected</Pill>
+              )}
+            </div>
+            <h2>{title}</h2>
+            <p style={{ margin: "14px 0 20px" }}>{desc}</p>
+            <Link className="button secondary" href={href}>
+              {label} <ArrowUpRight size={15} />
+            </Link>
+          </Panel>
+        ))}
+      </div>
+      <Panel title="Inspect completed acceptance evidence">
+        <p>
+          Previously confirmed live tests include both template outcomes,
+          invalid-proof and replay rejection simulations, actual refunds, and
+          constrained agent settlement.
+        </p>
+        <a
+          className="text-link"
+          href="https://github.com/zoefunds/Blind-Signal/tree/main/docs/evidence"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Read public transaction evidence ↗
+        </a>
+      </Panel>
+    </>
+  );
+}

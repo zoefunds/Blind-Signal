@@ -1,0 +1,177 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Activity,
+  ArrowUpRight,
+  Bell,
+  BookOpen,
+  Boxes,
+  ChevronRight,
+  Compass,
+  HelpCircle,
+  LayoutDashboard,
+  Menu,
+  Radio,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Wallet,
+  X,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { useWallet } from "./session";
+import { Button } from "./ui";
+import { short } from "@/lib/api";
+const links = [
+  ["Discover", "/marketplace", Compass],
+  ["My queries", "/jobs", Activity],
+  ["Agent vaults", "/agents", ShieldCheck],
+  ["Provider studio", "/provider", Boxes],
+  ["Network explorer", "/explorer", Radio],
+] as const;
+export function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname(),
+    w = useWallet(),
+    [open, setOpen] = useState(false);
+  const landing = path === "/";
+  return (
+    <div className={landing ? "site-shell" : "app-shell"}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      {!landing && (
+        <>
+          <button
+            className={`drawer-scrim ${open ? "visible" : ""}`}
+            aria-label="Close navigation"
+            onClick={() => setOpen(false)}
+          />
+          <aside className={`sidebar ${open ? "open" : ""}`}>
+            <Link href="/" className="brand">
+              <span className="brand-symbol">
+                <Radio size={21} />
+              </span>
+              blind<span>signal</span>
+            </Link>
+            <span className="nav-label">WORKSPACE</span>
+            <nav aria-label="Main navigation">
+              {links.map(([label, href, Icon]) => (
+                <Link
+                  onClick={() => setOpen(false)}
+                  key={href}
+                  href={href}
+                  className={path.startsWith(href) ? "active" : ""}
+                >
+                  <Icon size={19} />
+                  {label}
+                  {path.startsWith(href) && <span className="nav-active-dot" />}
+                </Link>
+              ))}
+            </nav>
+            <div className="sidebar-bottom">
+              <Link href="/demo" className="demo-card">
+                <span className="pill proof">LIVE TESTNET</span>
+                <strong>See proof become payment.</strong>
+                <span>
+                  Run the guided demo <ArrowUpRight size={14} />
+                </span>
+              </Link>
+              <nav aria-label="Resources">
+                <Link onClick={() => setOpen(false)} href="/docs">
+                  <BookOpen size={18} />
+                  Documentation
+                </Link>
+                <Link onClick={() => setOpen(false)} href="/support">
+                  <HelpCircle size={18} />
+                  Help & support
+                </Link>
+                <Link onClick={() => setOpen(false)} href="/settings">
+                  <Settings size={18} />
+                  Settings
+                </Link>
+              </nav>
+              <div className="sidebar-foot">
+                <span className="status-dot" />
+                Stellar Testnet<span>v0.1</span>
+              </div>
+            </div>
+          </aside>
+        </>
+      )}
+      <div className="workspace">
+        <header className="topbar">
+          {landing ? (
+            <Link href="/" className="brand">
+              <span className="brand-symbol">
+                <Radio size={21} />
+              </span>
+              blind<span>signal</span>
+            </Link>
+          ) : (
+            <div className="breadcrumb">
+              <Button
+                className="icon-button ghost mobile-menu"
+                aria-label="Open navigation"
+                onClick={() => setOpen(true)}
+              >
+                <Menu size={20} />
+              </Button>
+              <span>Workspace</span>
+              <ChevronRight size={14} />
+              <strong>{path.split("/")[1].replaceAll("-", " ")}</strong>
+            </div>
+          )}
+          <div className="topbar-actions">
+            {landing && (
+              <nav className="public-nav">
+                <Link href="/marketplace">Marketplace</Link>
+                <Link href="/docs">Developers</Link>
+                <Link href="/demo">Live demo</Link>
+              </nav>
+            )}
+            <span className="network-chip">
+              <span className="status-dot" />
+              TESTNET
+            </span>
+            <Link
+              href="/notifications"
+              className="icon-button"
+              aria-label="Notifications"
+            >
+              <Bell size={18} />
+            </Link>
+            {w.address ? (
+              <Link href="/profile" className="wallet-chip">
+                <span className="avatar-dot" />
+                {short(w.address, 4)}
+              </Link>
+            ) : (
+              <Button className="secondary" onClick={() => void w.connect()}>
+                <Wallet size={16} />
+                Connect wallet
+              </Button>
+            )}
+          </div>
+        </header>
+        <main id="main-content" className={landing ? "landing" : "content"}>
+          {children}
+        </main>
+        <footer className="workspace-footer">
+          <span>Test assets have no monetary value.</span>
+          <div>
+            <Link href="/docs/privacy">Privacy & trust</Link>
+            <a
+              href="https://github.com/zoefunds/Blind-Signal"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Source ↗
+            </a>
+            <Link href="/support">Support</Link>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
+}

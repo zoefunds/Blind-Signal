@@ -1,0 +1,896 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { ArrowUpRight, Download, Upload } from "lucide-react";
+import {
+  api,
+  useApi,
+  type Envelope,
+  type Service,
+  type Job,
+  money,
+  short,
+  download,
+} from "@/lib/api";
+import {
+  Button,
+  CopyButton,
+  Details,
+  Empty,
+  ErrorBox,
+  Field,
+  IndexStatus,
+  PageTitle,
+  Panel,
+  Pill,
+  Skeleton,
+  Stat,
+} from "./ui";
+import { TransactionAction, useWallet, WalletGate } from "./session";
+import { JobsTable, Jobs } from "./jobs";
+import { canonicalJson, parseMoney } from "../../../packages/schemas/src/index";
+import { BlindSignalClient } from "../../../packages/sdk/src/index";
+import manifest from "../../../deployments/testnet.json";
+const bytes = (hex: string) =>
+  Uint8Array.from(hex.match(/../g) ?? [], (x) => parseInt(x, 16));
+const hash = async (s: string) =>
+  Array.from(
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)),
+    ),
+    (x) => x.toString(16).padStart(2, "0"),
+  ).join("");
+export function ProviderNav() {
+  return (
+    <nav className="tabs" aria-label="Provider navigation">
+      <Link href="/provider">Overview</Link>
+      <Link href="/provider/inbox">Proof inbox</Link>
+      <Link href="/provider/earnings">Earnings</Link>
+      <Link href="/provider/services/new">New service</Link>
+    </nav>
+  );
+}
+export function ProviderStudio({ earnings = false }: { earnings?: boolean }) {
+  return (
+    <>
+      <PageTitle
+        eyebrow="Provider workspace"
+        title={earnings ? "Earnings" : "Provider studio"}
+        description={
+          earnings
+            ? "Confirmed payouts from valid proof settlements. Test assets have no monetary value."
+            : "Monetize permitted computations. Keep your source records and blinding salt on your own device."
+        }
+        action={
+          <Link className="button" href="/provider/services/new">
+            Publish service <ArrowUpRight size={16} />
+          </Link>
+        }
+      />
+      <ProviderNav />
+      <WalletGate auth>
+        <ProviderOverview earnings={earnings} />
+      </WalletGate>
+    </>
+  );
+}
+function ProviderOverview({ earnings }: { earnings: boolean }) {
+  const w = useWallet(),
+    services = useApi<Envelope<Service[]>>(
+      `/v1/services?provider=${w.address}&limit=100`,
+      15000,
+    ),
+    jobs = useApi<Envelope<Job[]>>(
+      `/v1/jobs?provider=${w.address}&limit=100`,
+      10000,
+    ),
+    registration = useApi<Envelope<{ active: boolean }>>(
+      `/v1/providers/${w.address}`,
+    );
+  const settled = jobs.data?.data.filter((j) => j.status === 2) ?? [],
+    sum = (key: "price" | "fee" | "payout") =>
+      settled.reduce((n, j) => n + BigInt(j.terms[key]), 0n);
+  return (
+    <>
+      {registration.error && (
+        <Panel title="Register your provider identity">
+          <p style={{ marginBottom: 18 }}>
+            Registration binds this public wallet as the provider. You will then
+            publish metadata and immutable query policies.
+          </p>
+          <TransactionAction
+            label="Register provider"
+            method="register_provider"
+            args={async () => ({
+              provider: w.address,
+              metadata_hash: bytes(
+                await hash(`BlindSignal provider ${w.address}`),
+              ),
+            })}
+            description="Register this public address on Stellar Testnet. This is self-attestation, not approval by an external authority."
+            onSuccess={() => void registration.refetch()}
+          />
+        </Panel>
+      )}
+      <div className="stats" style={{ marginTop: 24 }}>
+        <Stat
+          label="Active services"
+          value={
+            services.data
+              ? String(services.data.data.filter((s) => s.active).length)
+              : "—"
+          }
+          detail="Indexed registered services"
+        />
+        <Stat
+          label="Pending queries"
+          value={
+            jobs.data
+              ? String(jobs.data.data.filter((j) => j.status === 1).length)
+              : "—"
+          }
+          detail="Confirmed funded obligations"
+        />
+        <Stat
+          label="Gross settled"
+          value={jobs.data ? money(sum("price")) : "—"}
+          detail="Test USDC · loaded query history"
+        />
+        <Stat
+          label="Net earned"
+          value={jobs.data ? money(sum("payout")) : "—"}
+          detail="After 2% protocol fee"
+        />
+      </div>
+      {earnings ? (
+        <Panel title="Confirmed settlement history">
+          {jobs.isPending ? (
+            <Skeleton />
+          ) : jobs.error ? (
+            <ErrorBox error={jobs.error} retry={() => void jobs.refetch()} />
+          ) : settled.length ? (
+            <>
+              <EarningsChart jobs={settled} />
+              <JobsTable jobs={settled} />
+              <p className="index-status">
+                Loaded up to 100 queries. Net earnings are summed from immutable
+                payout amounts.
+              </p>
+            </>
+          ) : (
+            <Empty title="No settled earnings yet">
+              Payouts appear only after a valid proof and confirmed settlement.
+            </Empty>
+          )}
+        </Panel>
+      ) : (
+        <div className="stack">
+          <Panel title="Your services">
+            {services.isPending ? (
+              <Skeleton />
+            ) : services.error ? (
+              <ErrorBox
+                error={services.error}
+                retry={() => void services.refetch()}
+              />
+            ) : services.data?.data.length ? (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Status</th>
+                      <th>Snapshot</th>
+                      <th>Price</th>
+                      <th>Manage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {services.data.data.map((s) => (
+                      <tr key={s.id}>
+                        <td>{s.metadata?.title ?? `Service #${s.id}`}</td>
+                        <td>
+                          <Pill tone={s.active ? "success" : "neutral"}>
+                            {s.active ? "Active" : "Inactive"}
+                          </Pill>
+                        </td>
+                        <td>v{s.latest}</td>
+                        <td>{money(s.terms.price)} USDC</td>
+                        <td>
+                          <Link href={`/provider/services/${s.id}`}>
+                            Manage ↗
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <Empty
+                title="Publish your first signal"
+                href="/provider/services/new"
+                label="Create service"
+              >
+                Define an exact scope and approved threshold tiers, then
+                register a private snapshot commitment.
+              </Empty>
+            )}
+          </Panel>
+          <Panel title="Private proving runs locally">
+            <p>
+              Use the provider worker with your encrypted snapshot backup.
+              Private values, salts, and witness inputs are never sent to the
+              public API.
+            </p>
+            <pre className="code" style={{ marginTop: 16 }}>
+              pnpm provider:run --watch
+            </pre>
+            <Link href="/docs/provider" className="text-link">
+              Local provider setup & recovery →
+            </Link>
+          </Panel>
+        </div>
+      )}
+      <IndexStatus data={jobs.data} />
+    </>
+  );
+}
+function EarningsChart({ jobs }: { jobs: Job[] }) {
+  const groups = new Map<string, bigint>();
+  for (const j of jobs) {
+    const date = new Date(Number(j.terms.created_at) * 1000)
+      .toISOString()
+      .slice(0, 10);
+    groups.set(date, (groups.get(date) ?? 0n) + BigInt(j.terms.payout));
+  }
+  const data = [...groups].sort(([a], [b]) => a.localeCompare(b)).slice(-7);
+  const max = data.reduce((m, [, n]) => (n > m ? n : m), 1n);
+  return (
+    <>
+      <div
+        className="chart"
+        aria-label="Confirmed net payouts grouped by query creation day"
+      >
+        {data.map(([d, n]) => (
+          <div className="chart-col" key={d}>
+            <small>{money(n)}</small>
+            <div
+              className="chart-bar"
+              style={{ height: `${Number((n * 100n) / max)}%` }}
+            />
+            <small>{d.slice(5)}</small>
+          </div>
+        ))}
+      </div>
+      <p className="index-status">
+        Net test USDC by query creation day · confirmed settlements only
+      </p>
+    </>
+  );
+}
+export function NewService() {
+  return (
+    <>
+      <PageTitle
+        eyebrow="Provider studio"
+        title="Publish a new service"
+        description="A precise scope, fixed threshold tiers, and a transparent price. No raw data is uploaded."
+      />
+      <ProviderNav />
+      <WalletGate auth>
+        <ServiceForm />
+      </WalletGate>
+    </>
+  );
+}
+function ServiceForm() {
+  const w = useWallet(),
+    router = useRouter(),
+    [step, setStep] = useState(1),
+    [template, setTemplate] = useState("1"),
+    [scopeName, setScopeName] = useState(""),
+    [slots, setSlots] = useState(
+      Array.from({ length: 16 }, (_, i) => `slot-${i}`).join("\n"),
+    ),
+    [title, setTitle] = useState(""),
+    [description, setDescription] = useState(""),
+    [tiers, setTiers] = useState("100, 500, 1000"),
+    [price, setPrice] = useState("0.50"),
+    [timeout, setTimeoutValue] = useState("600"),
+    [maxAge, setMaxAge] = useState("86400"),
+    [error, setError] = useState<unknown>(null);
+  async function createArgs() {
+    const names = slots.split("\n").map((s) => s.trim());
+    if (
+      names.length !== 16 ||
+      new Set(names).size !== 16 ||
+      names.some((s) => !s || s.length > 64)
+    )
+      throw new Error("Use exactly 16 unique slot labels, one per line.");
+    if (!scopeName.trim())
+      throw new Error("Enter an explicit SKU or revenue period.");
+    const thresholds = tiers.split(",").map((s) => {
+      if (!/^[1-9][0-9]*$/.test(s.trim()))
+        throw new Error("Thresholds must be positive integer values.");
+      return BigInt(s.trim());
+    });
+    if (
+      !thresholds.length ||
+      thresholds.length > 8 ||
+      thresholds.some(
+        (t, i) => t > 68719476720n || (i > 0 && t <= thresholds[i - 1]),
+      )
+    )
+      throw new Error(
+        "Use 1–8 strictly increasing threshold tiers within the 16-slot bound.",
+      );
+    if (
+      !/^\d+$/.test(timeout) ||
+      !/^\d+$/.test(maxAge) ||
+      BigInt(timeout) < 30n ||
+      BigInt(timeout) > 86400n ||
+      BigInt(maxAge) < BigInt(timeout) ||
+      BigInt(maxAge) > 2592000n
+    )
+      throw new Error(
+        "Timeout must be 30–86400 seconds; maximum age must cover it and be at most 30 days.",
+      );
+    if (title.trim().length < 3)
+      throw new Error("Enter a title with at least three characters.");
+    const scope = {
+      version: 1,
+      template: Number(template),
+      unit: template === "1" ? "units" : "USD cents",
+      ...(template === "1"
+        ? { sku: scopeName.trim() }
+        : { period: scopeName.trim() }),
+      slots: names,
+    };
+    const scopeHash = await hash(
+      `BlindSignal/scope/v1\n${canonicalJson(scope)}`,
+    );
+    const metadata = {
+      title: title.trim(),
+      description,
+      scope,
+      scopeHash,
+      provenance: "PROVIDER_SELF_ATTESTED_SYNTHETIC",
+    };
+    const saved = await api<{ hash: string }>("/v1/metadata", {
+      method: "POST",
+      headers: { "x-csrf-token": w.csrf },
+      body: JSON.stringify(metadata),
+    });
+    if (saved.hash !== (await hash(canonicalJson(metadata))))
+      throw new Error("Metadata hash mismatch");
+    return {
+      provider: w.address,
+      params: {
+        template_id: Number(template),
+        scope_hash: bytes(scopeHash),
+        metadata_hash: bytes(saved.hash),
+        thresholds,
+        price: parseMoney(price),
+        timeout: BigInt(timeout),
+        max_age: BigInt(maxAge),
+      },
+    };
+  }
+  return (
+    <div className="split">
+      <Panel
+        title={`Step ${step} of 3 · ${step === 1 ? "Template & scope" : step === 2 ? "Policy & public metadata" : "Review immutable terms"}`}
+      >
+        <div className="stack">
+          {step === 1 ? (
+            <>
+              <Field label="Query template">
+                <select
+                  value={template}
+                  onChange={(e) => setTemplate(e.target.value)}
+                >
+                  <option value="1">Inventory threshold · whole units</option>
+                  <option value="2">Revenue threshold · USD cents</option>
+                </select>
+              </Field>
+              <Field label={template === "1" ? "Exact SKU" : "Revenue period"}>
+                <input
+                  maxLength={80}
+                  value={scopeName}
+                  onChange={(e) => setScopeName(e.target.value)}
+                  placeholder={
+                    template === "1" ? "BS-SENSOR-01" : "2026-12 synthetic"
+                  }
+                />
+              </Field>
+              <Field
+                label="16 fixed slot labels"
+                hint="One public label per line. Keep the ordering stable; quantities remain private."
+              >
+                <textarea
+                  rows={8}
+                  value={slots}
+                  onChange={(e) => setSlots(e.target.value)}
+                />
+              </Field>
+            </>
+          ) : step === 2 ? (
+            <>
+              <Field label="Public service title">
+                <input
+                  maxLength={100}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </Field>
+              <Field label="Description">
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </Field>
+              <Field
+                label="Approved thresholds"
+                hint="Comma-separated positive integers, strictly increasing; maximum eight."
+              >
+                <input
+                  value={tiers}
+                  onChange={(e) => setTiers(e.target.value)}
+                />
+              </Field>
+              <div className="form-grid">
+                <Field label="Price (test USDC)">
+                  <input
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                  />
+                </Field>
+                <Field label="Proof timeout (seconds)">
+                  <input
+                    value={timeout}
+                    onChange={(e) => setTimeoutValue(e.target.value)}
+                  />
+                </Field>
+                <Field label="Maximum snapshot age (seconds)">
+                  <input
+                    value={maxAge}
+                    onChange={(e) => setMaxAge(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </>
+          ) : (
+            <>
+              <Details
+                rows={[
+                  ["Title", title],
+                  ["Template", template === "1" ? "Inventory" : "Revenue"],
+                  ["Scope", scopeName],
+                  ["Thresholds", tiers],
+                  ["Price", `${price} test USDC`],
+                  ["Proof timeout", `${timeout} seconds`],
+                  ["Snapshot age", `${maxAge} seconds`],
+                  ["Provenance", "Provider self-attested synthetic"],
+                ]}
+              />
+              <TransactionAction
+                label="Publish service"
+                method="create_service"
+                args={createArgs}
+                description="Scope, template, threshold policy, and deadlines are immutable. Price changes affect future jobs only. The service needs a registered snapshot before purchase."
+                onSuccess={(id) =>
+                  router.push(
+                    id != null
+                      ? `/provider/services/${String(id)}`
+                      : "/provider",
+                  )
+                }
+              />
+            </>
+          )}
+          {!!error && <ErrorBox error={error} />}
+          <div className="form-actions">
+            {step > 1 && (
+              <Button className="secondary" onClick={() => setStep(step - 1)}>
+                Back
+              </Button>
+            )}
+            {step < 3 && (
+              <Button
+                onClick={() => {
+                  setError(null);
+                  if (
+                    step === 1 &&
+                    (!scopeName.trim() || slots.split("\n").length !== 16)
+                  ) {
+                    setError(
+                      new Error("Provide a scope and exactly 16 slot labels."),
+                    );
+                    return;
+                  }
+                  setStep(step + 1);
+                }}
+              >
+                Continue
+              </Button>
+            )}
+          </div>
+        </div>
+      </Panel>
+      <Panel title="Designed for precise claims">
+        <p>
+          Each proof binds all sixteen unsigned 32-bit values, a high-entropy
+          secret salt, the scope, snapshot version, and job context.
+        </p>
+        <p className="notice">
+          Use synthetic data only on this public Testnet demo. A proof
+          establishes computation, not truth or completeness of the source
+          records.
+        </p>
+        <Link href="/docs/privacy" className="text-link">
+          Understand public disclosure →
+        </Link>
+      </Panel>
+    </div>
+  );
+}
+export function ManageService({ id }: { id: string }) {
+  return (
+    <>
+      <PageTitle
+        eyebrow="Provider studio"
+        title={`Manage service #${id}`}
+        description="Publish new snapshot versions without changing existing funded jobs."
+      />
+      <ProviderNav />
+      <WalletGate auth>
+        <ServiceControls id={id} />
+      </WalletGate>
+    </>
+  );
+}
+type LocalSnapshot = {
+  values: string[];
+  salt: string;
+  scope_tag: string;
+  snapshot_version: string;
+  template_id: string;
+  root: string;
+};
+function ServiceControls({ id }: { id: string }) {
+  const w = useWallet(),
+    q = useApi<Envelope<Service>>(`/v1/services/${id}`, 15000),
+    [price, setPrice] = useState(""),
+    [snapshot, setSnapshot] = useState<LocalSnapshot | null>(null),
+    [error, setError] = useState<unknown>(null),
+    [busy, setBusy] = useState(false),
+    [backup, setBackup] = useState(false),
+    [password, setPassword] = useState("");
+  const worker = useRef<Worker | null>(null);
+  async function importFile(file: File) {
+    setError(null);
+    setSnapshot(null);
+    setBackup(false);
+    if (file.size > 16384) {
+      setError(new Error("Snapshot input is limited to 16 KB."));
+      return;
+    }
+    setBusy(true);
+    try {
+      const data = JSON.parse(await file.text());
+      if (
+        !Array.isArray(data) ||
+        data.length !== 16 ||
+        data.some((v) => typeof v !== "string")
+      )
+        throw new Error("Import a JSON array of exactly 16 integer strings.");
+      worker.current?.terminate();
+      const next = new Worker(
+        new URL("../lib/snapshot.worker.ts", import.meta.url),
+        { type: "module" },
+      );
+      worker.current = next;
+      next.onmessage = (e) => {
+        setBusy(false);
+        if (e.data.ok) setSnapshot(e.data.snapshot);
+        else setError(new Error(e.data.error));
+        next.terminate();
+      };
+      next.onerror = () => {
+        setBusy(false);
+        setError(
+          new Error(
+            "Local worker could not initialize. No private values were uploaded.",
+          ),
+        );
+        next.terminate();
+      };
+      next.postMessage({
+        values: data,
+        scope: BigInt("0x" + q.data!.data.scope_tag.$bytes).toString(),
+        version: String(BigInt(q.data!.data.latest) + 1n),
+        template: String(q.data!.data.terms.template_id),
+      });
+    } catch (e) {
+      setBusy(false);
+      setError(
+        new Error(
+          "Invalid local file. Use a JSON array of 16 canonical unsigned integer strings.",
+        ),
+      );
+    }
+  }
+  async function exportBackup() {
+    if (!snapshot) return;
+    if (password.length < 12) {
+      setError(
+        new Error(
+          "Use a backup passphrase of at least 12 characters. Keep it separate from the encrypted file.",
+        ),
+      );
+      return;
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16)),
+      iv = crypto.getRandomValues(new Uint8Array(12));
+    const material = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(password),
+      "PBKDF2",
+      false,
+      ["deriveKey"],
+    );
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt"],
+    );
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      key,
+      new TextEncoder().encode(JSON.stringify(snapshot)),
+    );
+    const hex = (b: Uint8Array) =>
+      Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+    download(
+      `blindsignal-snapshot-${id}-v${snapshot.snapshot_version}.encrypted.json`,
+      {
+        schema: 1,
+        deploymentId: manifest.deploymentId,
+        serviceId: id,
+        kdf: "PBKDF2-SHA256",
+        iterations: 600000,
+        salt: hex(salt),
+        iv: hex(iv),
+        ciphertext: hex(new Uint8Array(ciphertext)),
+      },
+    );
+    setBackup(true);
+    w.notify("Encrypted snapshot backup downloaded");
+  }
+  if (q.isPending) return <Skeleton />;
+  if (q.error || !q.data)
+    return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
+  const s = q.data.data;
+  if (s.provider !== w.address)
+    return (
+      <Empty title="Provider wallet required">
+        Connect the registered provider wallet to manage this service.
+      </Empty>
+    );
+  return (
+    <div className="split">
+      <div className="stack">
+        <Panel title="Local-only snapshot import">
+          <Pill tone="proof">PRIVATE MATERIAL NEVER UPLOADED</Pill>
+          <p style={{ margin: "16px 0" }}>
+            Import a JSON array of 16 synthetic unsigned integer strings. The
+            commitment is computed in a local Web Worker with a fresh random
+            salt. Values and exact total are not displayed.
+          </p>
+          <Field label="Local dataset JSON">
+            <input
+              type="file"
+              accept="application/json,.json"
+              disabled={busy}
+              onChange={(e) => {
+                if (e.target.files?.[0]) void importFile(e.target.files[0]);
+              }}
+            />
+          </Field>
+          {busy && <p className="notice">Computing commitment locally…</p>}
+          {!!error && <ErrorBox error={error} />}
+          <p style={{ fontSize: 11, marginTop: 14 }}>
+            Private material stays in memory until this page is closed. Export
+            an encrypted backup before publishing.
+          </p>
+          {snapshot && (
+            <div className="stack" style={{ marginTop: 20 }}>
+              <Details
+                rows={[
+                  ["Bounded slots", "16 validated uint32 values"],
+                  ["Next version", snapshot.snapshot_version],
+                  [
+                    "Public commitment",
+                    <span className="mono">
+                      {short(
+                        BigInt(snapshot.root).toString(16).padStart(64, "0"),
+                      )}
+                      <CopyButton
+                        value={BigInt(snapshot.root)
+                          .toString(16)
+                          .padStart(64, "0")}
+                      />
+                    </span>,
+                  ],
+                ]}
+              />
+              <Field
+                label="Local backup passphrase"
+                hint="Used only by your browser to encrypt the backup; never sent to the API."
+              >
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={12}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </Field>
+              <Button className="secondary" onClick={() => void exportBackup()}>
+                <Download size={16} />
+                Download encrypted backup
+              </Button>
+              <TransactionAction
+                label="Publish snapshot commitment"
+                method="publish_snapshot"
+                disabled={!backup}
+                args={async () => {
+                  const now = await new BlindSignalClient(manifest).ledger();
+                  return {
+                    id: BigInt(id),
+                    params: {
+                      version: BigInt(snapshot.snapshot_version),
+                      root: bytes(
+                        BigInt(snapshot.root).toString(16).padStart(64, "0"),
+                      ),
+                      observed_at: now.timestamp,
+                      provenance_hash: bytes(
+                        await hash("PROVIDER_SELF_ATTESTED_SYNTHETIC"),
+                      ),
+                    },
+                  };
+                }}
+                description="Only the commitment, version, observation timestamp, and provenance hash are sent on-chain. Preserve your encrypted private backup to prove funded jobs."
+                onSuccess={() => {
+                  setSnapshot(null);
+                  setPassword("");
+                  void q.refetch();
+                }}
+              />
+            </div>
+          )}
+        </Panel>
+        <Panel title="Proving & recovery">
+          <p>
+            Run the local provider worker with the snapshot backup for each
+            funded job version. Never replace or discard an older snapshot while
+            jobs reference it.
+          </p>
+          <Link className="text-link" href="/provider/inbox">
+            View proof inbox →
+          </Link>
+          <Link
+            className="text-link"
+            style={{ marginLeft: 20 }}
+            href="/docs/provider"
+          >
+            Worker instructions →
+          </Link>
+        </Panel>
+      </div>
+      <div className="stack">
+        <Panel title="Future query price">
+          <Details
+            rows={[
+              ["Current price", `${money(s.terms.price)} test USDC`],
+              ["Registered snapshot", `v${s.latest}`],
+            ]}
+          />
+          <Field label="New price (test USDC)">
+            <input
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              inputMode="decimal"
+            />
+          </Field>
+          <div style={{ marginTop: 18 }}>
+            <TransactionAction
+              label="Update future price"
+              method="update_service_price"
+              args={() => ({ id: BigInt(id), price: parseMoney(price) })}
+              description="This price applies only to newly funded jobs. Existing quotes must be reviewed again; funded jobs retain their original price."
+              onSuccess={() => void q.refetch()}
+            />
+          </div>
+        </Panel>
+        <Panel title="Availability">
+          <p style={{ marginBottom: 18 }}>
+            Deactivation prevents new purchases. Existing jobs remain valid and
+            can settle or refund.
+          </p>
+          <TransactionAction
+            label={s.active ? "Deactivate service" : "Reactivate service"}
+            method="set_service_active"
+            args={() => ({ id: BigInt(id), active: !s.active })}
+            danger={s.active}
+            description="Change availability for future purchases without deleting historical snapshots or funded obligations."
+            onSuccess={() => void q.refetch()}
+          />
+        </Panel>
+      </div>
+    </div>
+  );
+}
+export function ProviderInbox() {
+  return (
+    <>
+      <ProviderNav />
+      <WalletGate auth>
+        <Jobs provider />
+      </WalletGate>
+    </>
+  );
+}
+export function ProviderDirectory() {
+  const q = useApi<Envelope<{ address: string; active: boolean }[]>>(
+    "/v1/providers?limit=100",
+  );
+  return (
+    <>
+      <PageTitle
+        eyebrow="Public registry"
+        title="Data providers"
+        description="Registered on-chain identities. Registration is self-attestation, not independent verification of their data."
+      />
+      {q.isPending ? (
+        <Skeleton />
+      ) : q.error ? (
+        <ErrorBox error={q.error} retry={() => void q.refetch()} />
+      ) : q.data?.data.length ? (
+        <div className="grid two">
+          {q.data.data.map((p) => (
+            <Panel key={p.address}>
+              <Pill tone={p.active ? "success" : "neutral"}>
+                {p.active ? "Active provider" : "Inactive provider"}
+              </Pill>
+              <h2 className="mono" style={{ margin: "20px 0" }}>
+                {short(p.address)}
+                <CopyButton value={p.address} />
+              </h2>
+              <p>
+                Provider self-attested. Inspect each service’s exact scope and
+                provenance before buying.
+              </p>
+              <Link
+                className="text-link"
+                href={`/marketplace?provider=${p.address}`}
+              >
+                Browse provider services →
+              </Link>
+            </Panel>
+          ))}
+        </div>
+      ) : (
+        <Empty title="No indexed providers">
+          Registered provider identities will appear after indexing.
+        </Empty>
+      )}
+    </>
+  );
+}

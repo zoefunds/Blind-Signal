@@ -1,3 +1,4 @@
+import {preferenceRoutes} from './preferences.js';
 import Fastify from 'fastify';
 import {z} from 'zod';
 import {readFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ export function createApp(sql:Database=database()){
   app.get('/healthz',()=>({status:'ok',network:'testnet'}));
   app.get('/readyz',async(_req,reply)=>{await sql`SELECT 1`;await chain.verifyDeployment();const [cursor]=await sql`SELECT ledger,heartbeat FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;const latest=await chain.server.getLatestLedger();const lag=latest.sequence-Number(cursor?.ledger??0);reply.code(lag>30?503:200);return {ready:lag<=30,network:'testnet',indexLagLedgers:lag,asOfLedger:latest.sequence};});
   app.get('/v1/config',()=>deployment);
-  authRoutes(app,sql);
+  authRoutes(app,sql);preferenceRoutes(app,sql);
   app.get('/v1/wallets/:address/status',async(req)=>{const {address}=addressParams(req);try{const a=await horizon.loadAccount(address);const trust=a.balances.find((b:any)=>b.asset_code==='USDC'&&b.asset_issuer===ISSUER);return {address,exists:true,balances:a.balances,hasTrustline:!!trust,usdcBalance:trust?.balance??'0',sequence:a.sequence,subentryCount:a.subentry_count};}catch(e:any){if(e.response?.status===404)return {address,exists:false,hasTrustline:false,balances:[],usdcBalance:'0'};throw e;}});
   app.get('/v1/funding/usdc',()=>({network:'testnet',issuer:ISSUER,url:'https://faucet.circle.com/',instructions:'Select Stellar Testnet and USDC. Establish the trustline first. Circle limits requests; Friendbot supplies XLM only.'}));
   app.post('/v1/funding/xlm',async(req)=>{checkOrigin(req);const {address}=z.object({address:z.string().regex(/^G[A-Z2-7]{55}$/)}).strict().parse(req.body);Keypair.fromPublicKey(address);try{await horizon.loadAccount(address);return {status:'ALREADY_FUNDED'};}catch(e:any){if(e.response?.status!==404)throw e;}const result=await fetch(`https://friendbot.stellar.org/?addr=${address}`,{signal:AbortSignal.timeout(25000)});if(!result.ok)throw new Error('FRIENDBOT_UNAVAILABLE');await horizon.loadAccount(address);return {status:'FUNDED_XLM',address};});

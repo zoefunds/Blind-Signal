@@ -1,0 +1,233 @@
+[
+  {
+    "width": 390,
+    "route": "/",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/marketplace",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/jobs",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/agents",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/provider",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/explorer",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/docs",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/support",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/onboarding",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/settings",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "route": "/notifications",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/marketplace",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/jobs",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/agents",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/provider",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/explorer",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/docs",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/support",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/onboarding",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/settings",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "route": "/notifications",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/marketplace",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/jobs",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/agents",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/provider",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/explorer",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/docs",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/support",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/onboarding",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/settings",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/notifications",
+    "status": 200,
+    "overflow": false,
+    "errors": []
+  }
+]
