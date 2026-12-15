@@ -206,7 +206,7 @@ export class BlindSignalClient {
   async mutate<T>(
     method: Mutation,
     args: object,
-    onSubmitted?: (hash: string) => void,
+    onSubmitted?: (hash: string) => void | Promise<void>,
   ): Promise<TxResult<T>> {
     if (!this.signer) throw new Error("SIGNER_REQUIRED");
     const { transaction } = await this.buildMutation(
@@ -221,7 +221,7 @@ export class BlindSignalClient {
     if (hex(signed.hash()) !== hex(transaction.hash()))
       throw new Error("SIGNED_INTENT_CHANGED");
     const hash = hex(signed.hash());
-    onSubmitted?.(hash);
+    await onSubmitted?.(hash);
     const sent = await this.server.sendTransaction(signed);
     if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
     for (let i = 0; i < 45; i++) {
@@ -274,8 +274,8 @@ export class BlindSignalClient {
   refundJob(id: bigint) {
     return this.mutate<void>("refund_job", { id });
   }
-  settleJob(id: bigint, proof: Uint8Array, signals: Uint8Array[]) {
-    return this.mutate<void>("settle_job", { id, proof, signals });
+  settleJob(id: bigint, proof: Uint8Array, signals: Uint8Array[], onSubmitted?: (hash: string) => void | Promise<void>) {
+    return this.mutate<void>("settle_job", { id, proof, signals }, onSubmitted);
   }
   async verifyReceipt(id: bigint) {
     await this.verifyDeployment();

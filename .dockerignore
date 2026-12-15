@@ -1,5 +1,6 @@
 private
 .tools
+circuits/build
 .git
 node_modules
 contracts/target

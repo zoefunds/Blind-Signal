@@ -89,3 +89,10 @@ Public app and final Testnet protocol are deployed. No independent audit or fina
 - Transaction observation now validates a confirmed protocol invocation and refreshes the index under a durable lease. Local integration using real settlement tx c18946f6dcead10c878c0efead50f3afee85ab3e59747c6c1f9fed8bcbf259cf returned `indexed:true`; this improves interactive freshness while the five-minute scheduler is unverified.
 
 - Final production read check after deployment: Playwright Chromium at 390×844 loaded https://blind-signal.vercel.app/marketplace with 3 API service cards, no horizontal overflow, and no page errors. API `/readyz` returned HTTP 200 with `ready:true`, Testnet, and index lag 82 ledgers at ledger 6269481. Evidence: docs/evidence/production-check.json. This does not prove wallet extension signing or continuous availability.
+# Hosted synthetic provider (2026-12-15)
+
+- Added an isolated Vercel Daemon deployment definition and Docker build that downloads the public proving artifacts from the pinned GitHub release, checks the archive SHA-256, and checks every file against `circuits/artifacts.manifest.json` before startup. No private witness or key is in the image or Git.
+- Implemented a production worker that only processes the two known synthetic services. It checks the exact snapshot version/root and local Groth16 verification before attempting settlement. The provider secret and versioned private snapshots are supplied only through the separate provider project's runtime environment.
+- Added `provider_submissions` to persist each signed transaction hash before broadcast. A restarted worker reconciles the hash through RPC and does not resubmit an unresolved settlement. Neon migration applied successfully; TypeScript check passed. Deployment and a fresh hosted settlement are still pending verification.
+- Provider availability now updates the public `provider_presence` heartbeat table from the worker. A 1 GiB daemon may exhaust Hobby's monthly provisioned-memory quota; monitor the actual Vercel usage.
+

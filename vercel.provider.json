@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "outputDirectory": "public",
+  "daemons": {
+    "demo-provider": {
+      "root": ".",
+      "entrypoint": "apps/provider/Dockerfile",
+      "instances": {"iad1": 1},
+      "resources": {"requests": {"memory": "1Gi"}}
+    }
+  }
+}
