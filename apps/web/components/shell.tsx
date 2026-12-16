@@ -33,10 +33,21 @@ const links = [
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(),
     w = useWallet(),
-    [open, setOpen] = useState(false);
+    [open, setOpen] = useState(false),
+    [publicOpen, setPublicOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
+  const publicMenuRef = useRef<HTMLButtonElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
+  const publicRef = useRef<HTMLElement>(null);
   const landing = path === "/";
+  useEffect(() => {setPublicOpen(false);}, [path]);
+  useEffect(() => {
+    if (!publicOpen) return;
+    publicRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const escape = (event: globalThis.KeyboardEvent) => {if (event.key === "Escape") {setPublicOpen(false);publicMenuRef.current?.focus();}};
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [publicOpen]);
   useEffect(() => {
     if (!open || !window.matchMedia("(max-width: 900px)").matches) return;
     sidebarRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
@@ -152,6 +163,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
           <div className="topbar-actions">
+            {landing && <Button ref={publicMenuRef} className="icon-button ghost public-menu-toggle" aria-label="Open site navigation" aria-controls="site-navigation-mobile" aria-expanded={publicOpen} onClick={() => setPublicOpen(!publicOpen)}>{publicOpen?<X size={19}/>:<Menu size={19}/>}</Button>}
             {landing && (
               <nav className="public-nav">
                 <Link href="/marketplace">Marketplace</Link>
@@ -183,6 +195,12 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </div>
         </header>
+        {landing && publicOpen && <nav id="site-navigation-mobile" ref={publicRef} className="public-menu-panel" aria-label="Mobile site navigation">
+          <Link href="/marketplace" onClick={() => setPublicOpen(false)}>Marketplace <ArrowUpRight size={16}/></Link>
+          <Link href="/docs" onClick={() => setPublicOpen(false)}>Developers <ArrowUpRight size={16}/></Link>
+          <Link href="/demo" onClick={() => setPublicOpen(false)}>Live demo <ArrowUpRight size={16}/></Link>
+          <Link href="/support" onClick={() => setPublicOpen(false)}>Support <ArrowUpRight size={16}/></Link>
+        </nav>}
         <main id="main-content" className={landing ? "landing" : "content"}>
           {children}
         </main>

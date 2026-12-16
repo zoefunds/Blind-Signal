@@ -3,6 +3,8 @@ import "./globals.css";
 import { Providers } from "@/components/session";
 import { Shell } from "@/components/shell";
 import { connection } from "next/server";
+import { Inter } from "next/font/google";
+const inter = Inter({subsets:["latin"],display:"swap",variable:"--font-inter"});
 export const metadata: Metadata = {
   metadataBase: new URL("https://blind-signal.vercel.app"),
   title: {
@@ -19,7 +21,7 @@ export default async function Layout({
 }) {
   await connection();
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <Providers>
           <Shell>{children}</Shell>
