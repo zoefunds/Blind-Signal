@@ -1,0 +1,46 @@
+{
+  "network": "Stellar Testnet",
+  "fakeCode": "USDC",
+  "fakeIssuer": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "fakeSac": "CCQDJFCAUQNH5IU3CO5KAOVKK5YPUTQSW55VD3MD5S3KM25D3ZR2MFOX",
+  "officialIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "officialSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "deployHash": "a96a939319f2482a91bdfaec6427ee2c88b432cc345b74a8e2cb1c56984b372f",
+  "stage": "CLEANED_UP",
+  "trustlineHash": "749b2c87a47bfb35216acb98ec46d4978c7c81db3af751f324b235fd39c96341",
+  "fakePaymentHash": "3c714958218f7a8d6f8be76dd6e701f456454d47f34abbcb2c9bf873dc678d00",
+  "balanceBefore": {
+    "agentOfficial": "0",
+    "agentFake": "5000000",
+    "protocolOfficial": "20000000",
+    "protocolFake": "0"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "jobsBefore": "25",
+  "fakeTransferSimulationAccepted": true,
+  "officialPurchaseRejected": true,
+  "purchaseError": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #10)",
+  "balanceAfterSimulation": {
+    "agentOfficial": "0",
+    "agentFake": "5000000",
+    "protocolOfficial": "20000000",
+    "protocolFake": "0"
+  },
+  "accountingAfterSimulation": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "jobsAfter": "25",
+  "fakeReturnHash": "d371bf72f5c8ac554d74df5b059855513f5cda554d652ed70f05e9df9da41cfd",
+  "removeTrustlineHash": "b65171dbab31437a7f7ce537743a79ea07a54784c6a908a3d4273308453e0ef4",
+  "balanceAfterCleanup": {
+    "agentOfficial": "0",
+    "agentFake": "0",
+    "protocolOfficial": "20000000",
+    "protocolFake": "0"
+  },
+  "passed": true
+}
