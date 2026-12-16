@@ -1,0 +1,31 @@
+# Public API reference
+
+Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/readyz). The browser uses its same-origin frontend proxy. All `/v1` responses and mutations are Testnet scoped to the [deployment manifest](../deployments/testnet.json). This is a reference to implemented routes in [app.ts](../apps/api/src/app.ts), [auth.ts](../apps/api/src/auth.ts) and [preferences.ts](../apps/api/src/preferences.ts); contract writes are signed by the user's wallet or a constrained local agent, not by this API.
+
+| Route | Method | Purpose |
+| --- | --- | --- |
+| `/healthz`, `/readyz` | GET | Process liveness; database, chain and index readiness |
+| `/v1/config` | GET | Network, asset and deployment IDs |
+| `/v1/wallets/:address/status` | GET | Horizon account, official USDC trustline and balance |
+| `/v1/funding/usdc` | GET | Official Testnet faucet instructions |
+| `/v1/funding/xlm` | POST | Friendbot XLM for a new public account; no USDC |
+| `/v1/services`, `/v1/jobs`, `/v1/vaults`, `/v1/providers` | GET | Paginated indexed public lists with supported filters |
+| `/v1/services/:id`, `/v1/services/:id/snapshots` | GET | Authoritative service detail; indexed snapshot history |
+| `/v1/quotes` | POST | Authoritative current quote for `serviceId`, `threshold` |
+| `/v1/jobs/:id`, `/v1/vaults/:id`, `/v1/providers/:address` | GET | Authoritative RPC detail |
+| `/v1/jobs/:id/receipt`, `/v1/jobs/:id/proof` | GET | Terminal receipt and indexed public proof, when available |
+| `/v1/jobs/:id/events` | GET | Job event stream |
+| `/v1/explorer/events`, `/v1/explorer/stats` | GET | Indexed public chain activity and statistics |
+| `/v1/transactions/:hash`, `/v1/transactions/observe` | GET, POST | RPC transaction state; observe a confirmed protocol invocation for indexing |
+| `/v1/metadata`, `/v1/metadata/:hash` | POST, GET | Authenticated public metadata publish; content-addressed read |
+| `/v1/provider/heartbeat`, `/v1/providers/:address/presence` | POST, GET | Provider-reported presence, not proof progress |
+| `/v1/providers/:address/inbox` | GET | Session-owner-only funded jobs |
+| `/v1/jobs/:id/telemetry` | GET | Provider-reported stage and freshness, not settlement evidence |
+| `/v1/auth/challenge`, `/v1/auth/verify`, `/v1/auth/session`, `/v1/auth/logout` | POST, POST, GET, POST | Wallet-signed session lifecycle |
+| `/v1/me`, `/v1/me/notifications`, `/v1/me/notifications/read` | GET/PATCH, GET, POST | Session preferences and chain-derived notifications |
+
+`POST /v1/quotes` accepts strict JSON `{"serviceId":"1","threshold":"500"}`. Identifiers and money fields are decimal integer strings. List endpoints accept bounded `limit` and numeric `cursor`; filters depend on list kind and include address/status/template/search where applicable. Use the response `nextCursor` rather than guessing a page boundary. Indexed responses carry `deploymentId` and a source/cursor envelope; a successful read is not transaction confirmation.
+
+Wallet login requests a short-lived challenge bound to the Testnet passphrase, deployment ID, API origin, address and nonce. `/v1/auth/verify` checks the Stellar signed message and consumes the challenge once. Browser sessions use an HttpOnly, Secure, SameSite Strict cookie and a CSRF token on mutations; CLI sessions return a bearer token. Session tokens and CSRF tokens are stored as hashes in PostgreSQL. Do not log or put the returned tokens in a URL.
+
+Use `GET /v1/transactions/:hash` and the on-chain job after a wallet submission. `NOT_FOUND` or an RPC timeout can be ambiguous; retain the original hash and reconcile before any new money action. The provider telemetry route can be absent or stale while a job is funded. A settled receipt must correspond to a terminal on-chain job and confirmed transaction; [protocol rules](PROTOCOL.md) and [operations](OPERATIONS.md) describe the boundary.
