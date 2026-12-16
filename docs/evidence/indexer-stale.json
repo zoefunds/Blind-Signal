@@ -1,0 +1,13 @@
+{
+  "network": "Stellar Testnet",
+  "database": "isolated local PostgreSQL acceptance database",
+  "command": "DATABASE_URL=postgres://macbook@localhost/blindsignal_acceptance_b03 pnpm exec tsx scripts/test-index-stale.ts",
+  "healthyStatus": 200,
+  "staleRead": true,
+  "staleReadyStatus": 503,
+  "coverageGapStatus": 503,
+  "rpcReadyStatus": 503,
+  "rpcQuoteStatus": 503,
+  "indexedCountsUnchanged": {"events":"37","objects":"23","proofs":"8"},
+  "passed": true
+}
