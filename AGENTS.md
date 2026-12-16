@@ -36,4 +36,4 @@ docs/evidence contains public-only actual results, not simulated success fixture
 `packages/zk/`: canonical encoding/commitment. `scripts/`: build/prove/deploy/evidence tools.
 `private/`: ignored, local-only encrypted identities and private test snapshots.
 
-The final marketplace, API, frontend, agent, SDK and MCP phases are not yet delivered.
+The marketplace, API, frontend, provider worker, agent, SDK and MCP are implemented and deployed on Testnet. Their remaining acceptance and security gaps are tracked in `docs/ACCEPTANCE.md`; do not mark the overall BUILD gate complete until those checks pass.

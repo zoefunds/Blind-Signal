@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "ee4eb36",
+  "network": "Stellar Testnet",
+  "commands": {
+    "artifactVerification": "pnpm artifacts:verify",
+    "artifactHashesVerified": 6,
+    "circuitChecks": "pnpm zk:test",
+    "circuitChecksPassed": 38,
+    "nativeContractTests": "cargo +stable test --manifest-path contracts/Cargo.toml --locked",
+    "nativeContractTestsPassed": 6,
+    "webProductionBuild": "pnpm web:build",
+    "webProductionBuildPassed": true,
+    "uiSmokeAndInteractions": "pnpm ui:test",
+    "uiSmokeRoutesAndViewports": 33,
+    "uiInteractionsPassed": 25,
+    "uiAccessibility": "pnpm ui:a11y",
+    "uiAccessibilityRoutes": 25,
+    "uiAccessibilityViolations": 0,
+    "hostedCsp": "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/csp.mjs",
+    "hostedCspRoutes": 10,
+    "inlineHandlerBlocked": true,
+    "gitSecretScan": "gitleaks git --redact --no-banner --log-level error --report-format json --report-path /tmp/blindsignal-gitleaks.json .",
+    "gitleaksVersion": "8.30.1",
+    "gitSecretFindings": 0,
+    "dependencyAudit": "pnpm audit --prod --audit-level high",
+    "highOrCriticalAdvisories": 0,
+    "lowAdvisories": 1,
+    "licenseInventory": "pnpm licenses list --prod --json"
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "package": "elliptic@6.6.1",
+      "source": "transitive through circomlibjs > ethers 5",
+      "advisory": "Elliptic Uses a Cryptographic Primitive with a Risky Implementation",
+      "patchedVersionReportedByAudit": "<0.0.0",
+      "status": "open; no patched version reported by pnpm audit"
+    },
+    {
+      "severity": "environment",
+      "finding": "The pinned 1.95.0 minimal Rust toolchain reports cargo installed but has no cargo binary on this workstation. The installed stable toolchain is also cargo 1.95.0 and ran all 6 native tests successfully.",
+      "status": "documented local workaround"
+    }
+  ],
+  "licenseInventorySummary": {
+    "MIT": 243,
+    "GPL-3.0": 9,
+    "Apache-2.0": 18,
+    "LGPL-3.0-or-later": 1,
+    "ISC": 16,
+    "CC-BY-4.0": 1,
+    "BSD-3-Clause": 7,
+    "BSD-2-Clause": 1,
+    "Unlicense": 1,
+    "0BSD": 1
+  },
+  "scope": "Partial O03 regression and security scan. Remaining acceptance scenarios and final release review are tracked in docs/ACCEPTANCE.md."
+}

@@ -65,7 +65,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | D02 | MCP discovery/read/mutation | PASS | [Stdio discovery/read/replay](evidence/mcp-stdio.json) and [fresh MCP job #11](evidence/mcp-live-smoke.json): real agent purchase, hosted proof settlement, on-chain USDC, browser proof verification, changed-intent rejection and no duplicate on repeated run ID. |
 | O01 | Fresh clone and documented start | PASS | [Public clean-clone test](evidence/clean-clone.json): frozen install, pinned artifact restore/verification, fresh DB migration/seed/index of 37 real Testnet events, TypeScript, 38 proof checks, 6 contract tests, production web build, local demo/receipt browser routes. Host Rust toolchain workaround documented. |
 | O02 | Deploy and manifest | PASS | [Public release evidence](evidence/public-release.json): exact Testnet asset/contracts verified at ledger 6273064, all six artifact hashes checked, 26-commit Gitleaks scan clear, public repository and source/evidence links HTTP 200. |
-| O03 | Security scan and final test run | NOT RUN | Run secret/dependency/license scan and full CI matrix; document all P0/P1 findings. |
+| O03 | Security scan and final test run | NOT RUN | [Partial security and regression scan](evidence/security-and-regression-2026-12-16.json): 0 Git secret findings, 0 high/critical dependency advisories, one open low transitive advisory; 6 native contract, 38 circuit, 33 UI route/viewport, 25 accessibility route and 10 hosted CSP checks passed. Full API/CI matrix and remaining P0/P1 acceptance cases are still open. |
 
 ## Manual wallet checkpoint
 
