@@ -9,8 +9,11 @@ const digest=createHash('sha256').update(Buffer.concat([Buffer.from('Stellar Sig
 const signature=Buffer.from(key.sign(digest)).toString('base64');
 const verifyResponse=await post('/v1/auth/verify',{nonce:challenge.nonce,address:key.publicKey(),signature});assert.equal(verifyResponse.status,200);
 const {csrfToken}=await verifyResponse.json(),cookie=verifyResponse.headers.get('set-cookie').split(';')[0];
+const badMetadata=await post('/v1/metadata',{title:'<svg onload=alert(1)>',description:'',scope:{version:1,template:1,unit:'units',sku:'QA-SENSOR',slots:Array.from({length:16},(_,i)=>`slot-${i}`)},scopeHash:'0'.repeat(64),provenance:'PROVIDER_SELF_ATTESTED_SYNTHETIC'},{cookie,'x-csrf-token':csrfToken});
+assert.equal(badMetadata.status,400);
+assert((await badMetadata.json()).issues.some(issue=>issue.path.includes('title')&&issue.message==='HTML_MARKUP_NOT_ALLOWED'));
 const get=async()=>{const response=await fetch(base+'/v1/me/notifications',{headers:{cookie}});assert.equal(response.status,200);return response.json()};
 const before=await get();assert(before.data.some(n=>n.data.data.id==='9'));
 const marked=await post('/v1/me/notifications/read',{}, {cookie,'x-csrf-token':csrfToken});assert.equal(marked.status,200);
 const after=await get();assert(after.readThroughLedger>=Math.max(...after.data.map(n=>n.ledger)));
-console.log(JSON.stringify({status:'PASS',events:after.data.length,readThroughLedger:after.readThroughLedger,job9:true}));
+console.log(JSON.stringify({status:'PASS',events:after.data.length,readThroughLedger:after.readThroughLedger,job9:true,metadataMarkupRejected:true}));

@@ -27,7 +27,7 @@ BlindSignal is a Stellar Testnet application. Its single-operator Groth16 setup 
 
 ## Secret scan and exceptions
 
-`gitleaks git --redact=100 --gitleaks-ignore-path .gitleaksignore .` scanned all 18 commits on 2026-12-16 and reported no remaining findings. Four original `generic-api-key` detections were inspected as public SHA-256 digests of `threshold.zkey` and `verification_key.json` in the deployment/artifact manifests. `.gitleaksignore` suppresses only those exact historical fingerprints, not whole paths or future secrets. The private redacted report is retained under ignored `private/`.
+`gitleaks git --redact=100 --gitleaks-ignore-path .gitleaksignore .` scanned all 20 commits on 2026-12-16 and reported no remaining findings. Four original `generic-api-key` detections were inspected as public SHA-256 digests of `threshold.zkey` and `verification_key.json` in the deployment/artifact manifests. `.gitleaksignore` suppresses only those exact historical fingerprints, not whole paths or future secrets. The private redacted report is retained under ignored `private/`.
 
 This scan is one control, not proof that all secrets are absent. Before making the repository public, inspect history, archive contents and deployment environment boundaries again. Any exposed key must be rotated; deleting it from the current tree does not remove history.
 
