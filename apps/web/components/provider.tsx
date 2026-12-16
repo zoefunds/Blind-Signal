@@ -30,7 +30,6 @@ import {
 import { TransactionAction, useWallet, WalletGate } from "./session";
 import { JobsTable, Jobs } from "./jobs";
 import { canonicalJson, parseMoney } from "../../../packages/schemas/src/index";
-import { BlindSignalClient } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 const bytes = (hex: string) =>
   Uint8Array.from(hex.match(/../g) ?? [], (x) => parseInt(x, 16));
@@ -751,6 +750,8 @@ function ServiceControls({ id }: { id: string }) {
                 method="publish_snapshot"
                 disabled={!backup}
                 args={async () => {
+                  const { BlindSignalClient } =
+                    await import("../../../packages/sdk/src/index");
                   const now = await new BlindSignalClient(manifest).ledger();
                   return {
                     id: BigInt(id),

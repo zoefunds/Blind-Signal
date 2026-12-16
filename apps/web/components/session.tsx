@@ -11,7 +11,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { api, short, explorer } from "@/lib/api";
 import { Button, ErrorBox, Modal, Details } from "./ui";
 import type { Signer, Mutation } from "../../../packages/sdk/src/index";
-import { BlindSignalClient } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 const NETWORK = "Test SDF Network ; September 2015";
 type Wallet = {
@@ -289,6 +288,8 @@ export function TransactionAction({
       if (hash && status === "PENDING") return;
       const signer = await wallet.signer();
       const value = await args();
+      const { BlindSignalClient } =
+        await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest, signer);
       const prepared = await c.buildMutation(method, value, signer.publicKey);
       setFee((Number(prepared.transaction.fee) / 1e7).toFixed(7));
@@ -306,6 +307,8 @@ export function TransactionAction({
     setError(null);
     setStatus("SIGNING");
     try {
+      const { BlindSignalClient } =
+        await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest, await wallet.signer());
       const r = await c.mutate(method, intent, (h) => {
         setHash(h);

@@ -32,7 +32,6 @@ import {
   Skeleton,
 } from "./ui";
 import { TransactionAction } from "./session";
-import { BlindSignalClient } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 export function ServiceCard({ service: s }: { service: Service }) {
   return (
@@ -406,6 +405,8 @@ export function ServiceDetail({ id }: { id: string }) {
             disabled={!s.active || stale || !chosen}
             description={`Escrow ${money(s.terms.price)} test USDC. 98% goes to the provider and 2% to the protocol only after valid proof. The answer and settlement are public.`}
             args={async () => {
+              const { BlindSignalClient } =
+                await import("../../../packages/sdk/src/index");
               const c = new BlindSignalClient(manifest);
               const fresh = await c.quote(BigInt(id), BigInt(chosen));
               if (
