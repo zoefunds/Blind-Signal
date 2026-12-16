@@ -1,0 +1,11 @@
+{
+  "network": "Stellar Testnet",
+  "discoveredTools": ["network_status","list_services","get_service","quote","get_job","verify_receipt","get_vault","agent_purchase"],
+  "readJob": "10",
+  "reconciledJob": "10",
+  "repeatedPurchaseCalls": 2,
+  "changedIntentRejected": true,
+  "jobCountBefore": "10",
+  "jobCountAfter": "10",
+  "passed": true
+}

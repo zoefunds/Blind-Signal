@@ -1,0 +1,30 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "runId": "mcp-live-job11",
+  "vaultId": "3",
+  "jobId": "11",
+  "fundingHash": "3a6d0d46d416553965e7b1c5319e49105a9e04a65fbb13bbf26294718e5ce9ea",
+  "fundingStatus": "SUCCESS",
+  "agentPolicy": {
+    "serviceId": "1",
+    "threshold": "500",
+    "grossReservedEverAtomic": "5000000"
+  },
+  "jobCountBefore": "10",
+  "jobCountAfter": "11",
+  "replayJobCountBefore": "11",
+  "replayJobCountAfter": "11",
+  "hostedSettlement": "SUCCESS",
+  "vaultCreateHash": "295a5fa40036c7f9dda81acec7b8d1aee250137021acdb455add5c76bb00b93d",
+  "providerSettlementHash": "aaf2c4c071003156305014eac65f94f889cb1c792e7a01d1f5bec9a6b3f3152f",
+  "proofVerifiedOnChain": true,
+  "proofDigest": "2f4ecceb65ef75fd281b3a8943b991695876eef887fff3d5eee54981f859bf57",
+  "answer": true,
+  "availableAtomic": "5000000",
+  "pendingAtomic": "0",
+  "grossReservedEverAtomic": "5000000",
+  "grossCapAtomic": "5000000",
+  "browserIndependentVerification": true,
+  "pageErrors": []
+}

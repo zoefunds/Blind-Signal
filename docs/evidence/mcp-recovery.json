@@ -1,0 +1,11 @@
+{
+  "network": "Stellar Testnet",
+  "confirmedHash": "b30cc8197bc0a80cf6448d94f0f25853ac79061cd9b24e63d9be0bbeed8bcb7f",
+  "replayedJobId": "10",
+  "repeatedCalls": 2,
+  "unknownHashStatus": "PENDING_RECONCILE_REQUIRED",
+  "changedIntent": "REJECTED",
+  "jobCountBefore": "10",
+  "jobCountAfter": "10",
+  "passed": true
+}
