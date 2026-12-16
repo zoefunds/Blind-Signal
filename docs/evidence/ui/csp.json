@@ -1,0 +1,27 @@
+{
+  "deploymentId": "dpl_3bHFu13bqTdedYDSs77GHN6GXUGj",
+  "origin": "https://blind-signal.vercel.app",
+  "testCommand": "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/csp.mjs",
+  "routes": [
+    "/",
+    "/marketplace",
+    "/marketplace/1",
+    "/jobs",
+    "/receipts/11",
+    "/provider",
+    "/provider/services/1",
+    "/agents",
+    "/settings",
+    "/docs/api"
+  ],
+  "result": "PASS",
+  "observations": {
+    "httpStatus": 200,
+    "cspViolations": 0,
+    "pageErrors": 0,
+    "mobileOverflow": 0,
+    "uniqueNoncePerNavigation": true,
+    "frameworkScriptsNonced": true,
+    "inlineEventHandlerBlocked": true
+  }
+}
