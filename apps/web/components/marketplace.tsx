@@ -217,6 +217,9 @@ export function ServiceDetail({ id }: { id: string }) {
     q = useApi<Envelope<Service>>(`/v1/services/${id}`, 20000),
     history = useApi<Envelope<NonNullable<Service["snapshot"]>[]>>(
       `/v1/services/${id}/snapshots`,
+    ),
+    presence = useApi<{online:boolean;lastSeen:string|null;source:string}>(
+      q.data ? `/v1/providers/${q.data.data.provider}/presence` : null,15000,
     );
   const [threshold, setThreshold] = useState("");
   const chosen = threshold || q.data?.data.terms.thresholds[0] || "";
@@ -388,6 +391,11 @@ export function ServiceDetail({ id }: { id: string }) {
               ? "Snapshot stale / unavailable"
               : "Snapshot within freshness policy"}
           </Pill>
+          <p className="notice">
+            Provider worker: {presence.isPending ? "Checking…" : presence.error ? "Status unavailable" : presence.data?.online ? "Recently active" : "No recent heartbeat"}.
+            {presence.data?.lastSeen ? ` Last reported ${new Date(presence.data.lastSeen).toLocaleString()}.` : ""}
+            {" "}A heartbeat does not guarantee a proof; unresolved jobs become refundable after their deadline.
+          </p>
           <p className="notice">
             YES and NO both settle payment. If no valid proof settles before
             expiry, the full escrow is refundable.
