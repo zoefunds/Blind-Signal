@@ -127,9 +127,17 @@ export function Providers({ children }: { children: ReactNode }) {
       { method: "POST", body: JSON.stringify({ address: s.publicKey }) },
     );
     const w = await import("@stellar/freighter-api");
-    const r = await w.signMessage(c.message, { address: s.publicKey });
+    const current = await w.getNetworkDetails();
+    if (current.error || current.networkPassphrase !== NETWORK)
+      throw new Error("Wallet network changed. Select Stellar Testnet before signing in.");
+    const r = await w.signMessage(c.message, {
+      address: s.publicKey,
+      networkPassphrase: NETWORK,
+    });
     if (r.error || !r.signedMessage)
       throw new Error(r.error?.message ?? "Authentication declined");
+    if (r.signerAddress !== s.publicKey)
+      throw new Error("The wallet signed with a different account. Reconnect and retry.");
     const session = await api<{ csrfToken: string }>("/v1/auth/verify", {
       method: "POST",
       body: JSON.stringify({
