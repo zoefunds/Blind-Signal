@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-16",
+  "scope": "Frontend pending-hash recovery classification",
+  "testCommand": "node --import=tsx tests/ui/transaction-state.mjs",
+  "checks": 5,
+  "passed": true,
+  "behaviors": [
+    "Explicit RPC rejection for the persisted hash is terminal",
+    "Confirmed failed transaction for the persisted hash is terminal",
+    "A failure for another hash does not clear the pending lock",
+    "Ambiguous RPC error retains the pending hash",
+    "Pre-submission simulation error returns to review"
+  ],
+  "limitation": "Installed Freighter reload and reconnect journey still requires manual verification"
+}

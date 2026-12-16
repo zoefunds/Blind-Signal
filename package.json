@@ -66,7 +66,7 @@
     "provider:run": "tsx apps/provider/src/worker.ts",
     "agent:run": "tsx apps/agent/src/runner.ts",
     "testnet:refresh-snapshots": "tsx scripts/refresh-snapshots.ts",
-    "ui:test": "node tests/ui/smoke.mjs && node tests/ui/interactions.mjs && node tests/ui/wallet-guards.mjs",
+    "ui:test": "node --import=tsx tests/ui/transaction-state.mjs && node tests/ui/smoke.mjs && node tests/ui/interactions.mjs && node tests/ui/wallet-guards.mjs",
     "ui:a11y": "node tests/ui/accessibility.mjs",
     "mcp:stdio": "tsx apps/mcp/src/server.ts"
   }

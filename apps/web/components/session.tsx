@@ -12,6 +12,7 @@ import { api, short, explorer } from "@/lib/api";
 import { Button, ErrorBox, Modal, Details } from "./ui";
 import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
+import { classifyTransactionError } from "@/lib/transaction-state";
 const NETWORK = "Test SDF Network ; September 2015";
 type Wallet = {
   address: string;
@@ -294,6 +295,7 @@ export function TransactionAction({
     setBusy(true);
     try {
       if (hash && status === "PENDING") return;
+      if (status === "FAILED") setHash("");
       const signer = await wallet.signer();
       const value = await args();
       const { BlindSignalClient } =
@@ -335,7 +337,10 @@ export function TransactionAction({
       }
     } catch (e) {
       setError(e);
-      setStatus(localStorage.getItem(key) ? "PENDING" : "REVIEW");
+      const persistedHash = localStorage.getItem(key);
+      const resolution = classifyTransactionError(e, persistedHash);
+      if (resolution === "FAILED") localStorage.removeItem(key);
+      setStatus(resolution);
     } finally {
       setBusy(false);
     }
