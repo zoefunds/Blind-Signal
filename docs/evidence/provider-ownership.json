@@ -1,0 +1,41 @@
+{
+  "network": "Stellar Testnet",
+  "serviceId": "1",
+  "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "nonowner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "checks": [
+    {
+      "name": "update-provider",
+      "rejected": true,
+      "transactionHash": "5230fe682f1105d1566d21c70ca06eeabba19a1e3290ffb3c03b6ad55637f2b0",
+      "status": "FAILED",
+      "requiredSigner": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH"
+    },
+    {
+      "name": "update-service-price",
+      "rejected": true,
+      "transactionHash": "fc61e4a2670801e61e9b1033499ac364b46f58592449fd0225278ac376d1302f",
+      "status": "FAILED",
+      "requiredSigner": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH"
+    },
+    {
+      "name": "deactivate-service",
+      "rejected": true,
+      "transactionHash": "a37012a852ae4814a107e10860a739f19a50e6be756c0a4b5308b324334b2caa",
+      "status": "FAILED",
+      "requiredSigner": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH"
+    },
+    {
+      "name": "publish-snapshot",
+      "rejected": true,
+      "transactionHash": "81806fa2a1b5c049a533f52e088f14b2173f463267d96f301a8806b1ba873359",
+      "status": "FAILED",
+      "requiredSigner": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH"
+    }
+  ],
+  "providerUnchanged": true,
+  "serviceUnchanged": true,
+  "snapshotUnchanged": true,
+  "countersUnchanged": true,
+  "passed": true
+}
