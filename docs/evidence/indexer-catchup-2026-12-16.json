@@ -23,6 +23,16 @@
     "readinessHttpStatus": 200,
     "readinessLagLedgers": 14
   },
+  "hostedApi": {
+    "deploymentId": "dpl_2nV1ooqqjbDPcgSnkcSW7G9NBx7F",
+    "alias": "https://blind-signal-api.vercel.app",
+    "readinessHttpStatus": 200,
+    "ready": true,
+    "indexLagLedgers": 10,
+    "coverageGap": false,
+    "frontendProxyStatsHttpStatus": 200,
+    "indexedSettlements": "18"
+  },
   "commands": [
     "pnpm db:migrate",
     "pnpm indexer:once",
