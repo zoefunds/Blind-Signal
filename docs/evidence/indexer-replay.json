@@ -1,0 +1,19 @@
+{
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "network": "Stellar Testnet",
+  "database": "isolated local PostgreSQL acceptance database",
+  "command": "DATABASE_URL=postgres://macbook@localhost/blindsignal_acceptance_b03 pnpm exec tsx scripts/test-indexer-replay.ts",
+  "before": {
+    "events": 37,
+    "objects": 23,
+    "proofs": 8,
+    "job10Events": 2,
+    "eventDigest": "7bc46e6d7b70651cf3a781c4bcf56f377c07b3a4859e1a510f1ea3869f20c795",
+    "objectDigest": "5f22554f482cc4797d1a603b5faeaefe26c9d3508b4ea785e60c9d3a35171977",
+    "proofDigest": "d4ddf406ba76f6c44c787f2b45f3233fbb70df42d1da6e609054bbed5ac5b85f",
+    "receiptDigest": "eb7452050907984dd06eacbb505a5206dc264dbdc3e3f9979f399fea2df3253f"
+  },
+  "replay": {"objects":23,"events":37,"ledger":6272880,"coverageGap":false},
+  "restart": {"objects":23,"events":0,"ledger":6272887,"coverageGap":false},
+  "passed": true
+}

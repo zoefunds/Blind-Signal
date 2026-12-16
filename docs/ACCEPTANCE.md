@@ -49,7 +49,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | A11 | Agent prompt injection or malformed tool request | NOT RUN | Send malformed/injected MCP tool arguments and verify no extra signing/spending. |
 | B01 | Auth nonce replay/expired/altered | PASS | `TEST_API_ORIGIN=http://127.0.0.1:3042 node --import=tsx tests/api/auth.mjs`: real Ed25519 challenge, replay, expiry, changed address/domain, invalid signature, wrong origin, CSRF and logout. |
 | B02 | Metadata XSS/oversize | PASS | Same PostgreSQL-backed integration: canonical hash/readback; HTML markup, oversized description and wrong scope hash return 400. |
-| B03 | Event replay/cursor restart | NOT RUN | Restart indexer from saved cursor and replay events; assert unchanged unique events, totals, receipts. |
+| B03 | Event replay/cursor restart | PASS | [Isolated PostgreSQL replay](evidence/indexer-replay.json): 37 real Testnet events replayed with identical event, object, proof and job #10 receipt digests; saved-cursor restart read zero duplicate events. |
 | B04 | Index stale/RPC outage | NOT RUN | Stop indexer and break RPC in an isolated run; verify stale labels and safe write failure. |
 | B05 | Pending/duplicate/ambiguous submission | NOT RUN | Test NOT_FOUND/timeout signed hashes and restart under same run ID; assert no new broadcast. |
 | B06 | Network reset/storage archive | NOT RUN | Simulate reset/archive in isolated environment; verify fail-closed recovery procedure. |
