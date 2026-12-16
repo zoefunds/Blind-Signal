@@ -1,0 +1,30 @@
+{
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "jobId": "15",
+  "fundingHash": "1621af3d106cd55ec197da17473290832a2b02ca8c99d8213235f903b7c08ec8",
+  "settlementHash": "567df51d0eeecaf2ae649527483c5f2f27f9a07b2049962ca74110a996453e8a",
+  "source": "PROVIDER_REPORTED",
+  "reports": [
+    {
+      "stage": "SETTLEMENT_SUBMITTED",
+      "fresh": true,
+      "updatedAt": "2026-12-16T04:20:08.448Z",
+      "txHash": "567df51d0eeecaf2ae649527483c5f2f27f9a07b2049962ca74110a996453e8a"
+    }
+  ],
+  "finalReport": {
+    "jobId": "15",
+    "source": "PROVIDER_REPORTED",
+    "stage": "SETTLEMENT_CONFIRMED",
+    "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "txHash": "567df51d0eeecaf2ae649527483c5f2f27f9a07b2049962ca74110a996453e8a",
+    "updatedAt": "2026-12-16T04:20:14.543Z",
+    "fresh": true
+  },
+  "proofVerifiedOnChain": true,
+  "monitor": {
+    "url": "https://blind-signal.vercel.app/jobs/15",
+    "providerStage": "Provider proving\n\nA valid provider proof was submitted and accepted on-chain.\n\nProof confirmed on-chain"
+  },
+  "passed": true
+}
