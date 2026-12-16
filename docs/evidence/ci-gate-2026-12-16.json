@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "d730562",
+  "workflow": ".github/workflows/ci.yml",
+  "githubRun": {
+    "url": "https://github.com/zoefunds/Blind-Signal/actions/runs/49808049026",
+    "attempts": 2,
+    "conclusion": "failure",
+    "runnerName": "",
+    "steps": [],
+    "logsAvailable": false,
+    "interpretation": "GitHub did not assign a runner or execute a step; this is not a test result."
+  },
+  "localChecks": {
+    "actionlint": "PASS",
+    "artifactHashesVerified": 6,
+    "circuitChecksPassed": 38,
+    "nativeContractTestsPassed": 8,
+    "apiAuthChecksPassed": 14,
+    "highOrCriticalDependencyAdvisories": 0,
+    "lowDependencyAdvisories": 1,
+    "gitSecretFindings": 0
+  },
+  "ciStatus": "UNVERIFIED_ON_GITHUB"
+}

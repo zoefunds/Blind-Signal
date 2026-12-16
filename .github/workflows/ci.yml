@@ -70,7 +70,7 @@ jobs:
           set -euo pipefail
           pnpm api:dev > /tmp/blindsignal-ci-api.log 2>&1 &
           api_pid=$!
-          pnpm --filter @blindsignal/web start > /tmp/blindsignal-ci-web.log 2>&1 &
+          PORT=3000 pnpm --filter @blindsignal/web start > /tmp/blindsignal-ci-web.log 2>&1 &
           web_pid=$!
           trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 60); do
