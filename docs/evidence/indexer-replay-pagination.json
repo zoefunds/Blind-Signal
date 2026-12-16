@@ -1,0 +1,23 @@
+{
+  "network": "Stellar Testnet",
+  "database": "isolated disposable PostgreSQL acceptance database",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "before": {
+    "events": 115,
+    "objects": 60,
+    "proofs": 18,
+    "job10Events": 2,
+    "eventDigest": "36db15bb22e9722b3793eb958b9aca4fb76f37909a1f15cd1199a5224e7909be",
+    "objectDigest": "56350a3bf830d802060867a0215c407bf089b2432d244d6a49bb4e2b1f059f51",
+    "proofDigest": "bbc01b23b0e5e65bb8ca5ae9cf90bd13584cade46b967cc3ac03fdd8d9da697c",
+    "receiptDigest": "eb7452050907984dd06eacbb505a5206dc264dbdc3e3f9979f399fea2df3253f"
+  },
+  "replayPages": [
+    {"events": 100, "checkpointLedger": 6274988, "backlog": true, "coverageGap": false},
+    {"events": 15, "checkpointLedger": 6282359, "backlog": false, "coverageGap": false}
+  ],
+  "afterReplayDigestsIdentical": true,
+  "restartEvents": 0,
+  "afterRestartDigestsIdentical": true,
+  "passed": true
+}

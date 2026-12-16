@@ -25,12 +25,19 @@ try{
   const [saved]=await sql`SELECT cursor,coverage_gap FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;
   if(!saved?.cursor||saved.coverage_gap)throw new Error('VALID_SAVED_CURSOR_REQUIRED');
   await sql`UPDATE indexer_cursors SET cursor=NULL,ledger=${deployment.deploymentLedger-1},coverage_gap=false WHERE deployment_id=${deployment.deploymentId}`;
-  const replay=await indexOnce(sql);
+  const replay=[];
+  for(let batch=0;batch<50;batch++){
+    const result=await indexOnce(sql);
+    replay.push(result);
+    if(result.coverageGap)throw new Error('INDEX_COVERAGE_GAP');
+    if(!result.backlog)break;
+    if(batch===49)throw new Error('INDEX_REPLAY_BATCH_LIMIT');
+  }
   const afterReplay=await snapshot();
   if(JSON.stringify(before)!==JSON.stringify(afterReplay))throw new Error('REPLAY_CHANGED_INDEXED_STATE');
   const restart=await indexOnce(sql);
   const afterRestart=await snapshot();
   if(restart.events!==0||JSON.stringify(before)!==JSON.stringify(afterRestart))throw new Error('CURSOR_RESTART_CHANGED_INDEXED_STATE');
-  if(replay.coverageGap||restart.coverageGap)throw new Error('INDEX_COVERAGE_GAP');
+  if(restart.coverageGap)throw new Error('INDEX_COVERAGE_GAP');
   console.log(JSON.stringify({deploymentId:deployment.deploymentId,network:'Stellar Testnet',before,replay,restart,passed:true},null,2));
 }finally{await sql.end();}
