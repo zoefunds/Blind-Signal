@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
-import { Panel, Pill, Stat, IndexStatus } from "./ui";
+import { Panel, Pill, Stat, IndexStatus, Skeleton, ErrorBox } from "./ui";
 import { useApi, type Envelope, money } from "@/lib/api";
 export function Landing() {
   const stats = useApi<
@@ -108,12 +108,10 @@ export function Landing() {
             </div>
             <IndexStatus data={stats.data} />
           </>
+        ) : stats.isPending ? (
+          <Skeleton rows={4} />
         ) : (
-          <p>
-            {stats.isPending
-              ? "Reading live network activity…"
-              : "Live network statistics are temporarily unavailable."}
-          </p>
+          <ErrorBox error={stats.error} retry={() => void stats.refetch()} />
         )}
       </section>
       <section className="landing-section">
