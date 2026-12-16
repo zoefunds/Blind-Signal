@@ -1,0 +1,30 @@
+{
+  "network": "Stellar Testnet",
+  "vaultId": "7",
+  "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+  "checks": [
+    {
+      "name": "deposit",
+      "transactionHash": "34e5e0859c4ab0a9285a9be1868b42cb1f5b673d74f2c4063fac3a019a03ea80",
+      "status": "FAILED",
+      "requiredSigner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+    },
+    {
+      "name": "withdraw",
+      "transactionHash": "f4cef16a54b5005899f0037779bb3a2ea9117d1f8e259551f54eef515840603c",
+      "status": "FAILED",
+      "requiredSigner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+    },
+    {
+      "name": "revoke",
+      "transactionHash": "1e7c285ca70e17373734165ce49ce479bfaf1dfc92587b6669109eff51cb56fa",
+      "status": "FAILED",
+      "requiredSigner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+    }
+  ],
+  "vaultUnchanged": true,
+  "accountingUnchanged": true,
+  "countersUnchanged": true,
+  "passed": true
+}
