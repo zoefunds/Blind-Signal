@@ -34,7 +34,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | E08 | Expired direct job | PASS | [Expired direct refund](evidence/smoke-b6e6d34d22-refund.json). |
 | E09 | Refund vs settle boundary race | NOT RUN | Submit settlement/refund at deadline from separate signers; confirm exactly one terminal result. |
 | E10 | Failed SAC transfer/trustline | NOT RUN | Remove/freeze relevant trustline in isolated test accounts; show atomic rollback and eventual recovery. |
-| E11 | Rounding, zero/negative/overflow | NOT RUN | Exercise zero, negative, overflowing amounts and fee rounding against contract; compare accounting. |
+| E11 | Rounding, zero/negative/overflow | PASS | [Amount and rounding test](evidence/amount-rounding.json): nine zero, negative and over-cap price/deposit/withdrawal simulations rejected as `Invalid #3` with unchanged state. Five real funded/refunded Testnet jobs at 1, 49, 50, 99 and 100 atomic USDC produced floor-rounded fees 0, 0, 1, 1 and 2. Buyer, provider, escrow and accounting balances reconciled exactly after all refunds. The isolated test service is inactive; all 17 setup/price/funding/refund/deactivation transactions succeeded on public Horizon. |
 | E12 | Accounting invariant | NOT RUN | Run property/concurrent operation sequences and assert liabilities never exceed contract SAC balance. |
 | A01 | Owner creates vault/deposits | PASS | [Owner vault creation](evidence/agent-vault-smoke.json) and [chain accounting](evidence/agent-autonomy-smoke.json). |
 | A02 | Agent authorized job | PASS | [Agent-signed job and settlement](evidence/agent-autonomy-smoke.json). |

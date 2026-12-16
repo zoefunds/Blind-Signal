@@ -1,0 +1,144 @@
+{
+  "invalid": [
+    {
+      "name": "service-price",
+      "value": "0",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "vault-deposit",
+      "value": "0",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "vault-withdraw",
+      "value": "0",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "service-price",
+      "value": "-1",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "vault-deposit",
+      "value": "-1",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "vault-withdraw",
+      "value": "-1",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "service-price",
+      "value": "1000000000000001",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "vault-deposit",
+      "value": "1000000000000001",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "vault-withdraw",
+      "value": "1000000000000001",
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    }
+  ],
+  "boundsStateUnchanged": true,
+  "createHash": "232d2ab71f92d499e91b6e18638a7b7584389092139f04c0328d4c860ed7f0bc",
+  "stage": "REFUNDED",
+  "serviceId": "5",
+  "publishHash": "585526a6703fdb0f84daed4cb0946fe01db9a44fa2986d51b96ae2f2f923e901",
+  "jobs": [
+    {
+      "price": "1",
+      "fundingHash": "55ada791a813961cb74d6b4f50115c9ae4940d6471e8b1e920b5a99196fac3c5",
+      "stage": "REFUNDED",
+      "jobId": "19",
+      "fee": "0",
+      "payout": "1",
+      "expiresAt": "1797396848",
+      "refundHash": "82c9f81b8f6711beeee9af7dab40d194007f8fb576f605c40331e07903a52946"
+    },
+    {
+      "price": "49",
+      "fundingHash": "5832935b85a6bc395d7d6091157949424fd83b0573cbec1bc4b0fff05ebc6f88",
+      "stage": "REFUNDED",
+      "jobId": "20",
+      "fee": "0",
+      "payout": "49",
+      "expiresAt": "1797396868",
+      "refundHash": "057c5e8b3d7348ad02b3b75e46bca2f42d5ae1f404cee2aaedd2eadf7a5ab780"
+    },
+    {
+      "price": "50",
+      "fundingHash": "57c00ac4252eeca814509867e3d8be10bcbf5faed3c74556e144658993e7fb92",
+      "stage": "REFUNDED",
+      "jobId": "21",
+      "fee": "1",
+      "payout": "49",
+      "expiresAt": "1797396888",
+      "refundHash": "e8c3634b93164a61b04c03d420f604dde662362d17ccd2be7996e401016fa97c"
+    },
+    {
+      "price": "99",
+      "fundingHash": "2be851dfdeb2499ae58161f688c078e3948d344e3e9906e659a34b6a504bd8be",
+      "stage": "REFUNDED",
+      "jobId": "22",
+      "fee": "1",
+      "payout": "98",
+      "expiresAt": "1797396908",
+      "refundHash": "3059753cd98584a297863658ceecf36aa439f63eb95f2ddc555bf9dff676894d"
+    },
+    {
+      "price": "100",
+      "fundingHash": "26a2c6c69969d7e824280d18322b59397359ceddf76b2c4040d30166668f3948",
+      "stage": "REFUNDED",
+      "jobId": "23",
+      "fee": "2",
+      "payout": "98",
+      "expiresAt": "1797396928",
+      "refundHash": "87016cc1e1b544757b07ac309b07d6dd35bc234ff914497b44440021b4b13859"
+    }
+  ],
+  "priceHashes": [
+    null,
+    "3170ae70a9d1136dcfc2884064a7f623339e5da222a85aa5d48a92a7d757ef6b",
+    "47c300a959e74dbb456e058356ae3a59a0e946749a757cea0c0d435b8de3b55b",
+    "86acfd9fbe8c6a6c8e250a212fb549a269e4e3a2c2acbce3122f64dda5ca37da",
+    "8d35363ae6c592ed83f396e6e421476568e57620994655d7097d04763b3fcca3"
+  ],
+  "balanceBefore": {
+    "buyer": "110000000",
+    "protocol": "20000000",
+    "provider": "68600000"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "balanceFunded": {
+    "buyer": "109999701",
+    "protocol": "20000299",
+    "provider": "68600000"
+  },
+  "accountingFunded": {
+    "available": "20000000",
+    "pending": "299"
+  },
+  "deactivateHash": "f908c5a7890defb2e2e5053e83204eb6666a75437b71e852b70074bb2c4b8c2e",
+  "network": "Stellar Testnet",
+  "totalAtomic": "299",
+  "balanceRefunded": {
+    "buyer": "110000000",
+    "protocol": "20000000",
+    "provider": "68600000"
+  },
+  "accountingRefunded": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "passed": true
+}
