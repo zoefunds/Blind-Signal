@@ -1,13 +1,22 @@
 {
   "origin": "https://blind-signal.vercel.app",
   "checks": [
+    "Landing figures match live indexed API counts",
+    "Public mobile navigation opens and Escape restores focus",
     "Support topic changes recovery guidance",
     "Support rejects malformed transaction hash",
     "Support checks confirmed Testnet transaction through API",
     "Support downloads public diagnostics",
     "Docs download deployment manifest",
+    "Service threshold and provider-address copy respond",
+    "Purchase requests wallet connection before signing",
     "Queries filter real refunded and settled jobs",
+    "Queries pagination changes actual indexed rows and returns",
+    "Receipt JSON export contains confirmed chain result",
+    "Receipt share button copies canonical URL",
+    "Receipt print button invokes browser print",
     "Explorer search and event type filter respond",
+    "Explorer pagination changes confirmed event rows and returns",
     "Mobile navigation opens and follows route",
     "Settings enforces wallet gate"
   ],

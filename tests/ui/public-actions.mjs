@@ -1,13 +1,25 @@
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
 
 const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
 const browser=await chromium.launch({headless:true});
-const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});
+const page=await context.newPage();
 const checks=[];const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 try{
+  await page.goto(origin+'/',{waitUntil:'networkidle'});
+  const liveStats=await (await page.request.get(origin+'/api/v1/explorer/stats')).json();
+  await expect(page.locator('.hero-metric').filter({hasText:'Active services'}).locator('strong')).toHaveText(liveStats.data.services);
+  await expect(page.locator('.hero-metric').filter({hasText:'Proof settlements'}).locator('strong')).toHaveText(liveStats.data.settled);
+  checks.push('Landing figures match live indexed API counts');
+  await page.getByRole('button',{name:'Open site navigation'}).click();
+  await expect(page.getByRole('button',{name:'Open site navigation'})).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button',{name:'Open site navigation'})).toBeFocused();
+  checks.push('Public mobile navigation opens and Escape restores focus');
+
   await page.goto(origin+'/support',{waitUntil:'networkidle'});
   await page.getByLabel('What do you need help with?').selectOption('wallet');
   await expect(page.getByRole('heading',{name:'Check the selected network'})).toBeVisible();
@@ -33,7 +45,21 @@ try{
   await page.getByRole('button',{name:'Download manifest'}).click();
   const manifest=await manifestPromise;
   assert.equal(manifest.suggestedFilename(),'blindsignal-testnet.json');
+  const manifestJson=JSON.parse(await readFile(await manifest.path(),'utf8'));
+  assert.equal(manifestJson.network,'testnet');
   checks.push('Docs download deployment manifest');
+
+  await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await expect(page.getByRole('button',{name:'1,000 units',exact:true})).toHaveAttribute('aria-pressed','true');
+  const copyProvider=page.getByRole('button',{name:/^Copy: G[A-Z2-7]{55}$/}).first();
+  const providerAddress=(await copyProvider.getAttribute('aria-label')).replace('Copy: ','');
+  await copyProvider.click();
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),providerAddress);
+  checks.push('Service threshold and provider-address copy respond');
+  await page.getByRole('button',{name:'Review & purchase'}).click();
+  await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toBeVisible();
+  checks.push('Purchase requests wallet connection before signing');
 
   await page.goto(origin+'/jobs',{waitUntil:'networkidle'});
   await page.getByLabel('Query status').selectOption('3');
@@ -42,6 +68,31 @@ try{
   await page.getByLabel('Query status').selectOption('2');
   await expect(page.getByRole('cell',{name:'Settled'}).first()).toBeVisible({timeout:30000});
   checks.push('Queries filter real refunded and settled jobs');
+  await page.getByLabel('Query status').selectOption('');
+  const firstJob=await page.locator('table tbody tr a').first().getAttribute('href');
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await expect.poll(()=>page.locator('table tbody tr a').first().getAttribute('href')).not.toBe(firstJob);
+  await page.getByRole('button',{name:'Previous',exact:true}).click();
+  await expect.poll(()=>page.locator('table tbody tr a').first().getAttribute('href')).toBe(firstJob);
+  checks.push('Queries pagination changes actual indexed rows and returns');
+
+  await page.goto(origin+'/receipts/10',{waitUntil:'networkidle'});
+  const exportPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export receipt JSON'}).click();
+  const exported=await exportPromise;
+  assert.equal(exported.suggestedFilename(),'blindsignal-job-10.json');
+  const receiptJson=JSON.parse(await readFile(await exported.path(),'utf8'));
+  assert.equal(receiptJson.deployment.network,'testnet');
+  assert.equal(receiptJson.job.status,2);
+  assert.equal(receiptJson.receipt.data.proofVerifiedOnChain,true);
+  checks.push('Receipt JSON export contains confirmed chain result');
+  await page.getByRole('button',{name:/^Copy receipt URL:/}).click();
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),origin+'/receipts/10');
+  checks.push('Receipt share button copies canonical URL');
+  await page.evaluate(()=>{window.print=()=>{window.__printCalled=true;};});
+  await page.getByRole('button',{name:'Print receipt'}).click();
+  assert.equal(await page.evaluate(()=>window.__printCalled),true);
+  checks.push('Receipt print button invokes browser print');
 
   await page.goto(origin+'/explorer',{waitUntil:'networkidle'});
   await page.getByLabel('Filter events').fill('nonexistent-blindsignal-event');
@@ -50,6 +101,13 @@ try{
   await page.getByLabel('Event type').selectOption('refunded');
   await expect(page.getByLabel('Event type')).toHaveValue('refunded');
   checks.push('Explorer search and event type filter respond');
+  await page.getByLabel('Event type').selectOption('');
+  const firstEvent=await page.locator('table tbody tr a').first().getAttribute('href');
+  await page.getByRole('button',{name:'Older events'}).click();
+  await expect.poll(()=>page.locator('table tbody tr a').first().getAttribute('href')).not.toBe(firstEvent);
+  await page.getByRole('button',{name:'Newer events'}).click();
+  await expect.poll(()=>page.locator('table tbody tr a').first().getAttribute('href')).toBe(firstEvent);
+  checks.push('Explorer pagination changes confirmed event rows and returns');
 
   await page.getByRole('button',{name:'Open navigation'}).click();
   await expect(page.getByRole('button',{name:'Open navigation'})).toHaveAttribute('aria-expanded','true');

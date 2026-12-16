@@ -48,7 +48,7 @@
     "db:seed-metadata": "tsx scripts/seed-public-metadata.ts",
     "indexer:once": "tsx apps/indexer/src/index.ts",
     "indexer:watch": "tsx apps/indexer/src/index.ts --watch",
-    "indexer:rebuild": "tsx apps/indexer/src/index.ts",
+    "indexer:rebuild": "tsx scripts/indexer-rebuild.ts",
     "verify:deployment": "tsx scripts/verify-deployment.ts",
     "testnet:health": "tsx scripts/testnet-health.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",

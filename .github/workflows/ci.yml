@@ -63,7 +63,7 @@ jobs:
         run: |
           pnpm db:migrate
           pnpm db:seed-metadata
-          pnpm indexer:once
+          pnpm indexer:rebuild
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: Test API auth and browser journeys

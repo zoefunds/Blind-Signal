@@ -33,12 +33,17 @@ export async function indexOnce(sql:Database){
     if(job.status!==2||Buffer.from(job.proof_digest!).toString('hex')!==proofDigest)throw new Error('PROOF_DIGEST_MISMATCH');
     bundles.push({id:id.toString(),digest:proofDigest,hash:event.txHash,bundle:{proofHex:proof.toString('hex'),signalsHex:signals.map(b=>b.toString('hex')),publicSignals:signals.map(b=>BigInt('0x'+b.toString('hex')).toString()),vkHash:deployment.vkHash}});
   }
+  // A full page may have more events behind its cursor. Do not report the RPC's
+  // latest ledger as indexed until the final (short) page has been consumed.
+  const backlog=events.events.length===100;
+  const checkpointLedger=backlog?Number(events.events[events.events.length-1].ledger):events.latestLedger;
+  if(backlog&&!events.cursor)throw new Error('INDEX_PAGE_CURSOR_MISSING');
   await sql.begin(async tx=>{
     for(const obj of objects)await tx`INSERT INTO chain_objects(deployment_id,kind,id,data,ledger) VALUES(${d},${obj.kind},${obj.id},${tx.json(wire(obj.data))},${events.latestLedger}) ON CONFLICT(deployment_id,kind,id) DO UPDATE SET data=EXCLUDED.data,ledger=EXCLUDED.ledger,indexed_at=now()`;
     for(const event of events.events)await tx`INSERT INTO chain_events(deployment_id,id,tx_hash,ledger,data) VALUES(${d},${event.id},${event.txHash},${event.ledger},${tx.json(wire(chain.abi.parseEvent(event.topic,event.value)??{unknown:true}))}) ON CONFLICT DO NOTHING`;
     for(const bundle of bundles)await tx`INSERT INTO proof_bundles(deployment_id,job_id,digest,bundle,tx_hash) VALUES(${d},${bundle.id},${bundle.digest},${tx.json(wire(bundle.bundle))},${bundle.hash}) ON CONFLICT(deployment_id,job_id) DO NOTHING`;
-    await tx`INSERT INTO indexer_cursors(deployment_id,cursor,ledger,coverage_gap) VALUES(${d},${events.cursor},${events.latestLedger},${gap}) ON CONFLICT(deployment_id) DO UPDATE SET cursor=EXCLUDED.cursor,ledger=EXCLUDED.ledger,coverage_gap=EXCLUDED.coverage_gap,heartbeat=now()`;
+    await tx`INSERT INTO indexer_cursors(deployment_id,cursor,ledger,coverage_gap) VALUES(${d},${events.cursor},${checkpointLedger},${gap}) ON CONFLICT(deployment_id) DO UPDATE SET cursor=EXCLUDED.cursor,ledger=EXCLUDED.ledger,coverage_gap=EXCLUDED.coverage_gap,heartbeat=now()`;
   });
-  return {objects:objects.length,events:events.events.length,ledger:events.latestLedger,coverageGap:gap};
+  return {objects:objects.length,events:events.events.length,ledger:checkpointLedger,latestLedger:events.latestLedger,cursor:events.cursor,backlog,coverageGap:gap};
 }
 if(process.argv[1]?.endsWith('/indexer/src/index.ts')){const sql=database();try{do{console.log(JSON.stringify(await indexOnce(sql)));if(!process.argv.includes('--watch'))break;await new Promise(r=>setTimeout(r,10000));}while(true);}finally{await sql.end();}}

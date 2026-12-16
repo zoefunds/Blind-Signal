@@ -1,0 +1,32 @@
+{
+  "network": "Stellar Testnet",
+  "database": "fresh disposable local PostgreSQL 16 database",
+  "firstBatch": {
+    "events": 100,
+    "objects": 60,
+    "checkpointLedger": 6274988,
+    "rpcLatestLedger": 6281689,
+    "backlog": true,
+    "coverageGap": false,
+    "readinessHttpStatus": 503,
+    "readinessLagLedgers": 6720
+  },
+  "rebuild": {
+    "additionalEvents": 15,
+    "finalCheckpointLedger": 6281710,
+    "backlog": false,
+    "coverageGap": false
+  },
+  "final": {
+    "indexedEvents": 115,
+    "proofBundles": 18,
+    "readinessHttpStatus": 200,
+    "readinessLagLedgers": 14
+  },
+  "commands": [
+    "pnpm db:migrate",
+    "pnpm indexer:once",
+    "pnpm indexer:rebuild",
+    "GET /readyz before and after"
+  ]
+}
