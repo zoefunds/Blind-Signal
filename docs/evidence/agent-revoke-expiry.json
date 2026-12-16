@@ -1,0 +1,30 @@
+{
+  "ownerBalanceBefore": "110000000",
+  "protocolBalanceBefore": "20000000",
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "revokedVaultHash": "0878691836a0f1758c597e702060f86bb24f2384623c9387c02dcb1ed1f7513b",
+  "stage": "CONFIRMED",
+  "revokedVaultId": "8",
+  "agentJobHash": "704eaf20c27eae3a466dc6c06aad8ab4b21719b079095ba2d63d0619ee87a519",
+  "jobId": "25",
+  "revokeHash": "d3914a4477bf3d776ba259833ef1641623c935ab940e0b05aa7eb5b1b1ec43b5",
+  "revokedError": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #14)",
+  "refundHash": "06a25287955ca938067f26a77298b5d7d8ecdda45ee2f76c08cae3d81d00681c",
+  "refundedVault": {
+    "available": "5000000",
+    "pending": "0",
+    "grossReservedEver": "5000000"
+  },
+  "withdrawHash": "7d7502684eb50b05d699324bd615329de9c8bc4328f46ccfeab772c0bbb33fb4",
+  "expiredVaultHash": "00b6a4cc775a9cab70f1d1db396ea270a4aa3b61fde4469b7d7129113b7777c0",
+  "expiredVaultId": "9",
+  "network": "Stellar Testnet",
+  "expiredError": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #15)",
+  "expiredAt": "1797397718",
+  "ownerRecovered": true,
+  "accountingRestored": true,
+  "passed": true
+}
