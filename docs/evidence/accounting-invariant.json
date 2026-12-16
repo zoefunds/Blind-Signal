@@ -1,0 +1,41 @@
+{
+  "network": "Stellar Testnet",
+  "protocolId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+  "assetContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "samples": [
+    {
+      "ledger": 6274766,
+      "availableAtomic": "20000000",
+      "pendingAtomic": "0",
+      "liabilitiesAtomic": "20000000",
+      "sacBalanceAtomic": "20000000",
+      "surplusAtomic": "0"
+    },
+    {
+      "ledger": 6274768,
+      "availableAtomic": "20000000",
+      "pendingAtomic": "0",
+      "liabilitiesAtomic": "20000000",
+      "sacBalanceAtomic": "20000000",
+      "surplusAtomic": "0"
+    },
+    {
+      "ledger": 6274769,
+      "availableAtomic": "20000000",
+      "pendingAtomic": "0",
+      "liabilitiesAtomic": "20000000",
+      "sacBalanceAtomic": "20000000",
+      "surplusAtomic": "0"
+    }
+  ],
+  "nativePropertyTest": "cargo +stable test --manifest-path contracts/Cargo.toml --locked interleaved_accounting_sequences_never_exceed_sac_balance",
+  "propertySeeds": [
+    1,
+    17,
+    4271,
+    65537
+  ],
+  "roundsPerSeed": 12,
+  "liveConcurrentEvidence": "docs/evidence/agent-competing-cap.json",
+  "passed": true
+}

@@ -411,3 +411,105 @@ fn invalid_proof_and_unauthorized_settlement_never_pay() {
     );
     h.invariant();
 }
+
+#[test]
+fn interleaved_accounting_sequences_never_exceed_sac_balance() {
+    // Reproducible operation sequences with explicit caller and nested SAC auth.
+    // The host SAC balance must equal available vault funds plus pending escrow
+    // after every mutation, including unsuccessful withdrawals.
+    for initial_seed in [1u64, 17, 4_271, 65_537] {
+        let h = Harness::new();
+        let sid = h.service();
+        let vid = h.vault(sid, 50_000_000);
+        h.invariant();
+        let mut seed = initial_seed;
+        let mut next = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        for round in 0..12 {
+            let mut pending = std::vec::Vec::new();
+            let direct_count = 1 + next() % 3;
+            for _ in 0..direct_count {
+                let jid = h.buy(&h.quote(sid));
+                pending.push(jid);
+                h.invariant();
+            }
+            if round < 8 && next() % 2 == 0 {
+                let q = h.quote(sid);
+                h.auth(
+                    &h.agent,
+                    "create_agent_job",
+                    (vid, q.clone()).into_val(&h.e),
+                    None,
+                );
+                pending.push(h.client().create_agent_job(&vid, &q));
+                h.invariant();
+            }
+            if next() % 2 == 0 {
+                h.auth(
+                    &h.owner,
+                    "deposit_vault",
+                    (vid, 1_000_000i128).into_val(&h.e),
+                    Some(1_000_000),
+                );
+                h.client().deposit_vault(&vid, &1_000_000);
+                h.invariant();
+                h.auth(
+                    &h.owner,
+                    "withdraw_vault",
+                    (vid, 1_000_000i128).into_val(&h.e),
+                    None,
+                );
+                h.client().withdraw_vault(&vid, &1_000_000);
+                h.invariant();
+            }
+            let available = h.client().get_vault(&vid).available;
+            h.auth(
+                &h.owner,
+                "withdraw_vault",
+                (vid, available + 1).into_val(&h.e),
+                None,
+            );
+            assert_eq!(
+                h.client().try_withdraw_vault(&vid, &(available + 1)),
+                Err(Ok(Error::Available.into()))
+            );
+            h.invariant();
+            if next() % 3 == 0 {
+                h.auth(
+                    &h.provider,
+                    "set_service_active",
+                    (sid, false).into_val(&h.e),
+                    None,
+                );
+                h.client().set_service_active(&sid, &false);
+                h.invariant();
+            }
+            h.e.ledger().with_mut(|l| l.timestamp += 60);
+            h.e.mock_auths(&[]);
+            for jid in pending {
+                h.client().refund_job(&jid);
+                h.invariant();
+            }
+            if !h.client().get_service(&sid).active {
+                h.auth(
+                    &h.provider,
+                    "set_service_active",
+                    (sid, true).into_val(&h.e),
+                    None,
+                );
+                h.client().set_service_active(&sid, &true);
+                h.invariant();
+            }
+        }
+        let asset = token::TokenClient::new(&h.e, &h.asset);
+        assert_eq!(asset.balance(&h.id), 20_000_000);
+        assert_eq!(asset.balance(&h.owner), 80_000_000);
+        let accounting = h.client().get_accounting();
+        assert_eq!(accounting.available, 20_000_000);
+        assert_eq!(accounting.pending, 0);
+    }
+}
