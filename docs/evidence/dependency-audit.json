@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-16",
+  "gitCommitsScanned": 26,
+  "gitleaksResult": "no leaks found",
+  "auditCommands": ["pnpm audit --audit-level high", "pnpm audit --prod --audit-level moderate"],
+  "patchedOverrides": {"ws":"8.23.0","semver":"7.8.6"},
+  "highFindings": 0,
+  "moderateFindings": 0,
+  "remaining": [{"package":"elliptic","version":"6.6.1","severity":"low","title":"Elliptic Uses a Cryptographic Primitive with a Risky Implementation","patchedVersion":"none listed","path":"circomlibjs > ethers@5.8.0 > @ethersproject/signing-key > elliptic"}],
+  "licenseIdentifiers": ["0BSD","Apache-2.0","BSD-2-Clause","BSD-3-Clause","BlueOak-1.0.0","CC-BY-4.0","GPL-3.0","ISC","LGPL-3.0-or-later","MIT","MPL-2.0","Unlicense"],
+  "note": "Dependency and secret scans are automated controls, not a contract audit or a full CI pass."
+}

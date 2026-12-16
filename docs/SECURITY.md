@@ -27,7 +27,9 @@ BlindSignal is a Stellar Testnet application. Its single-operator Groth16 setup 
 
 ## Secret scan and exceptions
 
-`gitleaks git --redact=100 --gitleaks-ignore-path .gitleaksignore .` scanned all 20 commits on 2026-12-16 and reported no remaining findings. Four original `generic-api-key` detections were inspected as public SHA-256 digests of `threshold.zkey` and `verification_key.json` in the deployment/artifact manifests. `.gitleaksignore` suppresses only those exact historical fingerprints, not whole paths or future secrets. The private redacted report is retained under ignored `private/`.
+`gitleaks git --redact --report-format json --report-path /tmp/blindsignal-gitleaks-final.json --exit-code 1 .` scanned all 26 commits on 2026-12-16 and reported no leaks. Four original `generic-api-key` detections were inspected as public SHA-256 digests of `threshold.zkey` and `verification_key.json` in the deployment/artifact manifests. `.gitleaksignore` suppresses only those exact historical fingerprints, not whole paths or future secrets.
+
+`pnpm audit --audit-level high` and `pnpm audit --prod --audit-level moderate` passed after pinning patched `ws@8.23.0` and `semver@7.8.6` transitive versions. The remaining low-severity `elliptic@6.6.1` advisory enters through circomlibjs → ethers 5; the advisory lists no patched version. Its affected ECDSA primitive is not used for BlindSignal's Stellar transaction signing, which uses Ed25519, but the dependency remains in the local proving/commitment toolchain. See [dependency audit evidence](evidence/dependency-audit.json).
 
 This scan is one control, not proof that all secrets are absent. Before making the repository public, inspect history, archive contents and deployment environment boundaries again. Any exposed key must be rotated; deleting it from the current tree does not remove history.
 
