@@ -1,0 +1,47 @@
+{
+  "createHash": "c76d7bcfa841f8dae0a48a50e788c8174fd03ce8aa9c2603f2a0faca9c044ef0",
+  "staleServiceId": "4",
+  "publishHash": "3dffc9bc77b9bf4ddc5eaa6c949bbac5ca02e6aaaa52b3f9e0d335805a575720",
+  "deactivateHash": "ec2d4a944c763222758eaad7de134b98ab6f2fef175814a18e3ea07c214d6ab3",
+  "network": "Stellar Testnet",
+  "serviceId": "1",
+  "latestVersion": "2",
+  "maxAgeSeconds": "86400",
+  "staleObservedAt": "1797395453",
+  "staleServiceMaxAgeSeconds": "30",
+  "checks": [
+    {
+      "name": "duplicate-version",
+      "rejected": true,
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "skipped-version",
+      "rejected": true,
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "future-observation",
+      "rejected": true,
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "zero-observation",
+      "rejected": true,
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #3)"
+    },
+    {
+      "name": "next-version-positive-control",
+      "acceptedBySimulation": true
+    },
+    {
+      "name": "stale-observation-purchase",
+      "rejected": true,
+      "error": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #7)"
+    }
+  ],
+  "serviceUnchanged": true,
+  "nextVersionAbsent": true,
+  "isolatedServiceDeactivated": true,
+  "passed": true
+}
