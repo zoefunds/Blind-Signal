@@ -71,6 +71,7 @@
     "mcp:stdio": "tsx apps/mcp/src/server.ts",
     "mcp:read-test": "tsx scripts/test-mcp-read-tools.ts",
     "mcp:refund-live": "tsx scripts/test-mcp-refund-live.ts",
-    "mcp:request-live": "tsx scripts/test-mcp-request-live.ts"
+    "mcp:request-live": "tsx scripts/test-mcp-request-live.ts",
+    "ui:wallet-live": "node --import=tsx tests/ui/live-wallet-bridge.mjs"
   }
 }

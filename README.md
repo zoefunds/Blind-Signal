@@ -24,6 +24,7 @@ No real funds or personal records belong on this public Testnet. Demo records ar
 - [Unattended hosted provider settlement](docs/evidence/hosted-provider-smoke.json): job #9 funded by the buyer and settled by the Vercel daemon with a real proof and Circle Testnet USDC.
 - [Autonomous agent run](docs/evidence/agent-autonomy-smoke.json): owner-funded vault #2, separate agent-signed job #10, verified answer, and monotonic gross allocation. The [run trace](docs/evidence/agent-run-b3975335e78d5b91.json) records each actual decision and transaction.
 - [MCP request](docs/evidence/mcp-request-live.json) and [MCP refund](docs/evidence/mcp-refund-live.json): a capped agent-funded query settled after a real proof, and a separate expired job returned 0.50 official Testnet USDC to its original buyer. Both repeated calls reconciled their original hashes.
+- [Deployed frontend buyer flow](docs/evidence/ui/live-wallet-bridge.json): a Node-held test key authenticated and funded job #35 through the live mobile UI; the provider settled a valid NO proof and the public receipt reverified it. The isolated bridge does not replace installed-Freighter acceptance.
 - [Public proof receipt](https://blind-signal.vercel.app/receipts/8), with browser-side digest checking and direct native-verifier simulation.
 - [Browser route and viewport checks](docs/evidence/ui/browser-smoke.json) and [interaction checks](docs/evidence/ui/interactions.json). These do not replace a manual Freighter signing test.
 

@@ -38,6 +38,15 @@ The [MCP request run](evidence/mcp-request-live.json) created capped vault #10, 
 | MCP agent funds job #34 | [838900f8…ab19](https://stellar.expert/explorer/testnet/tx/838900f8bee6f4529e9137f51733fcd52445dfa7163dd486d33a3f380bf5ab19) | 6284104 |
 | Provider proof settlement #34 | [16507463…abaf](https://stellar.expert/explorer/testnet/tx/16507463b5226bc5615a7b6651bb92dea764484db82b249276cc4bbbc8a2abaf) | 6284107 |
 
+## Deployed frontend buyer transaction
+
+The [live UI wallet-bridge run](evidence/ui/live-wallet-bridge.json) exercised the deployed mobile frontend: wallet connection, signed-message authentication, quote review, a browser-originated 0.50 official Testnet USDC purchase, job tracking and independent proof verification on [receipt #35](https://blind-signal.vercel.app/receipts/35). A dedicated test key stayed in the Node harness; the page received Freighter-shaped responses but no key. The Node signer enforced the exact Testnet contract, buyer, `create_direct_job` method, inventory service, 1,000-unit threshold and 5,000,000-atomic price before signing. It persisted the original hash before returning the signature. Replay reconciled that hash without creating another job. This is strong UI integration evidence, **not** an installed Freighter extension pass.
+
+| Action | Transaction | Ledger | Result |
+| --- | --- | ---: | --- |
+| Frontend funds job #35 | [9b2e1eac…2ba19](https://stellar.expert/explorer/testnet/tx/9b2e1eacec06484f396d2f7b307b7c8608475c4d4382abd3d43bd3203fe2ba19) | 6284256 | 0.50 official Testnet USDC escrow |
+| Provider settles NO proof | [2ba0bc6e…11def](https://stellar.expert/explorer/testnet/tx/2ba0bc6e5b4c36b379c23f7f36cef4db10eaf5c6d313f7792b652bea76511def) | 6284258 | Native proof verification and payout |
+
 ## Build and UI verification
 
 The [local release gate](evidence/local-gate-2026-12-16.json) records six verified artifact hashes, 38 circuit/proof checks, eight native Rust tests, zero high/critical production dependency findings, TypeScript and production build passes, 33 deployed route/viewport checks, 25 browser interactions, isolated wallet/recovery guards and accessibility scans on 25 routes. [Indexer catch-up](evidence/indexer-catchup-2026-12-16.json) and [paginated replay](evidence/indexer-replay-pagination.json) used a disposable PostgreSQL database and actual Testnet events; 115 events and 18 public proof bundles were recovered without a coverage gap.
