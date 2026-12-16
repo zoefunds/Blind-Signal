@@ -79,6 +79,9 @@ importers:
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.4)(react@19.3.1)
+      circomlibjs:
+        specifier: 0.1.7
+        version: 0.1.7
       lucide-react:
         specifier: 1.92.0
         version: 1.92.0(@types/react@19.3.4)(react@19.3.1)
@@ -97,6 +100,9 @@ importers:
       react-hook-form:
         specifier: 7.93.0
         version: 7.93.0(@types/react@19.3.4)(react@19.3.1)
+      snarkjs:
+        specifier: 0.8.0
+        version: 0.8.0
       zod:
         specifier: 4.6.7
         version: 4.6.7

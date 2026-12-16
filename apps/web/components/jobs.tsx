@@ -33,6 +33,7 @@ import {
   Skeleton,
 } from "./ui";
 import { TransactionAction, useWallet } from "./session";
+import {ProviderLocalProof} from './provider-proof';
 import manifest from "../../../deployments/testnet.json";
 export function JobStatus({ status }: { status: number }) {
   return (
@@ -191,6 +192,7 @@ export function JobDetail({
   id: string;
   receipt?: boolean;
 }) {
+  const wallet=useWallet();
   const q = useApi<Envelope<Job>>(`/v1/jobs/${id}`, 5000),
     telemetry = useApi<{
       source: "PROVIDER_REPORTED";
@@ -338,6 +340,7 @@ export function JobDetail({
       />
       <div className="split">
         <div className="stack">
+          {j.status === 1 && wallet.address === j.terms.provider && !expired && <ProviderLocalProof id={id} onSettled={()=>void q.refetch()}/>}
           {j.status === 2 && (
             <Panel>
               <Pill tone="success">

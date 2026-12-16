@@ -39,6 +39,7 @@
     "zk:export-vk": "node scripts/zk-export-vk.mjs",
     "artifacts:restore": "node scripts/download-public-artifacts.mjs",
     "artifacts:verify": "node scripts/verify-artifacts.mjs",
+    "web:prover:stage": "node scripts/stage-web-prover.mjs",
     "contracts:build": "cd contracts && ../.tools/stellar contract build",
     "contracts:test": "cargo test --manifest-path contracts/Cargo.toml --locked",
     "testnet:accounts": "node scripts/testnet-accounts.mjs",
