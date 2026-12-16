@@ -1,0 +1,14 @@
+{
+  "fundingHash": "6ac968987e3f9d41a4b263a8ef00a865e181e67d0fbdc3549bfc7c8af7f81e4a",
+  "stage": "REFUNDED",
+  "jobId": "18",
+  "deactivateHash": "4ed9149c560e6414185ed3caf9f420ded965896e2bbfc9b5f6bee8e5da10d692",
+  "rejection": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #5)",
+  "oldJobTermsUnchanged": true,
+  "reactivateHash": "5ac880c7aa6e15ec4e36d3b5ca2226e473aa5da0c36aec336e4e01bf5419680b",
+  "refundHash": "96994275a870b8e7aea0b35e7bfc6eaafecc5881f8f8d636b0c3e5765e497a85",
+  "network": "Stellar Testnet",
+  "serviceId": "3",
+  "restoredActive": true,
+  "passed": true
+}
