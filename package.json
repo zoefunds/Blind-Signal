@@ -36,6 +36,7 @@
     "zk:setup": "node scripts/zk-setup.mjs",
     "zk:test": "node scripts/zk-test.mjs",
     "zk:export-vk": "node scripts/zk-export-vk.mjs",
+    "artifacts:restore": "node scripts/download-public-artifacts.mjs",
     "artifacts:verify": "node scripts/verify-artifacts.mjs",
     "contracts:build": "cd contracts && ../.tools/stellar contract build",
     "contracts:test": "cargo test --manifest-path contracts/Cargo.toml --locked",
