@@ -1,0 +1,88 @@
+{
+  "tool": "Lighthouse 13.8.0",
+  "configuration": "Default mobile throttling; headless Chrome; performance, accessibility, best-practices, SEO",
+  "baselineHome": {
+    "fetchTime": "2026-12-16T03:51:19.355Z",
+    "url": "https://blind-signal.vercel.app/",
+    "scores": {
+      "performance": 81,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": "1.1 s",
+      "largest-contentful-paint": "1.1 s",
+      "speed-index": "4.5 s",
+      "total-blocking-time": "670 ms",
+      "cumulative-layout-shift": "0",
+      "interactive": "1.9 s"
+    },
+    "warnings": []
+  },
+  "afterHome": {
+    "fetchTime": "2026-12-16T03:54:30.475Z",
+    "url": "https://blind-signal.vercel.app/",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": "1.0 s",
+      "largest-contentful-paint": "1.0 s",
+      "speed-index": "2.1 s",
+      "total-blocking-time": "30 ms",
+      "cumulative-layout-shift": "0",
+      "interactive": "1.4 s"
+    },
+    "warnings": []
+  },
+  "afterMarketplace": [
+    {
+      "fetchTime": "2026-12-16T03:55:27.976Z",
+      "url": "https://blind-signal.vercel.app/marketplace",
+      "scores": {
+        "performance": 82,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": "1.0 s",
+        "largest-contentful-paint": "1.0 s",
+        "speed-index": "1.9 s",
+        "total-blocking-time": "720 ms",
+        "cumulative-layout-shift": "0",
+        "interactive": "1.9 s"
+      },
+      "warnings": []
+    },
+    {
+      "fetchTime": "2026-12-16T03:55:55.973Z",
+      "url": "https://blind-signal.vercel.app/marketplace",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": "1.0 s",
+        "largest-contentful-paint": "1.0 s",
+        "speed-index": "1.9 s",
+        "total-blocking-time": "0 ms",
+        "cumulative-layout-shift": "0",
+        "interactive": "1.4 s"
+      },
+      "warnings": []
+    }
+  ],
+  "deploymentId": "dpl_3vnwwZv2eAsWGJgsaAzUzxUpuXRk",
+  "jsTransferBytes": {
+    "baselineHome": 380249,
+    "afterHome": 219777
+  },
+  "note": "Marketplace repeat varied substantially (82 then 100 performance); preserve both measurements. No stable issue inferred from the single long unattributable task."
+}
