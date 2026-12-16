@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {chromium} from '@playwright/test';
-import {openPrivate} from './testnet-lib.mjs';
+import postgres from 'postgres';
+import {openPrivate,json} from './testnet-lib.mjs';
 
-const snapshots=['inventory','revenue','timeout'].map(name=>openPrivate(`private/${name}-snapshot-v2.enc.json`));
+const snapshots=readdirSync('private').filter(name=>name.includes('snapshot')&&name.endsWith('.enc.json'))
+  .map(name=>openPrivate(`private/${name}`)).filter(value=>value&&typeof value.salt==='string'&&Array.isArray(value.values));
+assert(snapshots.length>=3);
 const sentinels=snapshots.flatMap(s=>[String(s.salt),BigInt(s.salt).toString(16).padStart(64,'0'),JSON.stringify(s.values)]);
 const apiBase='https://blind-signal-api.vercel.app';
 const paths=['/v1/config','/v1/services?limit=100','/v1/services/1','/v1/services/1/snapshots','/v1/jobs?limit=100','/v1/jobs/10','/v1/jobs/10/receipt','/v1/jobs/10/proof','/v1/explorer/events?limit=100','/v1/explorer/stats'];
@@ -31,6 +34,30 @@ for(const {source,text} of payloads){for(const sentinel of sentinels)if(text.inc
   if(source.startsWith('/v1/')&&containsPrivateField(JSON.parse(text))){privateFieldKeys++;privateFieldKeySources.push(source);}
 }
 for(const path of tracked){const bytes=readFileSync(path);for(const sentinel of sentinels)if(bytes.includes(Buffer.from(sentinel)))trackedFileMatches++;}
+const url=process.env.DATABASE_URL;
+if(!url||new URL(url).pathname!=='/neondb')throw new Error('HOSTED_DATABASE_URL_REQUIRED');
+const sql=postgres(url,{max:1,idle_timeout:5,connect_timeout:10,prepare:false});
+let databaseRowsChecked=0,databaseMatches=0,databasePrivateFieldKeys=0;
+try{
+  const tables=await sql`SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name`;
+  for(const {table_name} of tables){
+    assert.match(table_name,/^[a-z_]+$/);
+    const rows=await sql.unsafe(`SELECT row_to_json(t)::text AS body FROM public.${table_name} AS t`);
+    for(const row of rows){
+      databaseRowsChecked++;
+      for(const sentinel of sentinels)if(row.body.includes(sentinel))databaseMatches++;
+      if(containsPrivateField(JSON.parse(row.body)))databasePrivateFieldKeys++;
+    }
+  }
+}finally{await sql.end();}
+const logPath='/tmp/blindsignal-provider-log-audit.jsonl';
+const logText=existsSync(logPath)?readFileSync(logPath,'utf8'):'';
+const hostedLogRows=logText.split('\n').filter(Boolean).length;
+let hostedLogMatches=0;
+for(const sentinel of sentinels)if(logText.includes(sentinel))hostedLogMatches++;
 if(publicPayloadMatches||trackedFileMatches||privateFieldKeys)console.error(JSON.stringify({publicPayloadMatches,trackedFileMatches,privateFieldKeySources}));
 assert.equal(publicPayloadMatches,0);assert.equal(trackedFileMatches,0);assert.equal(privateFieldKeys,0);
-console.log(JSON.stringify({network:'Stellar Testnet',privateSnapshotsChecked:snapshots.length,highEntropyAndWholeWitnessSentinels:sentinels.length,publicPayloadsChecked:payloads.length,trackedFilesChecked:tracked.length,publicPayloadMatches,trackedFileMatches,privateFieldKeys,passed:true},null,2));
+assert.equal(databaseMatches,0);assert.equal(databasePrivateFieldKeys,0);assert.equal(hostedLogMatches,0);
+const result={date:new Date().toISOString(),network:'Stellar Testnet',privateSnapshotsChecked:snapshots.length,highEntropyAndWholeWitnessSentinels:sentinels.length,publicPayloadsChecked:payloads.length,trackedFilesChecked:tracked.length,databaseRowsChecked,hostedLogRows,publicPayloadMatches,trackedFileMatches,privateFieldKeys,databaseMatches,databasePrivateFieldKeys,hostedLogMatches,hostedLogsAvailable:hostedLogRows>0,partialPass:hostedLogRows===0};
+json('docs/evidence/privacy-sentinel.json',result);
+console.log(JSON.stringify(result,null,2));
