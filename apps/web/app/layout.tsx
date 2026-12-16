@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/session";
 import { Shell } from "@/components/shell";
+import { connection } from "next/server";
 export const metadata: Metadata = {
   metadataBase: new URL("https://blind-signal.vercel.app"),
   title: {
@@ -11,7 +12,12 @@ export const metadata: Metadata = {
   description:
     "Purchase cryptographically verified answers from private datasets. Real proof-conditioned USDC settlement on Stellar Testnet.",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await connection();
   return (
     <html lang="en">
       <body>
