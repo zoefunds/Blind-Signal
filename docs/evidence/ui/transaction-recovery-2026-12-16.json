@@ -4,6 +4,14 @@
   "testCommand": "node --import=tsx tests/ui/transaction-state.mjs",
   "checks": 5,
   "passed": true,
+  "isolatedBrowserRecovery": {
+    "origin": "http://localhost:3000",
+    "apiProxy": "https://blind-signal-api.vercel.app",
+    "statusResponses": ["NOT_FOUND", "FAILED"],
+    "checks": 2,
+    "passed": true,
+    "signaturesOrBroadcasts": 0
+  },
   "frontendDeployment": {
     "id": "dpl_4X9bhaDEbT3cTz2JZCdvKDg6Li3C",
     "alias": "https://blind-signal.vercel.app",

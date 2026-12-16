@@ -336,10 +336,12 @@ export function TransactionAction({
         onSuccess?.(r.result);
       }
     } catch (e) {
-      setError(e);
       const persistedHash = localStorage.getItem(key);
       const resolution = classifyTransactionError(e, persistedHash);
-      if (resolution === "FAILED") localStorage.removeItem(key);
+      if (resolution === "FAILED") {
+        localStorage.removeItem(key);
+        setError(new Error("The transaction was rejected or failed on Stellar Testnet. The contract action did not complete; an XLM network fee may still apply. Review current terms before retrying."));
+      } else setError(e);
       setStatus(resolution);
     } finally {
       setBusy(false);
@@ -359,7 +361,7 @@ export function TransactionAction({
             body: JSON.stringify({ hash }),
           }).catch(() => {});
           onSuccess?.(undefined);
-        }
+        } else setError(new Error("The transaction failed on Stellar Testnet. The contract action did not complete; an XLM network fee may still apply. Review current terms before retrying."));
       }
     } catch (e) {
       setError(e);
@@ -418,10 +420,14 @@ export function TransactionAction({
           </>
         ) : status === "SUCCESS" ? (
           <Button onClick={() => setOpen(false)}>Done</Button>
+        ) : status === "FAILED" ? (
+          <Button busy={busy} onClick={() => void review()}>
+            Review current terms
+          </Button>
         ) : (
           <Button
             busy={busy}
-            disabled={!intent || status === "FAILED"}
+            disabled={!intent}
             onClick={() => void confirm()}
           >
             Review in wallet & sign

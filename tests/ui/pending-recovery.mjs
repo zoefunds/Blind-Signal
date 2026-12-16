@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {chromium,expect} from '@playwright/test';
+
+// Isolated API-status harness for a previously saved public transaction hash.
+// This never signs or submits a transaction.
+const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
+const {deploymentId}=JSON.parse(readFileSync('deployments/testnet.json','utf8'));
+const address='GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY';
+const hash='a'.repeat(64);
+const key=`bs-pending:${deploymentId}:${address}:create_direct_job`;
+const browser=await chromium.launch({headless:true});
+try{
+  const context=await browser.newContext();
+  await context.addInitScript(({address,key,hash})=>{
+    sessionStorage.setItem('bs-wallet',address);
+    localStorage.setItem(key,hash);
+  },{address,key,hash});
+  const page=await context.newPage();
+  let responseStatus='NOT_FOUND';
+  await page.route(`**/api/v1/transactions/${hash}`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({status:responseStatus})}));
+  await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await page.getByRole('button',{name:'Resume transaction'}).click();
+  const dialog=page.getByRole('dialog',{name:'Review & purchase'});
+  await dialog.getByRole('button',{name:'Check transaction status'}).click();
+  await expect(dialog).toContainText('Submitted intent is unresolved');
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),hash);
+  responseStatus='FAILED';
+  await dialog.getByRole('button',{name:'Check transaction status'}).click();
+  await expect(dialog.getByRole('button',{name:'Review current terms'})).toBeEnabled();
+  await expect(dialog).toContainText('The contract action did not complete');
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
+  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness',checks:['Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review'],passed:true},null,2));
+  await context.close();
+}finally{await browser.close();}
