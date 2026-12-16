@@ -1,0 +1,26 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "buyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "jobId": "36",
+  "fundingHash": "e2b997a3f0131b8d143b0bd5c101ce6421926cca73abc0caf46b0ec2e4c460c8",
+  "fundingLedger": 6284332,
+  "refundHash": "1a619373b5b385f2cd817545e85471a285625de5ffd562d63f28b46c9f86a6d9",
+  "refundLedger": 6284341,
+  "confirmedMethods": [
+    "create_direct_job",
+    "refund_job"
+  ],
+  "priceAtomic": "5000000",
+  "buyerBeforeAtomic": "275000000",
+  "buyerAfterRefundAtomic": "275000000",
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_FREIGHTER",
+  "reloadWhileFunded": true,
+  "terminalPageVerified": true,
+  "terminalPageErrors": [],
+  "jobCountBefore": "35",
+  "jobCountAfter": "36",
+  "replayJobCountBefore": "36",
+  "replayJobCountAfter": "36",
+  "passed": true
+}
