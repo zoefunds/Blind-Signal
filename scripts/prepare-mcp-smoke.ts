@@ -4,7 +4,7 @@ import {identity,json} from './testnet-lib.mjs';
 import {deployment} from './protocol-lib.js';
 import {BlindSignalClient} from '../packages/sdk/src/index.js';
 
-const owner=identity('buyer'),agent=identity('agent'),path='docs/evidence/mcp-vault-smoke.json';
+const owner=identity('buyer'),agent=identity('agent'),path=process.argv.includes('--timeout')?'docs/evidence/mcp-timeout-vault-smoke.json':'docs/evidence/mcp-vault-smoke.json';
 const client=new BlindSignalClient(deployment,{publicKey:owner.publicKey(),networkPassphrase:deployment.networkPassphrase,signTransaction:async xdr=>{const tx=TransactionBuilder.fromXDR(xdr,deployment.networkPassphrase) as Transaction;tx.sign(owner);return tx.toXDR();}});
 await client.verifyDeployment();
 let prior=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
@@ -22,6 +22,7 @@ if(prior?.hash||prior?.txHash){
   vaultId=result.result;hash=result.hash;
 }
 const vault=await client.getVault(vaultId),service=await client.getService(1n);
-if(vault.owner!==owner.publicKey()||vault.agent!==agent.publicKey()||vault.available!==service.terms.price*2n||vault.per_job_max!==service.terms.price||vault.gross_cap!==service.terms.price||vault.allowed.length!==1||vault.allowed[0]!==1n)throw new Error('MCP_VAULT_STATE_MISMATCH');
-json(path,{deploymentId:deployment.deploymentId,stage:'CONFIRMED',vaultId:String(vaultId),txHash:hash,owner:owner.publicKey(),agent:agent.publicKey(),depositAtomic:String(vault.available),perJobMaxAtomic:String(vault.per_job_max),grossCapAtomic:String(vault.gross_cap)});
+const initialDeposit=service.terms.price*2n;
+if(vault.owner!==owner.publicKey()||vault.agent!==agent.publicKey()||vault.available>initialDeposit||vault.per_job_max!==service.terms.price||vault.gross_cap!==service.terms.price||vault.allowed.length!==1||vault.allowed[0]!==1n)throw new Error('MCP_VAULT_STATE_MISMATCH');
+json(path,{deploymentId:deployment.deploymentId,stage:'CONFIRMED',vaultId:String(vaultId),txHash:hash,owner:owner.publicKey(),agent:agent.publicKey(),depositAtomic:String(initialDeposit),currentAvailableAtomic:String(vault.available),perJobMaxAtomic:String(vault.per_job_max),grossCapAtomic:String(vault.gross_cap)});
 console.log(JSON.stringify({stage:'CONFIRMED',vaultId:String(vaultId),txHash:hash}));

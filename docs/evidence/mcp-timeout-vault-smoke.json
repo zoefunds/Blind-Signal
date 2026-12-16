@@ -1,0 +1,12 @@
+{
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "stage": "CONFIRMED",
+  "vaultId": "4",
+  "txHash": "390865fd7e555c2820325980db1b4ba3096ba830274db4352ee702079c47c6bd",
+  "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+  "depositAtomic": "10000000",
+  "currentAvailableAtomic": "5000000",
+  "perJobMaxAtomic": "5000000",
+  "grossCapAtomic": "5000000"
+}

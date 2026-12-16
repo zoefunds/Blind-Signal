@@ -1,0 +1,30 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "4",
+  "runId": "mcp-post-broadcast-timeout",
+  "signedHash": "d4b944cd4f988d3109f77406dff0cf5e17d2dbf9d7b7ac3d151fd6e9f0d4b22f",
+  "rpcAccepted": true,
+  "injectedPostBroadcastTimeout": true,
+  "initialBroadcasts": 1,
+  "jobCountBefore": "11",
+  "reconciliation": "SUCCESS",
+  "jobId": "12",
+  "repeatedCallSameHash": true,
+  "recoveryBroadcasts": 0,
+  "jobCountAfter": "12",
+  "vaultCreateHash": "390865fd7e555c2820325980db1b4ba3096ba830274db4352ee702079c47c6bd",
+  "hostedSettlementHash": "3213191a04f689a0e01f0cbc70d156449854e352f9959ba78b63c778bb910ba3",
+  "proofDigest": "13105e1a434082ce131bb2ed43aebfcd94dfd2b6d8a1a17d17d6908211159fea",
+  "proofVerifiedOnChain": true,
+  "browserIndependentVerification": true,
+  "vaultAvailableAtomic": "5000000",
+  "vaultPendingAtomic": "0",
+  "vaultGrossReservedEverAtomic": "5000000",
+  "vaultGrossCapAtomic": "5000000",
+  "passed": true,
+  "concurrentSameRun": {
+    "reconciled": 1,
+    "lockDenied": 1
+  }
+}
