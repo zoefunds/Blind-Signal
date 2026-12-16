@@ -1,10 +1,10 @@
 import {z} from 'zod';
-export const Id=z.string().regex(/^[1-9][0-9]{0,19}$/).refine(s=>BigInt(s)<=18446744073709551615n);
-export const Atomic=z.string().regex(/^[1-9][0-9]{0,15}$/).refine(s=>BigInt(s)<=1_000_000_000_000_000n);
+export const Id=z.string().regex(/^[1-9][0-9]{0,19}$/).refine(s=>/^[1-9][0-9]{0,19}$/.test(s)&&BigInt(s)<=18446744073709551615n);
+export const Atomic=z.string().regex(/^[1-9][0-9]{0,15}$/).refine(s=>/^[1-9][0-9]{0,15}$/.test(s)&&BigInt(s)<=1_000_000_000_000_000n);
 export const AddressSchema=z.string().regex(/^[GC][A-Z2-7]{55}$/);
 export const Hash=z.string().regex(/^[0-9a-f]{64}$/);
 export const FIELD=21888242871839275222246405745257275088548364400416034343698204186575808495617n;
-export const Field=z.string().regex(/^(0|[1-9][0-9]*)$/).refine(s=>BigInt(s)<FIELD);
+export const Field=z.string().regex(/^(0|[1-9][0-9]*)$/).refine(s=>/^(0|[1-9][0-9]*)$/.test(s)&&BigInt(s)<FIELD);
 export function parseMoney(value:string):bigint{
   if(!/^(0|[1-9][0-9]*)(\.[0-9]{1,7})?$/.test(value))throw new Error('INVALID_MONEY');
   const [whole,fraction='']=value.split('.');const n=BigInt(whole)*10_000_000n+BigInt(fraction.padEnd(7,'0'));

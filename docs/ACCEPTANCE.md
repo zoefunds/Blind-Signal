@@ -53,7 +53,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | B04 | Index stale/RPC outage | PASS | [Isolated stale/outage test](evidence/indexer-stale.json): stale heartbeat marks reads stale and readiness 503; coverage gap and RPC outage return 503; authoritative quote refuses RPC outage; indexed counts unchanged. |
 | B05 | Pending/duplicate/ambiguous submission | NOT RUN | Test NOT_FOUND/timeout signed hashes and restart under same run ID; assert no new broadcast. |
 | B06 | Network reset/storage archive | NOT RUN | Simulate reset/archive in isolated environment; verify fail-closed recovery procedure. |
-| B07 | API invalid args/unauthorized run | NOT RUN | Fuzz API schema and unauthorized run-control routes; assert typed errors and no mutation. |
+| B07 | API invalid args/unauthorized run | PASS | [48 isolated API rejections](evidence/api-rejections.json): malformed identifiers, quote inputs, filters, auth and internal index control returned typed 400/401/403/404 responses; protected database counts unchanged. A malformed decimal ID bug found during the sweep was fixed in shared numeric schemas. |
 | B08 | Demo rate limit/concurrency | NOT RUN | Load-test demo requests and concurrent provider jobs; verify caps, lease and no unrestricted signing. |
 | U01 | All routes, all buttons | NOT RUN | Exercise every CTA/form/filter/modal/navigation route in deployed browser; audit dead controls. |
 | U02 | Wallet reject/wrong network/insufficient funds | NOT RUN | Reject Freighter sign, switch network, and use low-balance account; verify actionable errors. |
