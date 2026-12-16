@@ -23,6 +23,7 @@ No real funds or personal records belong on this public Testnet. Demo records ar
 - [Shared SDK funding](https://stellar.expert/explorer/testnet/tx/ec70366afa7e6aa452c075f97bc1638b87f7656d4c0bb1e2151fd9d4105f748a) and [provider-worker settlement](https://stellar.expert/explorer/testnet/tx/c18946f6dcead10c878c0efead50f3afee85ab3e59747c6c1f9fed8bcbf259cf) on refreshed snapshot v2.
 - [Unattended hosted provider settlement](docs/evidence/hosted-provider-smoke.json): job #9 funded by the buyer and settled by the Vercel daemon with a real proof and Circle Testnet USDC.
 - [Autonomous agent run](docs/evidence/agent-autonomy-smoke.json): owner-funded vault #2, separate agent-signed job #10, verified answer, and monotonic gross allocation. The [run trace](docs/evidence/agent-run-b3975335e78d5b91.json) records each actual decision and transaction.
+- [MCP request](docs/evidence/mcp-request-live.json) and [MCP refund](docs/evidence/mcp-refund-live.json): a capped agent-funded query settled after a real proof, and a separate expired job returned 0.50 official Testnet USDC to its original buyer. Both repeated calls reconciled their original hashes.
 - [Public proof receipt](https://blind-signal.vercel.app/receipts/8), with browser-side digest checking and direct native-verifier simulation.
 - [Browser route and viewport checks](docs/evidence/ui/browser-smoke.json) and [interaction checks](docs/evidence/ui/interactions.json). These do not replace a manual Freighter signing test.
 

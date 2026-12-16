@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-16T18:04:32.087Z",
+  "network": "Stellar Testnet",
+  "transactions": [
+    {
+      "kind": "refundJobFunding",
+      "hash": "a2f42ab752e373f7ecce7e2ddd733a201b25875dda89ee4d1c1409fb7fc24a88",
+      "status": "SUCCESS",
+      "ledger": 6284051
+    },
+    {
+      "kind": "mcpRefund",
+      "hash": "23306043b912ffebf6f8642eeabc16804a5ce4c579b059aadb11dda47ae35ccd",
+      "status": "SUCCESS",
+      "ledger": 6284060
+    },
+    {
+      "kind": "agentVault",
+      "hash": "89d9624b7f3cea047cf1d4fecfcb5612c4424713d228d0cfafb961f8fa3a22d9",
+      "status": "SUCCESS",
+      "ledger": 6284096
+    },
+    {
+      "kind": "mcpRequestFunding",
+      "hash": "838900f8bee6f4529e9137f51733fcd52445dfa7163dd486d33a3f380bf5ab19",
+      "status": "SUCCESS",
+      "ledger": 6284104
+    },
+    {
+      "kind": "proofSettlement",
+      "hash": "16507463b5226bc5615a7b6651bb92dea764484db82b249276cc4bbbc8a2abaf",
+      "status": "SUCCESS",
+      "ledger": 6284107
+    }
+  ],
+  "passed": true
+}

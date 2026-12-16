@@ -1,0 +1,10 @@
+{
+  "hash": "89d9624b7f3cea047cf1d4fecfcb5612c4424713d228d0cfafb961f8fa3a22d9",
+  "label": "mcp-request-live-vault",
+  "status": "SUCCESS",
+  "ledger": 6284096,
+  "createdAt": "1797444134",
+  "minResourceFee": "309643",
+  "resultXdr": "AAAAAAAEEXMAAAAAAAAAAQAAAAAAAAAYAAAAAK4tkOI7ojmt+UU7LACFxI91UBUE/PSfFKyxzcy3Fu9jAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAK"
+}

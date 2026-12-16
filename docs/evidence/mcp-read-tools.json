@@ -9,7 +9,7 @@
   ],
   "readOnlySignerAbsent": true,
   "checks": 9,
-  "jobCountBefore": "32",
-  "jobCountAfter": "32",
+  "jobCountBefore": "34",
+  "jobCountAfter": "34",
   "passed": true
 }

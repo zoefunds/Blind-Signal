@@ -24,7 +24,7 @@
   "changedExpectedTermsRejected": true,
   "alreadyRefundedJob": "5",
   "settledRefundRejected": true,
-  "jobCountBefore": "32",
-  "jobCountAfter": "32",
+  "jobCountBefore": "34",
+  "jobCountAfter": "34",
   "passed": true
 }

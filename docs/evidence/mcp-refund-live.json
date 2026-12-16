@@ -1,0 +1,26 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "buyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "jobId": "33",
+  "fundingHash": "a2f42ab752e373f7ecce7e2ddd733a201b25875dda89ee4d1c1409fb7fc24a88",
+  "fundingLedger": 6284051,
+  "refundHash": "23306043b912ffebf6f8642eeabc16804a5ce4c579b059aadb11dda47ae35ccd",
+  "refundLedger": 6284060,
+  "buyerBeforeAtomic": "285000000",
+  "buyerAfterFundAtomic": "280000000",
+  "buyerAfterRefundAtomic": "285000000",
+  "priceAtomic": "5000000",
+  "terminalStatus": 3,
+  "replayJobCountBefore": "33",
+  "replayJobCountAfter": "33",
+  "sameHashesReconciled": true,
+  "passed": true
+}

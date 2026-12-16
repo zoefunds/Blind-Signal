@@ -26,6 +26,18 @@ Inventory YES/NO, revenue YES/NO and agent proofs took 800, 566, 650, 595 and 1,
 
 The [hosted provider report](evidence/hosted-provider-smoke.json) records a separately funded job #9 and unattended proof-conditioned settlement by the Vercel daemon. The [autonomous agent report](evidence/agent-autonomy-smoke.json) records vault #2, separate agent-signed job #10, on-chain verified settlement and the gross budget accounting. [Job #10's public receipt](https://blind-signal.vercel.app/receipts/10) allows independent proof re-verification.
 
+## Recent MCP end-to-end transactions
+
+The [MCP request run](evidence/mcp-request-live.json) created capped vault #10, rejected mismatched expected price and snapshot version before signing, funded job #34 with the delegated agent, and reconciled the same funding hash on repeat. The hosted provider settled it with a real proof; the [job #34 receipt](https://blind-signal.vercel.app/receipts/34) passed mobile browser-side digest and native verifier checks. The [MCP refund run](evidence/mcp-refund-live.json) funded timeout job #33, then refunded it through `refund_expired_query` after expiry. The buyer's official Testnet USDC balance moved from 28.5 to 28.0 and back to 28.5; replay reused both original hashes and left the job count unchanged. [Independent RPC recheck](evidence/mcp-live-rpc-recheck-2026-12-16.json) returned `SUCCESS` for all five transactions below.
+
+| Action | Transaction | Ledger |
+| --- | --- | ---: |
+| Fund timeout job #33 | [a2f42ab7…24a88](https://stellar.expert/explorer/testnet/tx/a2f42ab752e373f7ecce7e2ddd733a201b25875dda89ee4d1c1409fb7fc24a88) | 6284051 |
+| MCP refund job #33 | [23306043…35ccd](https://stellar.expert/explorer/testnet/tx/23306043b912ffebf6f8642eeabc16804a5ce4c579b059aadb11dda47ae35ccd) | 6284060 |
+| Create capped vault #10 | [89d9624b…a22d9](https://stellar.expert/explorer/testnet/tx/89d9624b7f3cea047cf1d4fecfcb5612c4424713d228d0cfafb961f8fa3a22d9) | 6284096 |
+| MCP agent funds job #34 | [838900f8…ab19](https://stellar.expert/explorer/testnet/tx/838900f8bee6f4529e9137f51733fcd52445dfa7163dd486d33a3f380bf5ab19) | 6284104 |
+| Provider proof settlement #34 | [16507463…abaf](https://stellar.expert/explorer/testnet/tx/16507463b5226bc5615a7b6651bb92dea764484db82b249276cc4bbbc8a2abaf) | 6284107 |
+
 ## Build and UI verification
 
 The [local release gate](evidence/local-gate-2026-12-16.json) records six verified artifact hashes, 38 circuit/proof checks, eight native Rust tests, zero high/critical production dependency findings, TypeScript and production build passes, 33 deployed route/viewport checks, 25 browser interactions, isolated wallet/recovery guards and accessibility scans on 25 routes. [Indexer catch-up](evidence/indexer-catchup-2026-12-16.json) and [paginated replay](evidence/indexer-replay-pagination.json) used a disposable PostgreSQL database and actual Testnet events; 115 events and 18 public proof bundles were recovered without a coverage gap.
