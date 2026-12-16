@@ -1,0 +1,35 @@
+{
+  "balanceBefore": {
+    "buyer": "265000000",
+    "protocol": "20000000",
+    "provider": "102900000",
+    "treasury": "2300000"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "fundingHash": "9ea8b75759e24d22852201b9dc9207d5a4c19a89a8c95190c6a86a79c962827d",
+  "stage": "SETTLED",
+  "jobId": "39",
+  "snapshotVersion": "3",
+  "serviceId": "1",
+  "settlementHash": "ce167f261cad281219985e211023735a61ea6905e84646ff8194e9cb62b306ea",
+  "fundingLedger": 6288306,
+  "settlementLedger": 6288308,
+  "balanceAfter": {
+    "buyer": "260000000",
+    "protocol": "20000000",
+    "provider": "107800000",
+    "treasury": "2400000"
+  },
+  "accountingAfter": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "leaseObserved": true,
+  "maxConcurrentLeases": 1,
+  "network": "Stellar Testnet",
+  "passed": true,
+  "leaseReleased": true
+}
