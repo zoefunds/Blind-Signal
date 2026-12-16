@@ -1,0 +1,14 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "deployment": "dpl_7iPsj2eJoDF4AvkHYqa7oyx9vQsc",
+  "sourceCommit": "e371d79",
+  "checks": [
+    {"width":390,"route":"/","status":200,"horizontalOverflow":false,"pageErrors":[]},
+    {"width":390,"route":"/marketplace","status":200,"horizontalOverflow":false,"pageErrors":[]},
+    {"width":390,"route":"/receipts/10","status":200,"horizontalOverflow":false,"pageErrors":[]},
+    {"width":1440,"route":"/","status":200,"horizontalOverflow":false,"pageErrors":[]},
+    {"width":1440,"route":"/marketplace","status":200,"horizontalOverflow":false,"pageErrors":[]},
+    {"width":1440,"route":"/receipts/10","status":200,"horizontalOverflow":false,"pageErrors":[]}
+  ],
+  "passed": true
+}

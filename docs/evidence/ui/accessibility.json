@@ -1,5 +1,5 @@
 {
-  "origin": "http://localhost:3000",
+  "origin": "https://blind-signal.vercel.app",
   "viewport": {
     "width": 360,
     "height": 800
