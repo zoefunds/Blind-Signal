@@ -17,6 +17,7 @@ export const ManifestSchema=z.object({
   treasury:z.string().regex(/^G[A-Z2-7]{55}$/),readSource:z.string().regex(/^G[A-Z2-7]{55}$/),
   asset:z.object({code:z.literal('USDC'),issuer:z.literal(ISSUER),sac:z.literal(SAC),decimals:z.literal(7)}),
   publicDemoServiceIds:z.array(z.string().regex(/^[1-9][0-9]*$/)),
+  demoTimeoutServiceId:z.string().regex(/^[1-9][0-9]*$/).optional(),
 }).passthrough();
 export type Deployment=z.infer<typeof ManifestSchema>;
 export function parseDeployment(input:unknown):Deployment{return ManifestSchema.parse(input);}

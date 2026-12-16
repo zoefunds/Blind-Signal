@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+import {chromium,expect} from '@playwright/test';
+
+const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
+const live=await fetch('https://blind-signal-api.vercel.app/v1/jobs/36');
+assert.equal(live.status,200);
+const job=await live.json();assert.equal(job.data.status,3);assert.equal(job.data.terms.service_id,'3');
+const browser=await chromium.launch({headless:true});let telemetryRequests=0;const pageErrors=[];
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ page.on('pageerror',error=>pageErrors.push(error.message));
+ page.on('request',request=>{if(request.url().includes('/v1/jobs/36/telemetry'))telemetryRequests++;});
+ await page.route('**/api/v1/jobs/36',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...job,data:{...job.data,status:1,answer:null,proof_digest:null,terminal_at:null}})}));
+ await page.goto(`${origin}/jobs/36`,{waitUntil:'networkidle',timeout:90000});
+ await expect(page.getByRole('heading',{name:'Demo timeout'})).toBeVisible();
+ await expect(page.getByText('No provider proof is scheduled · refund after expiry')).toBeVisible();
+ await expect(page.getByText('This explicit demo service does not run a provider proof. Its funded escrow remains recoverable after the deadline.')).toBeVisible();
+ await expect(page.getByText('Provider payout if settled')).toBeVisible();
+ await page.unroute('**/api/v1/jobs/36');
+ await page.reload({waitUntil:'networkidle'});
+ await expect(page.getByText('Demo timeout completed · full refund')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Refund confirmed'})).toBeVisible();
+ await expect(page.getByText('Full escrow refunded to the original buyer wallet.')).toBeVisible();
+ await expect(page.getByText('0.00 USDC',{exact:true})).toHaveCount(2);
+ await page.screenshot({path:'docs/evidence/ui/timeout-refund-390.png',fullPage:true});
+ assert.equal(telemetryRequests,0);assert.deepEqual(pageErrors,[]);
+}finally{await browser.close();}
+const evidence={origin,jobId:'36',pendingView:'ISOLATED_STATUS_FIXTURE_FROM_REAL_JOB',terminalView:'LIVE_TESTNET_JOB',telemetryRequests,pageErrors,screenshot:'docs/evidence/ui/timeout-refund-390.png',passed:true};
+writeFileSync('docs/evidence/ui/demo-timeout-copy.json',JSON.stringify(evidence,null,2)+'\n');
+console.log(JSON.stringify(evidence));

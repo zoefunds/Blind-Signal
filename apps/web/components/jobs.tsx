@@ -198,7 +198,7 @@ export function JobDetail({
       txHash: string | null;
       updatedAt: string | null;
       fresh: boolean;
-    }>(q.data?.data.status === 1 ? `/v1/jobs/${id}/telemetry` : null, 5000),
+    }>(q.data?.data.status === 1 && q.data.data.terms.service_id !== manifest.demoTimeoutServiceId ? `/v1/jobs/${id}/telemetry` : null, 5000),
     receiptQuery = useApi<
       Envelope<{
         transactions: {
@@ -311,7 +311,8 @@ export function JobDetail({
   if (q.error || !q.data)
     return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
   const j = q.data.data,
-    expired = ledgerTime >= Number(j.terms.expires_at);
+    expired = ledgerTime >= Number(j.terms.expires_at),
+    demoTimeout = j.terms.service_id === manifest.demoTimeoutServiceId;
   const report = telemetry.data;
   const reportedStage = report?.stage
     ? ({
@@ -332,7 +333,7 @@ export function JobDetail({
       <PageTitle
         eyebrow={receipt ? "Public proof receipt" : "On-chain query monitor"}
         title={`${receipt ? "Receipt" : "Query"} #${id}`}
-        description={`A ${j.terms.template_id === 1 ? "inventory" : "revenue"} threshold of ${j.terms.threshold}, bound to snapshot v${j.terms.snapshot.data.version}.`}
+        description={`${j.terms.template_id === 1 ? "An inventory" : "A revenue"} threshold of ${j.terms.threshold}, bound to snapshot v${j.terms.snapshot.data.version}.`}
         action={<JobStatus status={j.status} />}
       />
       <div className="split">
@@ -371,18 +372,22 @@ export function JobDetail({
                   true,
                 ],
                 [
-                  "Provider proving",
+                  demoTimeout && j.status !== 2 ? "Demo timeout" : "Provider proving",
                   j.status === 2
                     ? "A valid provider proof was submitted and accepted on-chain."
+                    : demoTimeout
+                      ? "This explicit demo service does not run a provider proof. Its funded escrow remains recoverable after the deadline."
                     : "Private computation runs on the provider’s device. Progress below is provider-reported, not a payment guarantee.",
-                  j.status === 2,
+                  j.status === 2 || (demoTimeout && j.status === 3),
                 ],
                 [
-                  "Verification & settlement",
+                  j.status === 3 ? "Refund confirmed" : demoTimeout ? "Refund availability" : "Verification & settlement",
                   j.status === 2
                     ? "Native proof verification and USDC transfers confirmed atomically."
                     : j.status === 3
                       ? "Deadline passed. Full escrow returned."
+                      : demoTimeout
+                        ? "No proof is expected in this demo scenario. Full escrow can be refunded when the contract deadline passes."
                       : "Waiting for a valid provider-submitted proof.",
                   j.status !== 1,
                 ],
@@ -407,9 +412,12 @@ export function JobDetail({
                     <Pill tone="success">Proof confirmed on-chain</Pill>
                   )}
                   {i === 1 && j.status === 3 && (
-                    <Pill>No proof settled before refund</Pill>
+                    <Pill>{demoTimeout ? "Demo timeout completed · full refund" : "No proof settled before refund"}</Pill>
                   )}
-                  {i === 1 && j.status === 1 && (
+                  {i === 1 && j.status === 1 && demoTimeout && (
+                    <Pill tone="warning">No provider proof is scheduled · refund after expiry</Pill>
+                  )}
+                  {i === 1 && j.status === 1 && !demoTimeout && (
                     <div className="stack" role="status" aria-live="polite">
                       <Pill tone={report?.stage === "PROVIDER_ERROR" || report?.stage === "SETTLEMENT_FAILED" ? "warning" : "neutral"}>
                         {telemetry.isPending
@@ -538,8 +546,8 @@ export function JobDetail({
             </div>
             <Details
               rows={[
-                ["Provider payout", `${money(j.terms.payout)} USDC`],
-                ["Protocol fee", `${money(j.terms.fee)} USDC`],
+                [j.status === 1 ? "Provider payout if settled" : "Provider payout", j.status === 3 ? "0.00 USDC" : `${money(j.terms.payout)} USDC`],
+                [j.status === 1 ? "Protocol fee if settled" : "Protocol fee", j.status === 3 ? "0.00 USDC" : `${money(j.terms.fee)} USDC`],
                 ["Funding source", j.terms.funding.tag],
                 ["Created", time(j.terms.created_at)],
                 ["Expiry", time(j.terms.expires_at)],

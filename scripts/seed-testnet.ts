@@ -35,4 +35,4 @@ for(const spec of specs){
   listings.push({key:spec.key,id:sid.toString(),provider:provider.publicKey(),metadata,metadataCanonical:metadataJson,metadataHash:metadataHash.toString('hex'),scopeCanonical:scopeJson});
   console.log('Registered real service',spec.key,sid.toString());
 }
-json('fixtures/services.json',listings);deployment.publicDemoServiceIds=listings.map((x:any)=>x.id);deployment.readSource=identity('deployer').publicKey();json('deployments/testnet.json',deployment);
+json('fixtures/services.json',listings);deployment.publicDemoServiceIds=listings.map((x:any)=>x.id);deployment.demoTimeoutServiceId=(listings.find((x:any)=>x.key==='timeout') as any)?.id;deployment.readSource=identity('deployer').publicKey();json('deployments/testnet.json',deployment);

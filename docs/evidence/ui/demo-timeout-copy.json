@@ -1,0 +1,10 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "jobId": "36",
+  "pendingView": "ISOLATED_STATUS_FIXTURE_FROM_REAL_JOB",
+  "terminalView": "LIVE_TESTNET_JOB",
+  "telemetryRequests": 0,
+  "pageErrors": [],
+  "screenshot": "docs/evidence/ui/timeout-refund-390.png",
+  "passed": true
+}
