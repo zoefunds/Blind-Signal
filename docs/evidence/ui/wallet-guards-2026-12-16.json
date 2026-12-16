@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-16",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet only",
+  "mode": "isolated Freighter postMessage harness; no extension signature or transaction broadcast",
+  "checks": [
+    "Rejected wallet access leaves connection unapproved and sends no signing request",
+    "Mainnet wallet can inspect service but cannot prepare or sign a purchase",
+    "Futurenet wallet can inspect service but cannot prepare or sign a purchase",
+    "Network switch after connection blocks message signing before challenge"
+  ],
+  "signingRequestsObserved": 0,
+  "combinedUiGate": {
+    "command": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+    "routeViewportPairs": 33,
+    "interactionChecks": 25,
+    "walletGuardChecks": 4,
+    "browserPageErrors": 0,
+    "horizontalOverflows": 0,
+    "exitCode": 0
+  },
+  "remaining": "Installed Freighter extension rejection, wrong-network switching, real wallet signing and insufficient-funds journeys"
+}
