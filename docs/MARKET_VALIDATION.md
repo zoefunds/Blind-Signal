@@ -1,0 +1,9 @@
+# Market validation status
+
+BlindSignal's initial buyer is a procurement team or software agent that needs a binary inventory or revenue threshold answer without receiving the seller's underlying 16 records. A provider could charge for a timely, committed answer; the Testnet prototype demonstrates the proof and payment mechanism. This is a product hypothesis, not evidence of customer demand.
+
+No customer interviews, signed pilots, production usage, revenue or buyer willingness-to-pay data have been recorded. The synthetic demo provider is self-attested; its Testnet settlement volume is an engineering test and must not be presented as commercial traction. The organizer category/rules and competing submissions also remain unverified, as documented in [RESEARCH.md](RESEARCH.md).
+
+The currently implemented demo quote is 0.50 Testnet USDC. The deployed 2% protocol fee allocates 0.01 Testnet USDC to the treasury and 0.49 to the provider after a valid proof; an expired direct job refunds the full 0.50 escrow. These amounts have no cash value on Testnet. [Circuit tests](evidence/circuit-tests.json) measured individual local proving runs from 797 to 1,819 ms in that test environment; [worker job #8](evidence/worker-job-8.json) recorded 9,302 ms from proving start through confirmed settlement. These are prototype observations, not service level promises or a production unit-cost model. XLM network fees, provider compute/hosting, customer support and data-verification costs need measured production estimates before any business case.
+
+The next validation work is to speak with real buyers and providers, with permission to publish anonymized notes, about acceptable query scopes, required data provenance, latency and price. Compare their current paid API or manual diligence workflow with a proof-conditioned purchase. Record rejections and missing requirements alongside interest; do not infer market fit from technical settlement alone.
