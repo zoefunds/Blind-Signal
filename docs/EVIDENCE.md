@@ -1,6 +1,6 @@
 # BlindSignal evidence ledger
 
-Observed on 2026-12-16. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
+Observed on 2026-12-16 and updated 2026-12-17. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
 
 ## Deployed system
 
@@ -48,6 +48,8 @@ The [live UI wallet-bridge run](evidence/ui/live-wallet-bridge.json) exercised t
 | Provider settles NO proof | [2ba0bc6e…11def](https://stellar.expert/explorer/testnet/tx/2ba0bc6e5b4c36b379c23f7f36cef4db10eaf5c6d313f7792b652bea76511def) | 6284258 | Native proof verification and payout |
 
 The [live UI timeout run](evidence/ui/live-refund-bridge.json) then exercised the other browser branch using the same isolated Node-held test key. The frontend funded job #36, displayed and reloaded its funded monitor, waited for the contract expiry, signed `refund_job`, and displayed the terminal refund with both transaction links. The first test process expected a success modal that the refreshed terminal page had already replaced; the corrected replay verified that page and the original hashes without any new job. The official USDC balance returned to its 275,000,000-atomic starting value.
+
+On 2026-12-17, the [provider browser proof run](evidence/ui/live-browser-proof.json) generated a fresh Groth16 proof in a Web Worker from the encrypted local service #7 backup and pinned static artifacts. The deployed UI passed only the public proof to a wallet-sign review; an isolated Node-held Testnet provider key answered the wallet request. Job #38 funded in [3d60e4ef…8774ba](https://stellar.expert/explorer/testnet/tx/3d60e4ef374da4bd5f29a59c478d5560bc96a487930d1ce69d67235f848774ba) (ledger 6288037) and settled in [6a5777e7…58f285](https://stellar.expert/explorer/testnet/tx/6a5777e7edead4cd7e97827dc6fa3502d33d7276a5b8578b1f56897f3758f285) (ledger 6288044). Buyer, provider and treasury official USDC changed by −5,000,000, +4,900,000 and +100,000 atomic units; protocol SAC balance returned to 20,000,000. The test service was deactivated again. This is real browser proof and settlement evidence, not an installed Freighter approval.
 
 | Action | Transaction | Ledger | Result |
 | --- | --- | ---: | --- |

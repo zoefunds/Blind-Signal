@@ -1,0 +1,36 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "serviceId": "7",
+  "jobId": "38",
+  "fundingHash": "3d60e4ef374da4bd5f29a59c478d5560bc96a487930d1ce69d67235f848774ba",
+  "fundingLedger": 6288037,
+  "settlementHash": "6a5777e7edead4cd7e97827dc6fa3502d33d7276a5b8578b1f56897f3758f285",
+  "settlementLedger": 6288044,
+  "answer": true,
+  "proofDigest": "81ce33b6fdf8e5cf7d4896ea3085ccb42da4072587d02a272cee5eacc8596573",
+  "activationHash": "5d07feaabb7b62986df70d206f5befa55ef044bc1e01a76d47feeb75d7babfe7",
+  "deactivationHash": "1411896250ad5b34f2bd65d0395da1bc6b2e628ec7ba6419b5fbc33e8323b545",
+  "balancesBefore": {
+    "buyer": "270000000",
+    "provider": "4900000",
+    "treasury": "2200000",
+    "protocol": "20000000"
+  },
+  "balancesAfter": {
+    "buyer": "265000000",
+    "provider": "9800000",
+    "treasury": "2300000",
+    "protocol": "20000000"
+  },
+  "providerProving": "BROWSER_LOCAL_GROTH16_PINNED_ARTIFACTS",
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_FREIGHTER",
+  "walletRequestTypes": [
+    "REQUEST_PUBLIC_KEY",
+    "REQUEST_NETWORK_DETAILS",
+    "SUBMIT_TRANSACTION"
+  ],
+  "pageErrors": [],
+  "serviceActiveAfter": false,
+  "passed": true
+}

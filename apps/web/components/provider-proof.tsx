@@ -22,12 +22,12 @@ const messages:Record<string,string>={
  LOCAL_PROOF_VERIFICATION_FAILED:'The locally generated proof did not verify. Nothing was submitted.',
 };
 export function ProviderLocalProof({id,onSettled}:{id:string;onSettled:()=>void}){
- const wallet=useWallet(),worker=useRef<Worker|null>(null);
+ const wallet=useWallet(),worker=useRef<Worker|null>(null),pendingReject=useRef<((reason?:unknown)=>void)|null>(null),cancelled=useRef(false);
  const [file,setFile]=useState<File|null>(null),[password,setPassword]=useState(''),[stage,setStage]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState<unknown>(null),[proof,setProof]=useState<Proof|null>(null);
- useEffect(()=>()=>{worker.current?.terminate();worker.current=null;},[]);
+ useEffect(()=>()=>{cancelled.current=true;worker.current?.terminate();worker.current=null;pendingReject.current?.(new Error('LOCAL_PROVING_CANCELLED'));pendingReject.current=null;},[]);
  async function generate(){
   if(!file||!password){setError(new Error('Choose your encrypted backup and enter its local passphrase.'));return;}
-  setBusy(true);setProof(null);setError(null);setStage('Checking the chain job');
+  cancelled.current=false;setBusy(true);setProof(null);setError(null);setStage('Checking the chain job');
   try{
    if(file.size>32768)throw new Error('Encrypted backup is too large.');
    const chain=new BlindSignalClient(manifest);await chain.verifyDeployment();
@@ -36,23 +36,26 @@ export function ProviderLocalProof({id,onSettled}:{id:string;onSettled:()=>void}
    if(job.terms.provider!==wallet.address)throw new Error('Connect the registered provider wallet.');
    if(job.terms.expires_at<=ledger.timestamp)throw new Error('The chain deadline has passed. This job can only be refunded.');
    const backup=await file.text();
+   if(cancelled.current)throw new Error('LOCAL_PROVING_CANCELLED');
    const result=await new Promise<Proof>((resolve,reject)=>{
+    pendingReject.current=reject;
     const next=new Worker(new URL('../lib/prover.worker.ts',import.meta.url),{type:'module'});worker.current=next;
     next.onmessage=(event:MessageEvent<{type:string;stage?:string;code?:string;proofHex?:string;signalsHex?:string[];answer?:boolean}>)=>{
      const data=event.data;
      if(data.type==='STAGE'){setStage(data.stage??'Working locally');return;}
-     next.terminate();worker.current=null;
+     next.terminate();worker.current=null;pendingReject.current=null;
      if(data.type==='ERROR'){reject(new Error(messages[data.code??'']??'Local proving failed. Nothing was submitted.'));return;}
      if(data.type!=='READY'||!data.proofHex||!data.signalsHex||data.signalsHex.length!==8){reject(new Error('Local prover returned an invalid result.'));return;}
      try{const encoded=fromHex(data.proofHex),signals=data.signalsHex.map(fromHex);if(encoded.length!==256||signals.some(s=>s.length!==32))throw new Error('Invalid local proof length');resolve({proof:encoded,signals,answer:data.answer===true});}catch(e){reject(e);}
     };
-    next.onerror=()=>{next.terminate();worker.current=null;reject(new Error('Local proving worker could not run. Nothing was submitted.'));};
+    next.onerror=()=>{next.terminate();worker.current=null;pendingReject.current=null;reject(new Error('Local proving worker could not run. Nothing was submitted.'));};
     next.postMessage({type:'PROVE',backup,password,job:{deploymentId:manifest.deploymentId,serviceId:String(job.terms.service_id),version:String(job.terms.snapshot.data.version),templateId:String(job.terms.template_id),scopeHex:toHex(job.terms.scope_tag),rootHex:toHex(job.terms.snapshot.data.root),contextHex:toHex(job.context),threshold:String(job.terms.threshold)}});
    });
    const fresh=await chain.getJob(BigInt(id));const now=await chain.ledger();
+   if(cancelled.current)throw new Error('LOCAL_PROVING_CANCELLED');
    if(fresh.status!==1||fresh.terms.expires_at<=now.timestamp)throw new Error('The job expired or changed while proving. No transaction was submitted.');
    setProof(result);setPassword('');setFile(null);setStage('Proof verified locally · ready for wallet review');
-  }catch(e){setError(e);setStage('');}finally{setBusy(false);}
+  }catch(e){if(e instanceof Error&&e.message==='LOCAL_PROVING_CANCELLED')setStage('Local proving cancelled. Nothing was submitted.');else {setError(e);setStage('');}}finally{setBusy(false);}
  }
  return <Panel title="Prove and settle locally">
   <Pill tone="proof"><ShieldCheck size={13}/> PRIVATE SNAPSHOT STAYS ON THIS DEVICE</Pill>
@@ -63,7 +66,7 @@ export function ProviderLocalProof({id,onSettled}:{id:string;onSettled:()=>void}
   {!!error&&<ErrorBox error={error}/>}
   <div className="form-actions">
    <Button busy={busy} disabled={!file||password.length<12} onClick={()=>void generate()}><Upload size={16}/> Generate and verify proof</Button>
-   {busy&&<Button className="secondary" onClick={()=>{worker.current?.terminate();worker.current=null;setBusy(false);setStage('Local proving cancelled. Nothing was submitted.');}}>Cancel local proving</Button>}
+   {busy&&<Button className="secondary" onClick={()=>{cancelled.current=true;worker.current?.terminate();worker.current=null;pendingReject.current?.(new Error('LOCAL_PROVING_CANCELLED'));pendingReject.current=null;}}>Cancel local proving</Button>}
   </div>
   {proof&&<div className="stack" style={{marginTop:18}}>
    <p className="notice">Locally verified answer: <strong>{proof.answer?'YES':'NO'}</strong>. Both answers earn the quoted payout only after on-chain verification. Recheck the public job and XLM fee in the wallet review.</p>
