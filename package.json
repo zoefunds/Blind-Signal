@@ -32,6 +32,7 @@
     "typescript": "7.0.2"
   },
   "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
     "zk:build": "node scripts/zk-build.mjs",
     "zk:setup": "node scripts/zk-setup.mjs",
     "zk:test": "node scripts/zk-test.mjs",
@@ -50,6 +51,12 @@
     "indexer:rebuild": "tsx apps/indexer/src/index.ts",
     "verify:deployment": "tsx scripts/verify-deployment.ts",
     "testnet:health": "tsx scripts/testnet-health.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",
+    "test": "pnpm artifacts:verify && pnpm zk:test && pnpm contracts:test",
+    "test:e2e": "pnpm ui:test && pnpm ui:a11y",
+    "build": "pnpm contracts:build && pnpm web:build",
+    "seed:testnet": "tsx scripts/seed-testnet.ts",
+    "smoke:testnet": "tsx scripts/smoke-testnet.ts",
     "api:dev": "tsx apps/api/src/server.ts",
     "dev": "node scripts/run-stack.mjs dev",
     "demo": "node scripts/run-stack.mjs demo",

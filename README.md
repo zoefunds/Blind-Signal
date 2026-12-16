@@ -34,8 +34,7 @@ For a local stack, create a dedicated PostgreSQL database, export its `DATABASE_
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm artifacts:restore
-pnpm artifacts:verify
+pnpm bootstrap
 export DATABASE_URL='postgres://localhost/blindsignal'
 pnpm demo
 ```
@@ -46,11 +45,10 @@ Useful read-only and test commands:
 pnpm verify:deployment
 pnpm testnet:health
 pnpm indexer:rebuild
-pnpm zk:test
-pnpm contracts:test
-pnpm exec tsc --noEmit
-pnpm web:build
-pnpm ui:test
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e            # with the local app running
 ```
 
 Pinned public circuit artifacts are in the [phase 0 release](https://github.com/zoefunds/Blind-Signal/releases/tag/phase0-artifacts-v1). The local provider worker additionally needs the encrypted private demo snapshots and dedicated Testnet account under ignored `private/`. User wallets sign locally; their secret keys never enter the API.

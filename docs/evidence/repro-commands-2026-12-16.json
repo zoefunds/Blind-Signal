@@ -1,0 +1,34 @@
+{
+  "network": "Stellar Testnet",
+  "bootstrap": {
+    "status": "PASS",
+    "node": "v26.0.0",
+    "pnpm": "9.15.9",
+    "rustc": "1.95.0",
+    "cargo": "1.95.0",
+    "artifactHashesVerified": 6
+  },
+  "typecheck": "PASS",
+  "build": {
+    "status": "PASS",
+    "stellarCli": "30.0.1",
+    "protocolWasmSha256": "8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49",
+    "verifierWasmSha256": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+    "hashesMatchDeployedManifest": true,
+    "frontendProductionBuild": "PASS"
+  },
+  "test": {
+    "status": "PASS",
+    "circuitProofChecks": 38,
+    "nativeContractTests": 8
+  },
+  "testE2e": {
+    "status": "PASS",
+    "routeViewportChecks": 33,
+    "interactionChecks": 25,
+    "accessibilityRoutes": 25,
+    "automatedAccessibilityViolations": 0,
+    "browserPageErrors": 0
+  },
+  "environmentRepair": "The local pinned Rust toolchain listed cargo but lacked its binary; removing and reinstalling that component restored cargo 1.95.0 before the successful full build."
+}
