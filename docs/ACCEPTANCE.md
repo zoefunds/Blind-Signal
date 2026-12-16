@@ -40,7 +40,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | A02 | Agent authorized job | PASS | [Agent-signed job and settlement](evidence/agent-autonomy-smoke.json). |
 | A03 | Disallowed service | PASS | [Disallowed-service rejection simulation](evidence/latest-smoke.json); balances checked. |
 | A04 | Over per-job / cumulative cap | NOT RUN | [Live cumulative-cap simulation](evidence/agent-cumulative-cap.json) rejected another 5,000,000-atomic job with contract error #18 while vault #4 retained 5,000,000 atomic available; jobs and vault state stayed unchanged. Per-job cap and competing jobs still need testing. |
-| A05 | Vault insufficient available | NOT RUN | Request job above available balance but below policy cap; verify unchanged vault accounting. |
+| A05 | Vault insufficient available | PASS | [Live Testnet vault #5](evidence/agent-available.json) was created with zero deposit and 10,000,000 atomic gross cap in transaction `e20425285c643c2813d7ab0f68543c3c21c5c954d119293e8410aa535a780f80`. A 5,000,000 atomic job simulation returned contract `Available #19`; vault and job count remained unchanged. |
 | A06 | Agent revoked or expired | NOT RUN | Test expired agent separately and settlement/refund of a funded job after revoke/expiry. |
 | A07 | Agent attempts withdrawal/revocation/deposit as owner | NOT RUN | Agent signs owner-only deposit/revoke/withdraw attempts; assert authorization failure and unchanged state. |
 | A08 | Vault expired-job refund | PASS | [Vault refund with unchanged gross allocation](evidence/smoke-b6e6d34d22-vault-refund.json). |
