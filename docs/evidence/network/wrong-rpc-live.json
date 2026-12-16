@@ -1,0 +1,15 @@
+{
+  "scope": "READ_ONLY_MAINNET_RPC_IDENTITY_CHECK",
+  "mainnetRpc": "https://mainnet.sorobanrpc.com",
+  "observedPassphrase": "Public Global Stellar Network ; September 2015",
+  "observedProtocolVersion": 30,
+  "pinnedTestnetManifestRejectsMainnetRpc": true,
+  "mutation": "refund_job",
+  "buildRejected": "WRONG_NETWORK",
+  "mutateRejected": "WRONG_NETWORK",
+  "accountReads": 0,
+  "simulations": 0,
+  "broadcasts": 0,
+  "signatures": 0,
+  "passed": true
+}
