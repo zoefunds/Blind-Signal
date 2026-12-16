@@ -1,0 +1,56 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "provider": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+  "serviceId": "7",
+  "snapshotVersion": "1",
+  "encryptedBackupRootMatchesChain": true,
+  "active": false,
+  "indexedService": {
+    "id": "7",
+    "latest": "1",
+    "active": false,
+    "metadataTitle": "Browser verified synthetic inventory"
+  },
+  "accountSetup": {
+    "friendbot": {
+      "hash": "9f7dce1384076194cd2a9a8c3c4f81698c7634246af4a6e0f52e477a0e455c58",
+      "ledger": 6284636
+    },
+    "trustline": {
+      "hash": "76a8bd3d0d12f3563da9e7ef488d5422ecf3195f72e52b0ab990548cc8073e0f",
+      "ledger": 6284637
+    }
+  },
+  "transactions": {
+    "register_provider": {
+      "hash": "af4760b517701bdb6495afa36e53af322be470ba933c22ff39f3aec9f89f4c08",
+      "ledger": 6284641
+    },
+    "create_service": {
+      "hash": "b109f45e3f23b6e814496fea5ba528ed9f15941f1793d957631321bec170788f",
+      "ledger": 6284667
+    },
+    "publish_snapshot": {
+      "hash": "a85543d8cce351926fb01b9d59d0cd8d82a794b86a2a747cdcdfdeae5e96f248",
+      "ledger": 6284707
+    },
+    "set_service_active": {
+      "hash": "f8209391d58bc6e64f109818d612a807b4002284b79f847bd9e47562c5a26e37",
+      "ledger": 6284672
+    }
+  },
+  "encryptedBackupStoredLocally": true,
+  "privateInputLeak": false,
+  "privacyProbe": "LOCAL_IMPORT_FOR_UNPUBLISHED_NEXT_VERSION",
+  "pageErrors": [],
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_FREIGHTER",
+  "replayWalletRequestTypes": [
+    "REQUEST_ACCESS",
+    "REQUEST_NETWORK_DETAILS",
+    "REQUEST_PUBLIC_KEY",
+    "REQUEST_ALLOWED_STATUS",
+    "SUBMIT_BLOB"
+  ],
+  "passed": true
+}
