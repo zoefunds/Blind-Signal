@@ -97,6 +97,8 @@ export class BlindSignalClient {
     const sim = await this.server.simulateTransaction(
       await this.transaction(method, args),
     );
+    if (rpc.Api.isSimulationRestore(sim))
+      throw new Error("STORAGE_RESTORE_REQUIRED");
     if (!rpc.Api.isSimulationSuccess(sim))
       throw new Error(`CHAIN_READ_FAILED:${sim.error ?? "restore required"}`);
     return this.abi.spec.funcResToNative(method, sim.result!.retval) as T;
@@ -194,6 +196,8 @@ export class BlindSignalClient {
     await this.verifyDeployment();
     const tx = await this.transaction(method, args, source);
     const sim = await this.server.simulateTransaction(tx);
+    if (rpc.Api.isSimulationRestore(sim))
+      throw new Error("STORAGE_RESTORE_REQUIRED");
     if (!rpc.Api.isSimulationSuccess(sim))
       throw new Error(
         `TX_SIMULATION_FAILED:${sim.error ?? "STORAGE_RESTORE_REQUIRED"}`,

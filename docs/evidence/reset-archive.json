@@ -1,0 +1,32 @@
+{
+  "network": "Stellar Testnet",
+  "database": "isolated local PostgreSQL acceptance database",
+  "wrongNetwork": {
+    "readiness": 503,
+    "writeRejectedBeforeSubmit": true
+  },
+  "mismatchedDeployment": {
+    "readiness": 503,
+    "writeRejectedBeforeSubmit": true
+  },
+  "archivedConfig": {
+    "readiness": 503,
+    "writeRejectedBeforeSubmit": true
+  },
+  "restorePreamble": {
+    "typedError": "STORAGE_RESTORE_REQUIRED",
+    "writeRejectedBeforeSubmit": true
+  },
+  "retentionGap": {
+    "readiness": 503,
+    "coverageGap": true,
+    "rebuiltObjects": 53,
+    "previousEvents": 100,
+    "previousProofBundles": 13,
+    "eventsPreserved": true,
+    "proofBundlesPreserved": true,
+    "latestIndexedLedger": "6280258"
+  },
+  "broadcasts": 0,
+  "passed": true
+}
