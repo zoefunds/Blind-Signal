@@ -18,7 +18,16 @@
     "apiAuthChecksPassed": 14,
     "highOrCriticalDependencyAdvisories": 0,
     "lowDependencyAdvisories": 1,
-    "gitSecretFindings": 0
+    "gitSecretFindings": 0,
+    "freshPostgresTestnetIndex": {
+      "objects": 60,
+      "eventsFirstBatch": 100,
+      "proofBundles": 13,
+      "job1ProofBundlePresent": true,
+      "coverageGap": false,
+      "ledger": 6281113,
+      "databaseRemovedAfterCheck": true
+    }
   },
   "ciStatus": "UNVERIFIED_ON_GITHUB"
 }

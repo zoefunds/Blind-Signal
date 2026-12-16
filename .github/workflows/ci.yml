@@ -31,6 +31,7 @@ jobs:
       DATABASE_URL: postgres://blindsignal:blindsignal-ci-only@127.0.0.1:5432/blindsignal
       TEST_DATABASE_URL: postgres://blindsignal:blindsignal-ci-only@127.0.0.1:5432/blindsignal
       TEST_API_ORIGIN: http://127.0.0.1:3042
+      API_ORIGIN: http://127.0.0.1:3042
       PORT: 3042
     steps:
       - uses: actions/checkout@v7.0.1
