@@ -1,0 +1,14 @@
+{
+  "network": "Stellar Testnet",
+  "stage": "CONFIRMED",
+  "vaultId": "6",
+  "creationHash": "b5fef27f94aecd1e1874d51ea4adeac219c6b2bb39880bfe4255314826f25663",
+  "perJobMaxAtomic": "1000000",
+  "grossCapAtomic": "10000000",
+  "priceAtomic": "5000000",
+  "contractError": "PerJobLimit #17",
+  "jobsBefore": "12",
+  "jobsAfter": "12",
+  "vaultUnchanged": true,
+  "passed": true
+}
