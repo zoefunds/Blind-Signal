@@ -1,0 +1,90 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: blindsignal
+          POSTGRES_PASSWORD: blindsignal-ci-only
+          POSTGRES_DB: blindsignal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U blindsignal -d blindsignal"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://blindsignal:blindsignal-ci-only@127.0.0.1:5432/blindsignal
+      TEST_DATABASE_URL: postgres://blindsignal:blindsignal-ci-only@127.0.0.1:5432/blindsignal
+      TEST_API_ORIGIN: http://127.0.0.1:3042
+      PORT: 3042
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify proving artifacts and TypeScript
+        run: |
+          pnpm artifacts:restore
+          pnpm artifacts:verify
+          pnpm exec tsc --noEmit -p tsconfig.json
+      - name: Test zero-knowledge circuits
+        run: pnpm zk:test
+      - name: Test native contracts
+        run: cargo +stable test --manifest-path contracts/Cargo.toml --locked
+      - name: Check production dependencies
+        run: pnpm audit --prod --audit-level high
+      - name: Build frontend
+        run: pnpm web:build
+      - name: Migrate and index public Testnet data
+        run: |
+          pnpm db:migrate
+          pnpm db:seed-metadata
+          pnpm indexer:once
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test API auth and browser journeys
+        run: |
+          set -euo pipefail
+          pnpm api:dev > /tmp/blindsignal-ci-api.log 2>&1 &
+          api_pid=$!
+          pnpm --filter @blindsignal/web start > /tmp/blindsignal-ci-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3042/healthz >/dev/null 2>&1 && curl -fsS http://127.0.0.1:3000/ >/dev/null 2>&1; then break; fi
+            if [ "$attempt" -eq 60 ]; then echo 'Local API or web server did not start'; exit 1; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3042/healthz >/dev/null
+          curl -fsS http://127.0.0.1:3000/ >/dev/null
+          node --import=tsx tests/api/auth.mjs
+          pnpm ui:test
+          pnpm ui:a11y
+      - name: Show server logs on failure
+        if: failure()
+        run: |
+          tail -n 100 /tmp/blindsignal-ci-api.log 2>/dev/null || true
+          tail -n 100 /tmp/blindsignal-ci-web.log 2>/dev/null || true
