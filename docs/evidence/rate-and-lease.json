@@ -1,0 +1,14 @@
+{
+  "database": "isolated local PostgreSQL acceptance database",
+  "generalRequests": 181,
+  "generalAllowed": 180,
+  "generalRejected": 1,
+  "authRequests": 16,
+  "authValidationResponses": 15,
+  "authRateRejected": 1,
+  "concurrentProviderReservations": 12,
+  "reservationsAccepted": 1,
+  "recordsStored": 1,
+  "cleanup": "test reservation and rate buckets deleted",
+  "passed": true
+}
