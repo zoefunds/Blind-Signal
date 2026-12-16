@@ -30,10 +30,22 @@ The verifier uses a single-operator Testnet-only setup and has not been independ
 
 ## Development
 
+For a local stack, create a dedicated PostgreSQL database, export its `DATABASE_URL` (see [`.env.example`](.env.example)), then run `pnpm demo`. That single command migrates the database, imports verified public metadata, builds the frontend, and starts the API, frontend and Testnet indexer. It does not start a provider signer; use the separate encrypted provider setup for that role. `pnpm dev` starts the same stack with Next.js development mode. `API_PORT` and `WEB_PORT` can change the local ports; remote databases require an explicit `BLINDSIGNAL_ALLOW_REMOTE_DB=1` because startup runs migrations.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm artifacts:restore
 pnpm artifacts:verify
+export DATABASE_URL='postgres://localhost/blindsignal'
+pnpm demo
+```
+
+Useful read-only and test commands:
+
+```sh
+pnpm verify:deployment
+pnpm testnet:health
+pnpm indexer:rebuild
 pnpm zk:test
 pnpm contracts:test
 pnpm exec tsc --noEmit
@@ -43,7 +55,7 @@ pnpm ui:test
 
 Pinned public circuit artifacts are in the [phase 0 release](https://github.com/zoefunds/Blind-Signal/releases/tag/phase0-artifacts-v1). The local provider worker additionally needs the encrypted private demo snapshots and dedicated Testnet account under ignored `private/`. User wallets sign locally; their secret keys never enter the API.
 
-Set `DATABASE_URL` to a PostgreSQL database, run `pnpm db:migrate`, `pnpm db:seed-metadata`, and `pnpm indexer:once`. Run `pnpm api:dev` and `pnpm web:dev` for a local app. The deployed API and web projects use Vercel; Neon stores only public chain read models and wallet sessions. A separate Vercel Daemon runs the synthetic provider and refreshes the protected index endpoint every 60 seconds. Its signing key and private snapshots belong only to that provider project. The five-minute GitHub schedule failed its first dispatch before a runner started; a daily Vercel cron is backup.
+The deployed API and web projects use Vercel; Neon stores only public chain read models and wallet sessions. A separate Vercel Daemon runs the synthetic provider and refreshes the protected index endpoint every 60 seconds. Its signing key and private snapshots belong only to that provider project. GitHub Actions currently fails before assigning a runner; the provider interval remains the active index trigger and a daily Vercel cron is backup.
 
 `pnpm provider:run --watch`, `pnpm agent:run --vault <id> --objective inventory [--run-id unique_id]`, and `pnpm mcp:stdio` run local services with dedicated encrypted Testnet identities. The agent stores the signed transaction hash under ignored `private/agent-runs/` before broadcast; repeating a run ID reconciles that hash rather than creating another job. Use a new run ID only for a separate authorized objective. A leftover `.lock` directory after a crash requires operator inspection of the saved hash and chain state before removal. The MCP server is read-only by default; its `agent_purchase` tool requires `BLINDSIGNAL_MCP_AGENT=local-testnet-agent`, an explicit stable `runId`, and an on-chain policy-compliant vault. MCP signed hashes are saved under ignored `private/mcp-runs/` before broadcast; repeat calls reconcile rather than respend.
 

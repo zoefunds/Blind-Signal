@@ -1,0 +1,44 @@
+{
+  "mode": "demo",
+  "network": "Stellar Testnet",
+  "database": "isolated local PostgreSQL database; removed after test",
+  "ports": {"web": 3050, "api": 3051},
+  "commands": [
+    "DATABASE_URL=postgres://macbook@localhost/blindsignal_stack_probe API_PORT=3051 WEB_PORT=3050 pnpm demo",
+    "pnpm verify:deployment",
+    "pnpm testnet:health"
+  ],
+  "startup": {
+    "migration": "PASS",
+    "publicMetadataImport": "PASS",
+    "productionWebBuild": "PASS",
+    "webHomeHttp": 200,
+    "webMarketplaceHttp": 200,
+    "webReceiptHttp": 200,
+    "apiHealthHttp": 200,
+    "proxiedConfigHttp": 200,
+    "indexedObjects": 60,
+    "indexedEventsFirstBatch": 100,
+    "publicProofBundles": 13,
+    "activeServicesFromProxiedApi": 3,
+    "coverageGap": false,
+    "asOfLedger": 6281215,
+    "cleanShutdownReleasedBothPorts": true
+  },
+  "guardChecks": {
+    "missingDatabaseUrlRejected": true,
+    "remoteDatabaseWithoutExplicitOverrideRejected": true,
+    "duplicateApiAndWebPortRejected": true
+  },
+  "liveDeploymentCheck": {
+    "protocolId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+    "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+    "ledger": 6281252,
+    "jobs": 32,
+    "services": 6,
+    "vaults": 9,
+    "availableAtomicUsdc": "20000000",
+    "pendingAtomicUsdc": "0"
+  },
+  "hostedHealth": {"httpStatus":200,"ready":true,"indexLagLedgers":6,"coverageGap":false}
+}
