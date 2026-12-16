@@ -1,0 +1,21 @@
+{
+  "originalPrice": "5000000",
+  "fundingHash": "81ca1eda9a0e13ee3d2e07212cd002d94302edde99d7becd95829b4fe5dd4549",
+  "stage": "REFUNDED",
+  "jobId": "17",
+  "priceHash": "2c6089f4986331f329a142c36c52634104eb469f353191ab02aeef039cf24623",
+  "snapshotHash": "74e75058502907302d81d565b6fccf822b53fa4e119a17cb042da40110da9ffd",
+  "priceRejection": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #6)",
+  "snapshotRejection": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #6)",
+  "oldSnapshotVersion": "2",
+  "newSnapshotVersion": "3",
+  "oldPrice": "5000000",
+  "newPrice": "5000001",
+  "oldRoot": "0f390cb00c929a436006700d98b2984e58ddd9ddb75842eacbf0f2a4a32b84e2",
+  "newRoot": "218e0ba42c9cad70fcbe0e03c9101d6262de73422163e5039d721ebdc5b5e705",
+  "jobTermsUnchanged": true,
+  "restoreHash": "d7cf99d88788bdc52e3c00e93df32afb3fc1b807d7830940441b4316bf0c6312",
+  "refundHash": "97a121b3fe11c399a2daaa6c7edbfc49266f5b610d1031a03459da077e1d278c",
+  "network": "Stellar Testnet",
+  "passed": true
+}
