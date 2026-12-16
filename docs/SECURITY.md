@@ -31,7 +31,7 @@ BlindSignal is a Stellar Testnet application. Its single-operator Groth16 setup 
 
 `pnpm audit --audit-level high` and `pnpm audit --prod --audit-level moderate` passed after pinning patched `ws@8.23.0` and `semver@7.8.6` transitive versions. The remaining low-severity `elliptic@6.6.1` advisory enters through circomlibjs → ethers 5; the advisory lists no patched version. Its affected ECDSA primitive is not used for BlindSignal's Stellar transaction signing, which uses Ed25519, but the dependency remains in the local proving/commitment toolchain. See [dependency audit evidence](evidence/dependency-audit.json).
 
-This scan is one control, not proof that all secrets are absent. Before making the repository public, inspect history, archive contents and deployment environment boundaries again. Any exposed key must be rotated; deleting it from the current tree does not remove history.
+This scan is one control, not proof that all secrets are absent. Before the repository was made public, tracked and historical filenames and proving archive entries were inspected; no private wallet, witness or snapshot files appeared. Deployment environment values remain outside Git. Any exposed key must be rotated; deleting it from the current tree does not remove history.
 
 ## Incident and recovery actions
 

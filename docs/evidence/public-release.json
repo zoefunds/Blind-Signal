@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-16",
+  "repository": "https://github.com/zoefunds/Blind-Signal",
+  "visibility": "PUBLIC",
+  "historyScan": {"tool":"gitleaks 8.30.1","commits":26,"result":"no leaks found"},
+  "trackedOrHistoricalPrivateFilenames": 0,
+  "provingArchiveEntries": ["threshold_sum_v1.r1cs","threshold_sum_v1.sym","threshold_sum_v1_js/threshold_sum_v1.wasm","pot.ptau","threshold.zkey","verification_key.json"],
+  "pinnedArtifactHashesVerified": 6,
+  "liveDeployment": {
+    "network": "Stellar Testnet",
+    "ledger": 6273064,
+    "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+    "protocolId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+    "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+    "asset": {"code":"USDC","issuer":"GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5","sac":"CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA","decimals":7},
+    "verified": true
+  },
+  "publicLinkStatuses": {"source":200,"newIssue":200,"evidence":200}
+}

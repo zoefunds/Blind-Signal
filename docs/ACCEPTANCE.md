@@ -64,7 +64,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | D01 | SDK CLI purchase/receipt verification | PASS | [SDK-funded job #8](evidence/sdk-worker-smoke.json) and [hosted provider job #9](evidence/hosted-provider-smoke.json). |
 | D02 | MCP discovery/read/mutation | NOT RUN | Use MCP client to discover/read, invoke constrained mutation, and reject malformed tool request. |
 | O01 | Fresh clone and documented start | NOT RUN | Clone into a clean directory, install pinned versions, migrate fresh DB and run documented demo. |
-| O02 | Deploy and manifest | NOT RUN | Re-read chain IDs and scan complete Git history for secrets before making repository public. |
+| O02 | Deploy and manifest | PASS | [Public release evidence](evidence/public-release.json): exact Testnet asset/contracts verified at ledger 6273064, all six artifact hashes checked, 26-commit Gitleaks scan clear, public repository and source/evidence links HTTP 200. |
 | O03 | Security scan and final test run | NOT RUN | Run secret/dependency/license scan and full CI matrix; document all P0/P1 findings. |
 
 ## Manual wallet checkpoint
@@ -73,4 +73,4 @@ The live frontend connected the dedicated buyer Testnet address in Chrome and op
 
 ## Gate summary
 
-The full BUILD.md gate remains open. In particular, manual browser signing, remaining negative contract cases, indexer failure modes, complete UI interaction coverage, clean-clone reproducibility, security scan and public repository/submission are not yet proven.
+The full BUILD.md gate remains open. In particular, manual browser signing, remaining negative contract cases, indexer failure modes, complete UI interaction coverage, clean-clone reproducibility, full CI/security review and hackathon submission are not yet proven. The repository and live site are public.
