@@ -1,0 +1,6 @@
+# Exact historical findings verified as public SHA-256 digests of proving artifacts.
+# Do not replace these with path-wide or generic regex exclusions.
+e347c381f33c037f2141f7d2d3aad6fbc9ca040f:deployments/testnet.json:generic-api-key:28
+e347c381f33c037f2141f7d2d3aad6fbc9ca040f:deployments/testnet.json:generic-api-key:29
+23efbf785d9a09a3d0cbce4706ab80e33baec764:circuits/artifacts.manifest.json:generic-api-key:9
+23efbf785d9a09a3d0cbce4706ab80e33baec764:circuits/artifacts.manifest.json:generic-api-key:10

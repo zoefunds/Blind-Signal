@@ -1,0 +1,42 @@
+# Testnet security model and operator actions
+
+BlindSignal is a Stellar Testnet application. Its single-operator Groth16 setup and contracts have not received an independent audit. Test USDC has no monetary value. The proof proves a bounded threshold computation over a registered commitment; it does not prove that the provider's records are authentic or complete.
+
+## Trust boundaries
+
+| Boundary | Authority | Current control | Remaining risk |
+|---|---|---|---|
+| Buyer and owner wallet | Direct jobs, vault creation/deposit/revoke/withdraw | Freighter signs exact Testnet transactions in browser; SDK checks signed transaction hash. API has no user signing key. | Manual extension transaction flow and network-switch cases still need acceptance evidence. |
+| Provider | Private values, salt, snapshot, proof and settlement signature | Local encrypted backups; isolated Vercel daemon receives only synthetic provider secrets as runtime environment variables. Core contract requires registered provider auth. | Provider can fabricate or omit source records; hosted environment/key compromise can sign only as that provider. |
+| Agent | One-job decision and job signature | Separate local encrypted key; contract allowlist, per-job cap, lifetime gross cap, expiry and revoke; run ID saves hash before broadcast. | Local host compromise exposes agent key; stale lock needs inspected recovery. |
+| Public API and Postgres | Read model, sessions, metadata and indexing | No platform money signer; one-time signed challenge, HttpOnly cookie, CSRF/origin checks, indexed chain provenance, protected index endpoint. | Full auth expiry, XSS, rate-limit and outage tests remain open. API/read model can lag or be compromised; fresh writes use RPC simulation and contract auth. |
+| RPC and Stellar ledger | Final proof verification, escrow and payout | Exact Testnet passphrase, immutable verifier and fixed Circle USDC SAC; chain receipts and balances are independently readable. | RPC availability, issuer freeze/clawback, TTL archive and Testnet reset can interrupt service. |
+
+## Privacy and disclosure
+
+- Proof generation uses 16 private values and a per-snapshot salt. A successful proof, public answer, job terms, addresses, amounts and transaction hashes are intentionally public. Repeated approved thresholds or snapshots can narrow the underlying total. Tier bounds are a release policy, not differential privacy or protection against coordinated queries.
+- The hosted provider accepts only the two synthetic demo services and known snapshot versions. It does not receive visitor uploads. The public API stores no raw private records, salt, witness or provider key.
+- `private/` is ignored by Git, Docker and Vercel uploads. The dedicated provider project stores its synthetic key and snapshots as sensitive environment variables; the public API and frontend projects do not receive them. The proving archive committed to Git contains circuit artifacts, not private witness or setup toxic waste.
+- Browser snapshot processing occurs locally. Imported data and encrypted backups are not uploaded by that component. A future cross-site scripting flaw in the provider UI could still read local input; strict CSP and a sentinel egress test remain open acceptance work.
+
+## Transaction safety
+
+- Only contract state is financial authority. The UI, SDK, worker and agent must keep an unresolved transaction hash and reconcile it before a new money action. The hosted provider writes the signed settlement hash to Postgres before broadcast; the local agent writes it to an owner-controlled file before broadcast. A `NOT_FOUND` RPC response remains unresolved.
+- The contract pins the verifier, Testnet Circle asset and payout destinations. Direct and agent jobs bind the snapshot version/root and terms at funding. Valid YES and NO proofs both settle; after expiry, refund returns escrow to the original buyer or vault.
+- Pending, submitted and provider-reported stages are never labelled on-chain confirmed. Independent receipts include the actual proof digest and transaction links.
+
+## Secret scan and exceptions
+
+`gitleaks git --redact=100 --gitleaks-ignore-path .gitleaksignore .` scanned all 18 commits on 2026-12-16 and reported no remaining findings. Four original `generic-api-key` detections were inspected as public SHA-256 digests of `threshold.zkey` and `verification_key.json` in the deployment/artifact manifests. `.gitleaksignore` suppresses only those exact historical fingerprints, not whole paths or future secrets. The private redacted report is retained under ignored `private/`.
+
+This scan is one control, not proof that all secrets are absent. Before making the repository public, inspect history, archive contents and deployment environment boundaries again. Any exposed key must be rotated; deleting it from the current tree does not remove history.
+
+## Incident and recovery actions
+
+1. **Suspected provider key exposure:** stop the provider daemon, preserve public transaction hashes and logs, inspect outstanding funded jobs, rotate the synthetic provider identity where protocol rules permit, and publish a dated incident note. Existing jobs remain bound to the registered provider and may need expiry refunds.
+2. **Agent key exposure:** owner revokes the vault on-chain, then withdraws only available balance. Already funded jobs can settle or refund. Create a new vault and agent identity for future work.
+3. **Indexer outage:** keep catalog reads labelled with their indexed ledger/time, use direct RPC for fresh job state and writes, restore the protected index loop from its cursor, compare event IDs/totals before treating it as caught up.
+4. **Testnet reset or archive:** stop signing; verify network and deployed contract state. On reset, generate a new deployment manifest and rerun setup/smoke rather than presenting old receipts as live. For archive, restore the exact stored entry using supported Stellar tooling, re-read state and balances, then reconcile the original transaction hash before retrying.
+5. **Verifier or accounting flaw:** stop new demo purchases, retain evidence, allow safe expiry refunds where possible, disclose the issue and deploy a new immutable verifier/protocol. Never silently reinterpret old proof receipts.
+
+The [acceptance matrix](ACCEPTANCE.md) identifies missing negative, concurrency, browser and recovery tests. Until those pass, this project must not be described as audited or mainnet ready.

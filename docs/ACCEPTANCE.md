@@ -1,0 +1,76 @@
+# Mandatory acceptance matrix
+
+Status is based on current evidence, not implementation intent. `PASS` means the whole stated scenario has evidence; `NOT RUN` can include partial implementation. Negative RPC simulations are identified as simulations. Money checks require chain state and balances, not a success toast.
+
+| ID | Scenario | Status | Evidence or required check |
+|---|---|---|---|
+| N01 | RPC `getNetwork` + manifest | PASS | [Network check](evidence/network-settings.json); [deployment manifest](../deployments/testnet.json); [verifier deployment](evidence/verifier-deployment.json). |
+| N02 | Mainnet/futurenet wallet or RPC | NOT RUN | Switch Freighter to Mainnet/Futurenet; attempt each write and assert no signature submission. Repeat against wrong RPC. |
+| N03 | Unfunded account | PASS | [Dedicated account setup](evidence/accounts.json) used Friendbot for Testnet XLM; no USDC claim. |
+| N04 | USDC trustline absent | NOT RUN | Use an installed Freighter account without the trustline; sign changeTrust, then refresh Horizon balance and test Circle guidance. |
+| N05 | Spoofed asset/same symbol | NOT RUN | Submit spoofed USDC issuer/symbol calls in simulation; compare token and escrow balances before/after. |
+| Z01 | Inventory true/false/equality | PASS | [Circuit vectors](evidence/circuit-tests.json) and [live verifier simulations](evidence/live-verifier-tests.json): YES, NO, equality. |
+| Z02 | Revenue true/false | PASS | [Circuit vectors](evidence/circuit-tests.json) and [live verifier simulations](evidence/live-verifier-tests.json): revenue YES/NO. |
+| Z03 | Every slot/range | PASS | [38 circuit checks](evidence/circuit-tests.json): every slot, negative/overflow, zero and maximum. |
+| Z04 | Root mismatch or modified slot/salt | PASS | [Circuit checks](evidence/circuit-tests.json): all slot changes and salt change reject. |
+| Z05 | Changed public threshold/answer/root/context/template/version/scope | PASS | [Circuit checks](evidence/circuit-tests.json) and [8 changed-signal RPC simulations](evidence/live-verifier-tests.json). |
+| Z06 | Wrong circuit VK/proof bytes/point format/noncanonical scalar | NOT RUN | Test wrong VK, malformed proof length/points and noncanonical scalars on the deployed core; compare balances. |
+| Z07 | Off-chain & on-chain encoding | PASS | [Pinned public signal order](../circuits/artifacts.manifest.json); [real verifier proof](evidence/verifier-valid-proof.json) and [settlement](evidence/spike-settlement-balances.json). |
+| Z08 | Cross-job/cross-deployment replay | PASS | [Core smoke](evidence/latest-smoke.json) replay rejection simulation; no second payout. |
+| Z09 | Live verification resource budget | PASS | [Live verifier resource results](evidence/live-verifier-tests.json) and [confirmed settlement](evidence/spike-settlement-balances.json). |
+| Z10 | Privacy sentinel | NOT RUN | Capture public API/RPC/network/log payloads for a sentinel witness; scan for each private field and key. |
+| R01 | Provider/service registration | PASS | [Provider registration](evidence/seed-provider.json) and [service registration](evidence/seed-inventory-service.json); on-chain metadata hash. |
+| R02 | Nonowner update/publish | NOT RUN | Simulate nonowner provider/service updates and compare service/snapshot state. |
+| R03 | Snapshot version increment / future or stale timestamp | NOT RUN | Try future/stale/incorrect version snapshots; verify version monotonicity and rejection. |
+| R04 | Updated price/latest snapshot after quote | NOT RUN | Quote, then change price/snapshot; old quote must fail while a preexisting funded job keeps original terms. |
+| R05 | Service deactivated | NOT RUN | Deactivate service; reject new job and settle/refund an older funded job. |
+| E01 | Direct purchase 0.50 USDC | PASS | [Full protocol smoke](evidence/latest-smoke.json) and [funding transaction](evidence/smoke-b6e6d34d22-inventory-yes-fund.json). |
+| E02 | Valid YES settlement | PASS | [YES settlement and balances](evidence/smoke-b6e6d34d22-inventory-yes-settle.json). |
+| E03 | Valid NO settlement | PASS | [NO settlement](evidence/smoke-b6e6d34d22-inventory-no-settle.json); same payout split. |
+| E04 | Invalid/tampered proof | PASS | [Invalid-proof simulation](evidence/latest-smoke.json); funded state and balances checked in smoke. Simulation, not a failed ledger transaction. |
+| E05 | Unauthorized settlement | NOT RUN | Simulate settlement by a different signer with a valid proof; compare job and USDC balances. |
+| E06 | Replay same settled job | PASS | [Replay rejection simulation](evidence/latest-smoke.json); no second payout. |
+| E07 | Early refund | PASS | [Early-refund rejection simulation](evidence/latest-smoke.json). |
+| E08 | Expired direct job | PASS | [Expired direct refund](evidence/smoke-b6e6d34d22-refund.json). |
+| E09 | Refund vs settle boundary race | NOT RUN | Submit settlement/refund at deadline from separate signers; confirm exactly one terminal result. |
+| E10 | Failed SAC transfer/trustline | NOT RUN | Remove/freeze relevant trustline in isolated test accounts; show atomic rollback and eventual recovery. |
+| E11 | Rounding, zero/negative/overflow | NOT RUN | Exercise zero, negative, overflowing amounts and fee rounding against contract; compare accounting. |
+| E12 | Accounting invariant | NOT RUN | Run property/concurrent operation sequences and assert liabilities never exceed contract SAC balance. |
+| A01 | Owner creates vault/deposits | PASS | [Owner vault creation](evidence/agent-vault-smoke.json) and [chain accounting](evidence/agent-autonomy-smoke.json). |
+| A02 | Agent authorized job | PASS | [Agent-signed job and settlement](evidence/agent-autonomy-smoke.json). |
+| A03 | Disallowed service | PASS | [Disallowed-service rejection simulation](evidence/latest-smoke.json); balances checked. |
+| A04 | Over per-job / cumulative cap | NOT RUN | Test both per-job and cumulative gross cap, including two competing agent jobs; compare state. |
+| A05 | Vault insufficient available | NOT RUN | Request job above available balance but below policy cap; verify unchanged vault accounting. |
+| A06 | Agent revoked or expired | NOT RUN | Test expired agent separately and settlement/refund of a funded job after revoke/expiry. |
+| A07 | Agent attempts withdrawal/revocation/deposit as owner | NOT RUN | Agent signs owner-only deposit/revoke/withdraw attempts; assert authorization failure and unchanged state. |
+| A08 | Vault expired-job refund | PASS | [Vault refund with unchanged gross allocation](evidence/smoke-b6e6d34d22-vault-refund.json). |
+| A09 | Owner withdraw after revoke/expiry | PASS | [Owner withdrawal after revoke](evidence/smoke-b6e6d34d22-withdraw.json). |
+| A10 | Deterministic agent end-to-end | PASS | [Deterministic agent trace](evidence/agent-run-b3975335e78d5b91.json) and [independent verification](evidence/agent-autonomy-smoke.json). |
+| A11 | Agent prompt injection or malformed tool request | NOT RUN | Send malformed/injected MCP tool arguments and verify no extra signing/spending. |
+| B01 | Auth nonce replay/expired/altered | NOT RUN | Add expired/altered nonce and wrong-domain/address tests to existing replay/CSRF integration. |
+| B02 | Metadata XSS/oversize | NOT RUN | Submit script/HTML and oversized metadata; check canonical hash and rendered escaping. |
+| B03 | Event replay/cursor restart | NOT RUN | Restart indexer from saved cursor and replay events; assert unchanged unique events, totals, receipts. |
+| B04 | Index stale/RPC outage | NOT RUN | Stop indexer and break RPC in an isolated run; verify stale labels and safe write failure. |
+| B05 | Pending/duplicate/ambiguous submission | NOT RUN | Test NOT_FOUND/timeout signed hashes and restart under same run ID; assert no new broadcast. |
+| B06 | Network reset/storage archive | NOT RUN | Simulate reset/archive in isolated environment; verify fail-closed recovery procedure. |
+| B07 | API invalid args/unauthorized run | NOT RUN | Fuzz API schema and unauthorized run-control routes; assert typed errors and no mutation. |
+| B08 | Demo rate limit/concurrency | NOT RUN | Load-test demo requests and concurrent provider jobs; verify caps, lease and no unrestricted signing. |
+| U01 | All routes, all buttons | NOT RUN | Exercise every CTA/form/filter/modal/navigation route in deployed browser; audit dead controls. |
+| U02 | Wallet reject/wrong network/insufficient funds | NOT RUN | Reject Freighter sign, switch network, and use low-balance account; verify actionable errors. |
+| U03 | Full buyer/provider journey | NOT RUN | Complete provider registration and buyer purchase through installed Freighter, then receipt. Message-sign prompt awaits user. |
+| U04 | Mobile and accessibility | NOT RUN | Run keyboard/focus/contrast audit plus 360px route matrix; existing no-overflow tests are partial. |
+| U05 | Reload mid-job and reconnect | NOT RUN | Reload at funded and pending stages; reconnect wallet and verify persisted hash/state without resubmission. |
+| U06 | Verified proof receipt | PASS | [Live proof receipt](https://blind-signal.vercel.app/receipts/10) and [browser independent verification](evidence/ui/interactions.json). |
+| D01 | SDK CLI purchase/receipt verification | PASS | [SDK-funded job #8](evidence/sdk-worker-smoke.json) and [hosted provider job #9](evidence/hosted-provider-smoke.json). |
+| D02 | MCP discovery/read/mutation | NOT RUN | Use MCP client to discover/read, invoke constrained mutation, and reject malformed tool request. |
+| O01 | Fresh clone and documented start | NOT RUN | Clone into a clean directory, install pinned versions, migrate fresh DB and run documented demo. |
+| O02 | Deploy and manifest | NOT RUN | Re-read chain IDs and scan complete Git history for secrets before making repository public. |
+| O03 | Security scan and final test run | NOT RUN | Run secret/dependency/license scan and full CI matrix; document all P0/P1 findings. |
+
+## Manual wallet checkpoint
+
+The live frontend connected the dedicated buyer Testnet address in Chrome and opened a real Freighter-compatible message-sign request. The browser automation security policy forbids control of extension pages. User approval of that popup is required before recording browser message signing, trustline signing, or purchase signing as `PASS`. No seed phrase or private key should be entered into BlindSignal.
+
+## Gate summary
+
+The full BUILD.md gate remains open. In particular, manual browser signing, remaining negative contract cases, indexer failure modes, complete UI interaction coverage, clean-clone reproducibility, security scan and public repository/submission are not yet proven.

@@ -1,6 +1,6 @@
 # BlindSignal — Buy answers. Not data.
 
-[Live Stellar Testnet app](https://blind-signal.vercel.app/) · [Public API](https://blind-signal-api.vercel.app/v1/config) · [Source repository (currently private)](https://github.com/zoefunds/Blind-Signal) · [Progress and limitations](PROGRESS.md)
+[Live Stellar Testnet app](https://blind-signal.vercel.app/) · [Public API](https://blind-signal-api.vercel.app/v1/config) · [Source repository (currently private)](https://github.com/zoefunds/Blind-Signal) · [Progress](PROGRESS.md) · [Acceptance matrix](docs/ACCEPTANCE.md) · [Security model](docs/SECURITY.md)
 
 BlindSignal sells fixed inventory and revenue threshold answers backed by real Groth16 proofs. A provider proves locally against a committed 16-slot snapshot. The Stellar Testnet contract verifies the proof before atomic settlement in official Circle test USDC. Both YES and NO are billable. Unsettled jobs can be fully refunded after expiry. Test assets have no monetary value.
 
