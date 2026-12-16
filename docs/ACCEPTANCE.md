@@ -63,7 +63,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | U06 | Verified proof receipt | PASS | [Live proof receipt](https://blind-signal.vercel.app/receipts/10) and [browser independent verification](evidence/ui/interactions.json). |
 | D01 | SDK CLI purchase/receipt verification | PASS | [SDK-funded job #8](evidence/sdk-worker-smoke.json) and [hosted provider job #9](evidence/hosted-provider-smoke.json). |
 | D02 | MCP discovery/read/mutation | NOT RUN | Use MCP client to discover/read, invoke constrained mutation, and reject malformed tool request. |
-| O01 | Fresh clone and documented start | NOT RUN | Clone into a clean directory, install pinned versions, migrate fresh DB and run documented demo. |
+| O01 | Fresh clone and documented start | PASS | [Public clean-clone test](evidence/clean-clone.json): frozen install, pinned artifact restore/verification, fresh DB migration/seed/index of 37 real Testnet events, TypeScript, 38 proof checks, 6 contract tests, production web build, local demo/receipt browser routes. Host Rust toolchain workaround documented. |
 | O02 | Deploy and manifest | PASS | [Public release evidence](evidence/public-release.json): exact Testnet asset/contracts verified at ledger 6273064, all six artifact hashes checked, 26-commit Gitleaks scan clear, public repository and source/evidence links HTTP 200. |
 | O03 | Security scan and final test run | NOT RUN | Run secret/dependency/license scan and full CI matrix; document all P0/P1 findings. |
 

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-16",
+  "source": "public unauthenticated HTTPS clone",
+  "commit": "697efda68c53e895fe43fc3f489546f2e897ffa7",
+  "freshDatabase": "isolated local PostgreSQL acceptance database",
+  "checks": {
+    "pnpm install --frozen-lockfile": "PASS",
+    "pnpm artifacts:restore": "PASS; pinned archive hash and all files verified",
+    "pnpm artifacts:verify": "PASS; 6 hashes",
+    "pnpm db:migrate": "PASS",
+    "pnpm db:seed-metadata": "PASS; 3 public metadata records",
+    "pnpm indexer:once": "PASS; 23 objects, 37 Testnet events, 8 proof bundles, no coverage gap, ledger 6273129",
+    "pnpm exec tsc --noEmit": "PASS",
+    "pnpm zk:test": "PASS; 38 actual circuit and proof checks",
+    "pnpm web:build": "PASS; 21 static pages plus dynamic routes",
+    "RUSTUP_TOOLCHAIN=stable pnpm contracts:test": "PASS; 5 protocol tests and 1 real verifier test"
+  },
+  "localBrowser": {"origin":"http://localhost:3100","routes":["/","/marketplace","/demo","/receipts/10"],"statuses":[200,200,200,200],"horizontalOverflow":false,"pageErrors":0},
+  "rustToolchainNote": "The host's pinned 1.95.0 toolchain reported cargo component installed but its cargo binary was absent. The installed stable toolchain supplied rustc and cargo 1.95.0; the project code and lockfile did not change.",
+  "passed": true
+}
