@@ -1,0 +1,61 @@
+{
+  "stage": "REFUNDED",
+  "fundingHash": "8c802bd5114a82a2c15c0d5b12979400c23a496184e7dcf5be9a076517131675",
+  "jobId": "16",
+  "refundHash": "f7d006e34b2190a1b2fb0211a0bbee42c8fccf7439b5099ac30058d89cc7d13b",
+  "alternateVkHash": "a7a8b009ea304be6c9ab204d5a60dee85c7e17b9d71e0f7349c37c3e03ad0962",
+  "positiveControl": true,
+  "checks": [
+    {
+      "name": "alternate-valid-VK",
+      "accepted": false,
+      "error": "HostError: Error(Contract, #12)"
+    },
+    {
+      "name": "modified-proof-byte",
+      "accepted": false,
+      "error": "HostError: Error(Crypto, InvalidInput)"
+    },
+    {
+      "name": "malformed-curve-point",
+      "accepted": false,
+      "error": "HostError: Error(Crypto, InvalidInput)"
+    },
+    {
+      "name": "wrong-G2-limb-order",
+      "accepted": false,
+      "error": "HostError: Error(Crypto, InvalidInput)"
+    },
+    {
+      "name": "noncanonical-scalar",
+      "accepted": false,
+      "error": "HostError: Error(Contract, #13)"
+    },
+    {
+      "name": "wrong-signal-count",
+      "accepted": false,
+      "error": "HostError: Error(Contract, #13)"
+    },
+    {
+      "name": "short-proof",
+      "accepted": false,
+      "error": "TypeError: expected 256 bytes, but got 255"
+    }
+  ],
+  "balanceBefore": {
+    "buyer": "105000000",
+    "protocol": "25000000",
+    "provider": "68600000"
+  },
+  "balanceAfter": {
+    "buyer": "105000000",
+    "protocol": "25000000",
+    "provider": "68600000"
+  },
+  "refundBalance": {
+    "buyer": "110000000",
+    "protocol": "20000000",
+    "provider": "68600000"
+  },
+  "passed": true
+}

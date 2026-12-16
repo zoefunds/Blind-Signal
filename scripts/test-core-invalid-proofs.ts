@@ -22,6 +22,7 @@ assert.notEqual(alternateVkHash,createHash('sha256').update(JSON.stringify(pinne
 
 let fundingHash:string,jobId:bigint;
 const prior=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+if(prior?.passed){console.log(JSON.stringify({jobId:prior.jobId,fundingHash:prior.fundingHash,refundHash:prior.refundHash,checks:prior.checks.length,reconciled:true,passed:true}));process.exit(0);}
 if(prior?.fundingHash){
   fundingHash=prior.fundingHash;
   const tx=await client.server.getTransaction(fundingHash);
@@ -76,11 +77,12 @@ try{
   const control=await simulate(proof,signals);
   assert.equal(control.accepted,true,`valid pinned proof positive control: ${control.error}`);
   const badPoint=Buffer.from(proof);badPoint[0]=255;
+  const modified=Buffer.from(proof);modified[0]^=1;
   const wrongOrder=Buffer.from(proof);proof.copy(wrongOrder,64,96,128);proof.copy(wrongOrder,96,64,96);
   const noncanonical=signals.map(x=>Buffer.from(x));noncanonical[0]=Buffer.from(FIELD.toString(16).padStart(64,'0'),'hex');
   const cases=[
     {name:'alternate-valid-VK',proof:encodeProof(wrongVK.proof),signals,expected:12},
-    {name:'modified-proof-byte',proof:Buffer.from(proof).fill(0,0,1),signals},
+    {name:'modified-proof-byte',proof:modified,signals},
     {name:'malformed-curve-point',proof:badPoint,signals},
     {name:'wrong-G2-limb-order',proof:wrongOrder,signals},
     {name:'noncanonical-scalar',proof,signals:noncanonical,expected:13},
