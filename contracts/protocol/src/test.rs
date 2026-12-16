@@ -513,3 +513,56 @@ fn interleaved_accounting_sequences_never_exceed_sac_balance() {
         assert_eq!(accounting.pending, 0);
     }
 }
+
+#[test]
+fn failed_sac_debit_rolls_back_job_and_recovers_after_funding() {
+    let h = Harness::new();
+    let sid = h.service();
+    let q = h.quote(sid);
+    let unfunded = Address::generate(&h.e);
+    let before_counters = h.client().get_counters();
+    let before_accounting = h.client().get_accounting();
+    let before_balance = token::TokenClient::new(&h.e, &h.asset).balance(&h.id);
+    h.auth(
+        &unfunded,
+        "create_direct_job",
+        (unfunded.clone(), q.clone()).into_val(&h.e),
+        Some(q.price),
+    );
+    assert!(h.client().try_create_direct_job(&unfunded, &q).is_err());
+    let after_counters = h.client().get_counters();
+    assert_eq!(after_counters.jobs, before_counters.jobs);
+    assert_eq!(after_counters.services, before_counters.services);
+    assert_eq!(after_counters.vaults, before_counters.vaults);
+    assert_eq!(h.client().get_accounting(), before_accounting);
+    assert_eq!(token::TokenClient::new(&h.e, &h.asset).balance(&h.id), before_balance);
+    h.invariant();
+
+    h.e.mock_auths(&[MockAuth {
+        address: &h.owner,
+        invoke: &MockAuthInvoke {
+            contract: &h.asset,
+            fn_name: "transfer",
+            args: (h.owner.clone(), unfunded.clone(), q.price).into_val(&h.e),
+            sub_invokes: &[],
+        },
+    }]);
+    token::TokenClient::new(&h.e, &h.asset).transfer(&h.owner, &unfunded, &q.price);
+    h.invariant();
+    h.auth(
+        &unfunded,
+        "create_direct_job",
+        (unfunded.clone(), q.clone()).into_val(&h.e),
+        Some(q.price),
+    );
+    let jid = h.client().create_direct_job(&unfunded, &q);
+    assert_eq!(h.client().get_job(&jid).terms.buyer, unfunded);
+    assert_eq!(h.client().get_accounting().pending, q.price);
+    h.invariant();
+    h.e.ledger().with_mut(|l| l.timestamp = 1060);
+    h.e.mock_auths(&[]);
+    h.client().refund_job(&jid);
+    assert_eq!(token::TokenClient::new(&h.e, &h.asset).balance(&unfunded), q.price);
+    assert_eq!(h.client().get_accounting(), before_accounting);
+    h.invariant();
+}

@@ -1,0 +1,33 @@
+{
+  "network": "Stellar Testnet",
+  "balanceBefore": {
+    "buyer": "110000000",
+    "agent": "0",
+    "protocol": "20000000"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "jobsBefore": "25",
+  "removeTrustHash": "cd7fe99427a4b720ef26bdbcff2c9b5e0f64b474e6cedbb88f3f13145a282bbe",
+  "stage": "RECOVERED",
+  "noTrustlineError": "Error: TX_SIMULATION_FAILED:HostError: Error(Contract, #13)",
+  "failedTransferRolledBack": true,
+  "restoreTrustHash": "ae1ad17aafe3fb23946f4bd921800d9f7fdfdd296826eec318294384160dc422",
+  "fundAgentHash": "d1e0bffc00aab4a84873455cdac1ee07b4a56907c1e960c5a897b1f43753459b",
+  "jobFundingHash": "20c04cc14d556edc285f3abf298dd89376dd7d6ada5493298608985a17669c74",
+  "jobId": "26",
+  "refundHash": "c58f931c7acb50610342b621b1fbfb9de4f6f71bc7cfae67856b9619f9c28628",
+  "returnFundsHash": "0ee1471baf8c59f8cad6c81279b144bbd0466d261da335e88b45e5feef602ae7",
+  "balanceAfter": {
+    "buyer": "110000000",
+    "agent": "0",
+    "protocol": "20000000"
+  },
+  "accountingAfter": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "passed": true
+}
