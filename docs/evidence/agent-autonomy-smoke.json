@@ -1,0 +1,16 @@
+{
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "2",
+  "jobId": "10",
+  "vaultDepositTx": "2ecb10719656f7f17694ea06f3418cbb4b13775726f4c23ab16c58910179b52f",
+  "agentFundingTx": "b30cc8197bc0a80cf6448d94f0f25853ac79061cd9b24e63d9be0bbeed8bcb7f",
+  "providerSettlementTx": "d504a56c4235d5bfe4754cd190d571b2546a031594f175a870063e2fa9f453ed",
+  "proofVerifiedOnChain": true,
+  "answer": true,
+  "availableAtomic": "5000000",
+  "pendingAtomic": "0",
+  "grossReservedEverAtomic": "5000000",
+  "grossCapAtomic": "5000000",
+  "planner": "DETERMINISTIC",
+  "recommendation": "Threshold met in the committed synthetic snapshot. No external order placed."
+}

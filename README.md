@@ -1,6 +1,6 @@
 # BlindSignal — Buy answers. Not data.
 
-[Live Stellar Testnet app](https://blind-signal.vercel.app/) · [Public API](https://blind-signal-api.vercel.app/v1/config) · [Source](https://github.com/zoefunds/Blind-Signal) · [Progress and limitations](PROGRESS.md)
+[Live Stellar Testnet app](https://blind-signal.vercel.app/) · [Public API](https://blind-signal-api.vercel.app/v1/config) · [Source repository (currently private)](https://github.com/zoefunds/Blind-Signal) · [Progress and limitations](PROGRESS.md)
 
 BlindSignal sells fixed inventory and revenue threshold answers backed by real Groth16 proofs. A provider proves locally against a committed 16-slot snapshot. The Stellar Testnet contract verifies the proof before atomic settlement in official Circle test USDC. Both YES and NO are billable. Unsettled jobs can be fully refunded after expiry. Test assets have no monetary value.
 
@@ -21,10 +21,12 @@ No real funds or personal records belong on this public Testnet. Demo records ar
 - [Feasibility settlement](https://stellar.expert/explorer/testnet/tx/3ebcda0a93386eb978124f84b189c3e03bc11f8a1ca2cf99d1d5a37abadd6cf7): valid proof released official test USDC.
 - [Core protocol smoke](docs/evidence/latest-smoke.json): both templates and both answer outcomes, invalid proof/replay rejection simulations, direct and vault refunds, constrained agent purchase, revocation, and owner recovery.
 - [Shared SDK funding](https://stellar.expert/explorer/testnet/tx/ec70366afa7e6aa452c075f97bc1638b87f7656d4c0bb1e2151fd9d4105f748a) and [provider-worker settlement](https://stellar.expert/explorer/testnet/tx/c18946f6dcead10c878c0efead50f3afee85ab3e59747c6c1f9fed8bcbf259cf) on refreshed snapshot v2.
+- [Unattended hosted provider settlement](docs/evidence/hosted-provider-smoke.json): job #9 funded by the buyer and settled by the Vercel daemon with a real proof and Circle Testnet USDC.
+- [Autonomous agent run](docs/evidence/agent-autonomy-smoke.json): owner-funded vault #2, separate agent-signed job #10, verified answer, and monotonic gross allocation. The [run trace](docs/evidence/agent-run-b3975335e78d5b91.json) records each actual decision and transaction.
 - [Public proof receipt](https://blind-signal.vercel.app/receipts/8), with browser-side digest checking and direct native-verifier simulation.
 - [Browser route and viewport checks](docs/evidence/ui/browser-smoke.json) and [interaction checks](docs/evidence/ui/interactions.json). These do not replace a manual Freighter signing test.
 
-The verifier uses a single-operator Testnet-only setup and has not been independently audited. The public app is a hackathon prototype, not a mainnet financial product. See [PROGRESS.md](PROGRESS.md) for current unfinished work, including ongoing worker operations and acceptance gates.
+The verifier uses a single-operator Testnet-only setup and has not been independently audited. This release is Testnet-only and has no mainnet financial use. See [PROGRESS.md](PROGRESS.md) for current unfinished work and acceptance gates.
 
 ## Development
 
@@ -40,6 +42,8 @@ pnpm ui:test
 
 Pinned public circuit artifacts are in the [phase 0 release](https://github.com/zoefunds/Blind-Signal/releases/tag/phase0-artifacts-v1). The local provider worker additionally needs the encrypted private demo snapshots and dedicated Testnet account under ignored `private/`. User wallets sign locally; their secret keys never enter the API.
 
-Set `DATABASE_URL` to a PostgreSQL database, run `pnpm db:migrate`, `pnpm db:seed-metadata`, and `pnpm indexer:once`. Run `pnpm api:dev` and `pnpm web:dev` for a local app. The deployed API and web projects use Vercel; Neon stores only public chain read models and wallet sessions. An authenticated Vercel index endpoint can be triggered manually. A five-minute GitHub schedule is configured but its first dispatch failed before a runner started; a daily Vercel Hobby cron is the fallback. Continuous freshness remains unverified. `pnpm provider:run --watch`, `pnpm agent:run --vault <id> --objective inventory`, and `pnpm mcp:stdio` run local services with dedicated encrypted Testnet identities. The MCP server is read-only by default; its agent purchase tool requires `BLINDSIGNAL_MCP_AGENT=local-testnet-agent` and is restricted by the on-chain vault policy.
+Set `DATABASE_URL` to a PostgreSQL database, run `pnpm db:migrate`, `pnpm db:seed-metadata`, and `pnpm indexer:once`. Run `pnpm api:dev` and `pnpm web:dev` for a local app. The deployed API and web projects use Vercel; Neon stores only public chain read models and wallet sessions. A separate Vercel Daemon runs the synthetic provider and refreshes the protected index endpoint every 60 seconds. Its signing key and private snapshots belong only to that provider project. The five-minute GitHub schedule failed its first dispatch before a runner started; a daily Vercel cron is backup.
+
+`pnpm provider:run --watch`, `pnpm agent:run --vault <id> --objective inventory [--run-id unique_id]`, and `pnpm mcp:stdio` run local services with dedicated encrypted Testnet identities. The agent stores the signed transaction hash under ignored `private/agent-runs/` before broadcast; repeating a run ID reconciles that hash rather than creating another job. Use a new run ID only for a separate authorized objective. A leftover `.lock` directory after a crash requires operator inspection of the saved hash and chain state before removal. The MCP server is read-only by default; its agent purchase tool requires `BLINDSIGNAL_MCP_AGENT=local-testnet-agent` and is restricted by the on-chain vault policy.
 
 Read [BUILD.md](BUILD.md) for the target specification, [PROGRESS.md](PROGRESS.md) for verified status, and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution. Application code is GPL-3.0-or-later; the adapted verifier preserves Apache-2.0 attribution.

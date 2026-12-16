@@ -15,9 +15,9 @@
 |---|---|---|
 | 0: real proof + official USDC settlement | PASS (core feasibility) | Full-circuit proof + actual official USDC payout; docs/evidence/spike-settlement-balances.json |
 | 1: core protocol | CORE LIVE SMOKE PASS; hardening ongoing | Five host tests + full real protocol smoke b6e6d34d22 |
-| 2: provider/prover | LIVE SDK + LOCAL WORKER PASS; hosted availability pending | Job #8 funding and settlement |
-| 3: API/indexer/agent/SDK/MCP | PARTIAL; API/indexer/SDK/MCP live checks passed, agent runner unverified | Hosted API, indexer, MCP handshake |
-| 4: full UX | DEPLOYED; extension E2E and complete acceptance pending | Vercel URL, build, browser route/interactions |
+| 2: provider/prover | HOSTED DEMO WORKER PASS | Job #9 unattended proof and settlement |
+| 3: API/indexer/agent/SDK/MCP | LIVE CORE PASS; full acceptance pending | Hosted API/indexer; job #10 autonomous agent; MCP handshake |
+| 4: full UX | DEPLOYED; extension signing and complete acceptance pending | Vercel URL, build, browser route/interactions |
 | 5: hardening/public deployment | PUBLIC DEPLOYMENT; hardening pending | Vercel frontend/API |
 | 6: submission | NOT RUN | |
 
@@ -106,4 +106,10 @@ Public app and final Testnet protocol are deployed. No independent audit or fina
 - Protected interval deployed to API `dpl_4pJ65L76i5L8SBmogZjwkzeoTVtV` and provider daemon `dpl_DcvKPiEa5d9KxydCLMxiEmUjcKDW`. New provider and indexer heartbeats advanced at the same time (`2026-12-15T22:16:28Z`); live readiness showed 3-ledger lag, and the next-day check still showed 9-ledger lag. This is evidence of continuous indexing without a buyer transaction trigger.
 - Added a public provider presence read (`PROVIDER_REPORTED` source, 90-second freshness) and a service-page availability notice with a clear refund caveat. Root and web TypeScript checks pass. Live endpoint and browser validation pending deployment.
 - Provider presence deployed to API `dpl_GZCJL7XxSTu8Y5FmC4c554UVEhzw` and frontend `dpl_GYerF1mdxV9pC1Nxcbw1rbkGL5wH`. Live API returned `online:true`, source `PROVIDER_REPORTED`, and a current heartbeat. Playwright against `https://blind-signal.vercel.app/marketplace/1` at 390px and 1440px returned HTTP 200, rendered “Recently active”, had no horizontal overflow, and emitted no page errors.
+
+## 2026-12-16 — Agent and wallet integration
+
+- Chrome wallet connection through the live frontend selected the expected Testnet buyer address and displayed “Wallet connected to Stellar Testnet.” The app initiated an actual one-time message-signature request for profile login. The browser tool cannot inspect or click the extension popup, so user action is pending; message signing and wallet transaction approval are **not** marked manually verified.
+- Owner-funded vault #2 confirmed in transaction `2ecb10719656f7f17694ea06f3418cbb4b13775726f4c23ab16c58910179b52f`. Its agent address is a separate encrypted local identity. The deterministic agent CLI selected inventory service #1 at tier 500 under a 0.5 USDC per-job and lifetime cap, then signed job #10 in transaction `b30cc8197bc0a80cf6448d94f0f25853ac79061cd9b24e63d9be0bbeed8bcb7f`. Hosted provider settlement `d504a56c4235d5bfe4754cd190d571b2546a031594f175a870063e2fa9f453ed` returned YES with on-chain proof verification. Vault now has 5,000,000 atomic available, zero pending, and 5,000,000 gross reserved ever against a 5,000,000 cap. `scripts/verify-agent-smoke.ts` passed against fresh RPC and indexed receipt; evidence in `docs/evidence/agent-autonomy-smoke.json` and run trace.
+- Reworked the CLI to bind a run ID to deployment/vault/objective and persist the signed hash before broadcast. On restart it reconciles the same RPC transaction and decodes the actual job ID. A real recovery test seeded the already confirmed agent transaction as `resume-job-10`, resumed to the same job #10, and left the chain job count unchanged at 10. Separate run IDs are required for separate purchases. A local lock prevents concurrent same-run submissions; a crash may require manual lock recovery after hash inspection.
 

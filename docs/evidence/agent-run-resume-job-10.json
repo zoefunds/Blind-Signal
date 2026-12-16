@@ -1,0 +1,23 @@
+{
+  "run": "resume-job-10",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "2",
+  "objective": "inventory",
+  "planner": "DETERMINISTIC",
+  "trace": [
+    {
+      "stage": "FUNDED",
+      "jobId": "10",
+      "hash": "b30cc8197bc0a80cf6448d94f0f25853ac79061cd9b24e63d9be0bbeed8bcb7f"
+    },
+    {
+      "stage": "ANSWER_CONFIRMED",
+      "answer": true,
+      "jobId": "10"
+    },
+    {
+      "stage": "RECOMMENDATION",
+      "text": "Threshold met in the committed synthetic snapshot. No external order placed."
+    }
+  ]
+}
