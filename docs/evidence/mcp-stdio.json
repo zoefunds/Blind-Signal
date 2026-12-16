@@ -1,11 +1,27 @@
 {
   "network": "Stellar Testnet",
-  "discoveredTools": ["network_status","list_services","get_service","quote","get_job","verify_receipt","get_vault","agent_purchase"],
+  "discoveredTools": [
+    "network_status",
+    "list_services",
+    "get_service",
+    "quote",
+    "get_job",
+    "verify_receipt",
+    "get_vault",
+    "discover_intelligence",
+    "get_service_quote",
+    "check_agent_budget",
+    "get_proof_status",
+    "get_verified_result",
+    "agent_purchase",
+    "request_verified_query"
+  ],
   "readJob": "10",
   "reconciledJob": "10",
   "repeatedPurchaseCalls": 2,
   "changedIntentRejected": true,
-  "jobCountBefore": "10",
-  "jobCountAfter": "10",
+  "changedExpectedTermsRejected": true,
+  "jobCountBefore": "32",
+  "jobCountAfter": "32",
   "passed": true
 }

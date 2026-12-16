@@ -2,7 +2,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync,renameSync,rmdirSync,ope
 import type {BlindSignalClient} from '../../../packages/sdk/src/index.js';
 import {deployment} from '../../../apps/api/src/runtime.js';
 
-export type PurchaseIntent={runId:string;vaultId:string;serviceId:string;threshold:string};
+export type PurchaseIntent={runId:string;vaultId:string;serviceId:string;threshold:string;expectedPriceAtomic?:string;expectedSnapshotVersion?:string};
 type PurchaseState=PurchaseIntent&{deploymentId:string;status:'PLANNING'|'SUBMITTED'|'FUNDED'|'FAILED';hash?:string;jobId?:string};
 export async function agentPurchase(client:BlindSignalClient,intent:PurchaseIntent,agentAddress:string){
   if(!/^[A-Za-z0-9_-]{1,64}$/.test(intent.runId))throw new Error('RUN_ID_INVALID');
@@ -11,7 +11,7 @@ export async function agentPurchase(client:BlindSignalClient,intent:PurchaseInte
   mkdirSync(lockPath,{mode:0o700});
   try{
     let state:PurchaseState=existsSync(statePath)?JSON.parse(readFileSync(statePath,'utf8')):{...intent,deploymentId:deployment.deploymentId,status:'PLANNING'};
-    if(state.deploymentId!==deployment.deploymentId||state.vaultId!==intent.vaultId||state.serviceId!==intent.serviceId||state.threshold!==intent.threshold)throw new Error('RUN_ID_BOUND_TO_OTHER_INTENT');
+    if(state.deploymentId!==deployment.deploymentId||state.vaultId!==intent.vaultId||state.serviceId!==intent.serviceId||state.threshold!==intent.threshold||state.expectedPriceAtomic!==intent.expectedPriceAtomic||state.expectedSnapshotVersion!==intent.expectedSnapshotVersion)throw new Error('RUN_ID_BOUND_TO_OTHER_INTENT');
     function save(){const tmp=`${statePath}.tmp`,fd=openSync(tmp,'w',0o600);try{writeSync(fd,JSON.stringify(state));fsyncSync(fd);}finally{closeSync(fd);}renameSync(tmp,statePath);}
     await client.verifyDeployment();
     if(state.hash){
@@ -27,6 +27,8 @@ export async function agentPurchase(client:BlindSignalClient,intent:PurchaseInte
     const [vault,service,ledger]=await Promise.all([client.getVault(id),client.getService(serviceId),client.ledger()]);
     if(vault.agent!==agentAddress||vault.revoked||vault.expires_at<=ledger.timestamp||!vault.allowed.includes(serviceId)||!service.active||!service.terms.thresholds.includes(threshold)||service.terms.price>vault.per_job_max||service.terms.price>vault.available||vault.gross_reserved_ever+service.terms.price>vault.gross_cap)throw new Error('AGENT_POLICY_DENIED');
     const quote=await client.quote(serviceId,threshold);
+    if(intent.expectedPriceAtomic!==undefined&&quote.price!==BigInt(intent.expectedPriceAtomic))throw new Error('EXPECTED_PRICE_CHANGED');
+    if(intent.expectedSnapshotVersion!==undefined&&quote.snapshot_version!==BigInt(intent.expectedSnapshotVersion))throw new Error('EXPECTED_SNAPSHOT_CHANGED');
     const {expiresAt,fee,payout,asOfLedger,...terms}=quote;
     save();
     let result;

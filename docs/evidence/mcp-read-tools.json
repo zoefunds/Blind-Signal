@@ -1,0 +1,15 @@
+{
+  "network": "Stellar Testnet",
+  "tools": [
+    "discover_intelligence",
+    "get_service_quote",
+    "check_agent_budget",
+    "get_proof_status",
+    "get_verified_result"
+  ],
+  "readOnlySignerAbsent": true,
+  "checks": 8,
+  "jobCountBefore": "32",
+  "jobCountAfter": "32",
+  "passed": true
+}

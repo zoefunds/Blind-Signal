@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import {BlindSignalClient,hex} from '../packages/sdk/src/index.ts';
+import manifest from '../deployments/testnet.json' with {type:'json'};
+
+const chain=new BlindSignalClient(manifest);
+await chain.verifyDeployment();
+const before=await chain.getCounters();
+const service=await chain.getService(1n);
+const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:''} as Record<string,string>,stderr:'pipe'});
+const mcp=new Client({name:'blindsignal-read-test',version:'0.1.0'});
+const names=['discover_intelligence','get_service_quote','check_agent_budget','get_proof_status','get_verified_result'];
+let checks=0;
+try{
+ await mcp.connect(transport);
+ const listed=await mcp.listTools();
+ for(const name of names)assert(listed.tools.some(tool=>tool.name===name),`${name} missing`);
+ assert(!listed.tools.some(tool=>tool.name==='agent_purchase'),'read-only server exposed signer');checks++;
+ const call=async(name:string,args:Record<string,unknown>)=>mcp.callTool({name,arguments:args});
+ const parse=(result:Awaited<ReturnType<typeof call>>)=>JSON.parse((result.content[0] as {text:string}).text);
+ const discovery=await call('discover_intelligence',{templateId:String(service.terms.template_id),scopeTag:hex(service.scope_tag),threshold:String(service.terms.thresholds[0]),maxPriceAtomic:String(service.terms.price)});
+ assert(!discovery.isError);assert.equal(parse(discovery).source,'AUTHORITATIVE_RPC');checks++;
+ const budget=await call('check_agent_budget',{vaultId:'2'});
+ assert(!budget.isError);const b=parse(budget);assert.equal(BigInt(b.remainingGross),BigInt(b.vault.gross_cap)-BigInt(b.vault.gross_reserved_ever));checks++;
+ const status=await call('get_proof_status',{jobId:'8'});
+ assert(!status.isError);assert.equal(parse(status).status,2);checks++;
+ const result=await call('get_verified_result',{jobId:'8'});
+ assert(!result.isError);assert.equal(parse(result).receipt.proofVerifiedOnChain,true);checks++;
+ const refunded=await call('get_verified_result',{jobId:'5'});
+ assert.equal(refunded.isError,true);checks++;
+ const invalidQuote=await call('get_service_quote',{serviceId:'1',threshold:'0'});
+ assert.equal(invalidQuote.isError,true);checks++;
+ const hostile=await call('discover_intelligence',{templateId:'1',scopeTag:'00',threshold:'500',maxPriceAtomic:'5000000'});
+ assert.equal(hostile.isError,true);checks++;
+}finally{await mcp.close();}
+const after=await chain.getCounters();assert.equal(after.jobs,before.jobs);
+const evidence={network:'Stellar Testnet',tools:names,readOnlySignerAbsent:true,checks,jobCountBefore:String(before.jobs),jobCountAfter:String(after.jobs),passed:true};
+writeFileSync('docs/evidence/mcp-read-tools.json',JSON.stringify(evidence,null,2)+'\n');
+console.log(JSON.stringify(evidence));

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {chain} from '../apps/api/src/runtime.js';
@@ -10,6 +11,7 @@ try{
   await client.connect(transport);
   const tools=await client.listTools();
   assert(tools.tools.some(t=>t.name==='agent_purchase'));
+  assert(tools.tools.some(t=>t.name==='request_verified_query'));
   const job=await client.callTool({name:'get_job',arguments:{jobId:'10'}});
   assert(!job.isError);
   const intent={runId:'mcp-replay-job10',vaultId:'2',serviceId:'1',threshold:'500'};
@@ -20,6 +22,10 @@ try{
   assert.equal(result.status,'SUCCESS');assert.equal(result.jobId,'10');
   const changed=await client.callTool({name:'agent_purchase',arguments:{...intent,threshold:'1000'}});
   assert.equal(changed.isError,true);
+  const changedExpected=await client.callTool({name:'request_verified_query',arguments:{...intent,expectedPriceAtomic:'5000000',expectedSnapshotVersion:'2'}});
+  assert.equal(changedExpected.isError,true);
   const after=await chain.getCounters();assert.equal(after.jobs,before.jobs);
-  console.log(JSON.stringify({network:'Stellar Testnet',discoveredTools:tools.tools.map(t=>t.name),readJob:'10',reconciledJob:'10',repeatedPurchaseCalls:2,changedIntentRejected:true,jobCountBefore:String(before.jobs),jobCountAfter:String(after.jobs),passed:true},null,2));
+  const evidence={network:'Stellar Testnet',discoveredTools:tools.tools.map(t=>t.name),readJob:'10',reconciledJob:'10',repeatedPurchaseCalls:2,changedIntentRejected:true,changedExpectedTermsRejected:true,jobCountBefore:String(before.jobs),jobCountAfter:String(after.jobs),passed:true};
+  writeFileSync('docs/evidence/mcp-stdio.json',JSON.stringify(evidence,null,2)+'\n');
+  console.log(JSON.stringify(evidence,null,2));
 }finally{await client.close();}
