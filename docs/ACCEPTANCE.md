@@ -18,7 +18,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | Z07 | Off-chain & on-chain encoding | PASS | [Pinned public signal order](../circuits/artifacts.manifest.json); [real verifier proof](evidence/verifier-valid-proof.json) and [settlement](evidence/spike-settlement-balances.json). |
 | Z08 | Cross-job/cross-deployment replay | PASS | [Core smoke](evidence/latest-smoke.json) replay rejection simulation; no second payout. |
 | Z09 | Live verification resource budget | PASS | [Live verifier resource results](evidence/live-verifier-tests.json) and [confirmed settlement](evidence/spike-settlement-balances.json). |
-| Z10 | Privacy sentinel | NOT RUN | Capture public API/RPC/network/log payloads for a sentinel witness; scan for each private field and key. |
+| Z10 | Privacy sentinel | NOT RUN | [Partial sentinel scan](evidence/privacy-sentinel.json): 3 private snapshot salts and whole witness arrays absent from 14 public API/RPC/browser payloads and 279 tracked files. Hosted daemon log retrieval returned zero entries; log scan and per-slot literal review remain open. |
 | R01 | Provider/service registration | PASS | [Provider registration](evidence/seed-provider.json) and [service registration](evidence/seed-inventory-service.json); on-chain metadata hash. |
 | R02 | Nonowner update/publish | NOT RUN | Simulate nonowner provider/service updates and compare service/snapshot state. |
 | R03 | Snapshot version increment / future or stale timestamp | NOT RUN | Try future/stale/incorrect version snapshots; verify version monotonicity and rejection. |

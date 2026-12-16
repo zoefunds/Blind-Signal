@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-16",
+  "network": "Stellar Testnet",
+  "privateSnapshotsChecked": 3,
+  "highEntropyAndWholeWitnessSentinels": 9,
+  "publicPayloadsChecked": 14,
+  "payloadSources": "live public API, settled transaction Stellar RPC XDR, browser receipt DOM and browser API traffic",
+  "trackedFilesChecked": 279,
+  "publicPayloadMatches": 0,
+  "trackedFileMatches": 0,
+  "privateSnapshotFieldKeys": 0,
+  "publicFieldException": "The on-chain funding enum has a public `funding.values` field; this is not the provider's snapshot values.",
+  "hostedProviderLogs": "Vercel logs CLI returned zero daemon entries for the previous 24 hours; log-sentinel check remains unverified.",
+  "partialPass": true
+}
