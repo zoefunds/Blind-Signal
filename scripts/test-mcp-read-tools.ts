@@ -18,6 +18,7 @@ try{
  const listed=await mcp.listTools();
  for(const name of names)assert(listed.tools.some(tool=>tool.name===name),`${name} missing`);
  assert(!listed.tools.some(tool=>tool.name==='agent_purchase'),'read-only server exposed signer');checks++;
+ assert(!listed.tools.some(tool=>tool.name==='refund_expired_query'),'read-only server exposed refund signer');checks++;
  const call=async(name:string,args:Record<string,unknown>)=>mcp.callTool({name,arguments:args});
  const parse=(result:Awaited<ReturnType<typeof call>>)=>JSON.parse((result.content[0] as {text:string}).text);
  const discovery=await call('discover_intelligence',{templateId:String(service.terms.template_id),scopeTag:hex(service.scope_tag),threshold:String(service.terms.thresholds[0]),maxPriceAtomic:String(service.terms.price)});

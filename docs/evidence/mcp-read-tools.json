@@ -8,7 +8,7 @@
     "get_verified_result"
   ],
   "readOnlySignerAbsent": true,
-  "checks": 8,
+  "checks": 9,
   "jobCountBefore": "32",
   "jobCountAfter": "32",
   "passed": true

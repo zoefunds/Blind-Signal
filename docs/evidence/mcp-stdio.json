@@ -14,13 +14,16 @@
     "get_proof_status",
     "get_verified_result",
     "agent_purchase",
-    "request_verified_query"
+    "request_verified_query",
+    "refund_expired_query"
   ],
   "readJob": "10",
   "reconciledJob": "10",
   "repeatedPurchaseCalls": 2,
   "changedIntentRejected": true,
   "changedExpectedTermsRejected": true,
+  "alreadyRefundedJob": "5",
+  "settledRefundRejected": true,
   "jobCountBefore": "32",
   "jobCountAfter": "32",
   "passed": true

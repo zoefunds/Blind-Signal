@@ -7,6 +7,7 @@ import {wire} from '../../../packages/schemas/src/index.ts';
 import {identity} from '../../../scripts/testnet-lib.mjs';
 import {TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
 import {agentPurchase} from './purchase.js';
+import {refundExpiredQuery} from './refund.js';
 import {Id,Atomic} from '../../../packages/schemas/src/index.js';
 const manifest=JSON.parse(readFileSync('deployments/testnet.json','utf8'));
 const key=process.env.BLINDSIGNAL_MCP_AGENT==='local-testnet-agent'?identity('agent'):null;
@@ -34,4 +35,5 @@ server.registerTool('get_proof_status',{description:'Read authoritative on-chain
 server.registerTool('get_verified_result',{description:'Return a result only after a Testnet contract settlement; a pending or refunded job is rejected.',inputSchema:z.strictObject({jobId:Id})},async({jobId})=>{const receipt=await client.verifyReceipt(BigInt(jobId));if(!receipt.proofVerifiedOnChain)throw new Error('JOB_NOT_SETTLED');return output({source:'AUTHORITATIVE_RPC',jobId,answer:receipt.job.answer,proofDigest:receipt.job.proof_digest,receipt});});
 if(signer)server.registerTool('agent_purchase',{description:'Fund one job using the dedicated local Testnet agent key and a stable run ID. Repeated calls reconcile the original signed hash; unresolved transactions never create another purchase. Contract enforces allowlist, limits, expiry and revocation.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),vaultId:Id,serviceId:Id,threshold:Id})},async(args)=>output(await agentPurchase(client,args,signer.publicKey)));
 if(signer)server.registerTool('request_verified_query',{description:'Fund one policy-approved Testnet query only if its price and snapshot match the approved preview. This moves vault USDC to job escrow; use a stable run ID to reconcile any uncertain transaction.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),vaultId:Id,serviceId:Id,threshold:Id,expectedPriceAtomic:Atomic,expectedSnapshotVersion:Id})},async(args)=>output(await agentPurchase(client,args,signer.publicKey)));
+if(signer)server.registerTool('refund_expired_query',{description:'Submit a Testnet refund only after expiry to the original buyer or vault stored on chain. This spends the local signer’s XLM network fee; a stable run ID reconciles an uncertain hash before any retry.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),jobId:Id})},async({runId,jobId})=>output(await refundExpiredQuery(client,runId,jobId)));
 await server.connect(new StdioServerTransport());

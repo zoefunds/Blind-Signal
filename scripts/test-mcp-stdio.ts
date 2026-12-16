@@ -12,6 +12,7 @@ try{
   const tools=await client.listTools();
   assert(tools.tools.some(t=>t.name==='agent_purchase'));
   assert(tools.tools.some(t=>t.name==='request_verified_query'));
+  assert(tools.tools.some(t=>t.name==='refund_expired_query'));
   const job=await client.callTool({name:'get_job',arguments:{jobId:'10'}});
   assert(!job.isError);
   const intent={runId:'mcp-replay-job10',vaultId:'2',serviceId:'1',threshold:'500'};
@@ -24,8 +25,12 @@ try{
   assert.equal(changed.isError,true);
   const changedExpected=await client.callTool({name:'request_verified_query',arguments:{...intent,expectedPriceAtomic:'5000000',expectedSnapshotVersion:'2'}});
   assert.equal(changedExpected.isError,true);
+  const refunded=await client.callTool({name:'refund_expired_query',arguments:{runId:'refund-existing-job5',jobId:'5'}});
+  assert(!refunded.isError);assert.equal(JSON.parse((refunded.content[0] as {text:string}).text).status,'ALREADY_REFUNDED');
+  const settledRefund=await client.callTool({name:'refund_expired_query',arguments:{runId:'refund-settled-job8',jobId:'8'}});
+  assert.equal(settledRefund.isError,true);
   const after=await chain.getCounters();assert.equal(after.jobs,before.jobs);
-  const evidence={network:'Stellar Testnet',discoveredTools:tools.tools.map(t=>t.name),readJob:'10',reconciledJob:'10',repeatedPurchaseCalls:2,changedIntentRejected:true,changedExpectedTermsRejected:true,jobCountBefore:String(before.jobs),jobCountAfter:String(after.jobs),passed:true};
+  const evidence={network:'Stellar Testnet',discoveredTools:tools.tools.map(t=>t.name),readJob:'10',reconciledJob:'10',repeatedPurchaseCalls:2,changedIntentRejected:true,changedExpectedTermsRejected:true,alreadyRefundedJob:'5',settledRefundRejected:true,jobCountBefore:String(before.jobs),jobCountAfter:String(after.jobs),passed:true};
   writeFileSync('docs/evidence/mcp-stdio.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence,null,2));
 }finally{await client.close();}
