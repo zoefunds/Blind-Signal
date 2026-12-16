@@ -1,0 +1,30 @@
+{
+  "network": "Stellar Testnet",
+  "stage": "CONFIRMED",
+  "vaultId": "7",
+  "creationHash": "83ab6013a0ff0d401a12c5ca312097f304529b25d7815bd70c17ae86a02c4a3e",
+  "jobId": "13",
+  "transactionHashes": [
+    "97795f15a5ca0b5cc03d28ad88b079e6bda70b5e84014f34c02dfd8cec9cbdb8",
+    "916512ddb09b7b53e1a9159d70929a816197c1e90fca7a1481a922287a7ac19c"
+  ],
+  "initialSendStatuses": [
+    "PENDING",
+    "ERROR"
+  ],
+  "transactionStatuses": [
+    "SUCCESS",
+    "FAILED"
+  ],
+  "transactionLedgers": [
+    6274015,
+    6274016
+  ],
+  "failedContractError": "GrossCap #18",
+  "startingJobs": "12",
+  "endingJobs": "13",
+  "grossReservedAtomic": "5000000",
+  "grossCapAtomic": "5000000",
+  "availableAtomic": "5000000",
+  "passed": true
+}

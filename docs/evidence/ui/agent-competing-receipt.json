@@ -1,0 +1,13 @@
+{
+  "jobId": "13",
+  "url": "https://blind-signal.vercel.app/receipts/13",
+  "httpStatus": 200,
+  "onChainProofVerified": true,
+  "browserIndependentProofVerified": true,
+  "pageErrors": [],
+  "passed": true,
+  "answer": true,
+  "fundingHash": "97795f15a5ca0b5cc03d28ad88b079e6bda70b5e84014f34c02dfd8cec9cbdb8",
+  "settlementHash": "0651c5315d1770790ac62d8aa799e43fc79fed9a56a789a533ca86e028f5d006",
+  "proofVerifiedOnChain": true
+}
