@@ -26,6 +26,8 @@ No real funds or personal records belong on this public Testnet. Demo records ar
 - [Public proof receipt](https://blind-signal.vercel.app/receipts/8), with browser-side digest checking and direct native-verifier simulation.
 - [Browser route and viewport checks](docs/evidence/ui/browser-smoke.json) and [interaction checks](docs/evidence/ui/interactions.json). These do not replace a manual Freighter signing test.
 
+For the full transaction map and current test limits, see [EVIDENCE.md](docs/EVIDENCE.md). The [three-minute demo runbook](docs/DEMO.md) and [submission handoff](docs/SUBMISSION.md) are prepared; no demo video or DoraHacks submission is claimed.
+
 The verifier uses a single-operator Testnet-only setup and has not been independently audited. This release is Testnet-only and has no mainnet financial use. See [PROGRESS.md](PROGRESS.md) for current unfinished work and acceptance gates.
 
 ## Development

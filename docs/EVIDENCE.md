@@ -1,0 +1,33 @@
+# BlindSignal evidence ledger
+
+Observed on 2026-12-16. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
+
+## Deployed system
+
+- Network: Stellar Testnet, passphrase `Test SDF Network ; September 2015`.
+- Protocol: [`CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS`](https://stellar.expert/explorer/testnet/contract/CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS).
+- Immutable Groth16 verifier: [`CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`](https://stellar.expert/explorer/testnet/contract/CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU).
+- Official Testnet USDC identity, derived SAC, artifact hashes and deployment transactions are in the manifest. The circuit-specific setup is single-operator Testnet-only and has not been audited.
+
+## Confirmed core transactions
+
+Each hash below returned `SUCCESS` from `getTransaction` on `https://soroban-testnet.stellar.org` on 2026-12-16, recorded in the [RPC recheck](evidence/core-tx-recheck-2026-12-16.json). The [core smoke report](evidence/smoke-b6e6d34d22.json) records before/after atomic USDC balances and measured proof times. The specific transaction JSON files are linked in the last column.
+
+| Demonstration | Job | Testnet transaction | Ledger | Recorded result |
+| --- | ---: | --- | ---: | --- |
+| Inventory YES settlement | 1 | [1616bfdd…485c71](https://stellar.expert/explorer/testnet/tx/1616bfdd4501eae77f9a241cf524e4d43a203d1c0860bfb98750b8b847485c71) | 6268822 | [Settlement](evidence/smoke-b6e6d34d22-inventory-yes-settle.json) |
+| Inventory NO settlement | 2 | [d8e40be0…ce456](https://stellar.expert/explorer/testnet/tx/d8e40be07e8233196b9fa3414d8777e429439d32ec15524610d21b39499ce456) | 6268829 | [Settlement](evidence/smoke-b6e6d34d22-inventory-no-settle.json) |
+| Revenue YES settlement | 3 | [c4aef613…25ee](https://stellar.expert/explorer/testnet/tx/c4aef61326d8add75adb814b238e01260e96cc17cc9bc292af5b52631cea25ee) | 6268835 | [Settlement](evidence/smoke-b6e6d34d22-revenue-yes-settle.json) |
+| Revenue NO settlement | 4 | [e8641834…ea6e](https://stellar.expert/explorer/testnet/tx/e8641834a041dd194a258c8c1ab1af8db1a5185f04846bded4c509faa826ea6e) | 6268842 | [Settlement](evidence/smoke-b6e6d34d22-revenue-no-settle.json) |
+| Full direct refund | 5 | [9ca5b983…0b6](https://stellar.expert/explorer/testnet/tx/9ca5b9830dba4d5dd208b958d8c3a6aa52fd97ec5342afaf0bb224da90f3a0b6) | 6268854 | [Refund](evidence/smoke-b6e6d34d22-refund.json) |
+| Agent job settlement | 6 | [83d57974…9b7](https://stellar.expert/explorer/testnet/tx/83d5797498316c728b81779fff54057dcbba3584116a680234dacb81913c09b7) | 6268865 | [Settlement](evidence/smoke-b6e6d34d22-agent-settle.json) |
+
+Inventory YES/NO, revenue YES/NO and agent proofs took 800, 566, 650, 595 and 1,029 ms respectively in that smoke run. These are observed local proving times, not guaranteed latency. Corrupted proof, replay, early refund and agent-policy denials in the smoke report were **rejected simulations**; they are not presented as confirmed failed ledger transactions.
+
+The [hosted provider report](evidence/hosted-provider-smoke.json) records a separately funded job #9 and unattended proof-conditioned settlement by the Vercel daemon. The [autonomous agent report](evidence/agent-autonomy-smoke.json) records vault #2, separate agent-signed job #10, on-chain verified settlement and the gross budget accounting. [Job #10's public receipt](https://blind-signal.vercel.app/receipts/10) allows independent proof re-verification.
+
+## Build and UI verification
+
+The [local release gate](evidence/local-gate-2026-12-16.json) records six verified artifact hashes, 38 circuit/proof checks, eight native Rust tests, zero high/critical production dependency findings, TypeScript and production build passes, 33 deployed route/viewport checks, 25 browser interactions, isolated wallet/recovery guards and accessibility scans on 25 routes. [Indexer catch-up](evidence/indexer-catchup-2026-12-16.json) and [paginated replay](evidence/indexer-replay-pagination.json) used a disposable PostgreSQL database and actual Testnet events; 115 events and 18 public proof bundles were recovered without a coverage gap.
+
+The [acceptance matrix](ACCEPTANCE.md) lists the remaining manual wallet and privacy checks. GitHub Actions has executed zero steps because of an unresolved owner-account billing lock, documented in the [CI evidence](evidence/ci-gate-2026-12-16.json). Local tests and Vercel builds do not claim a hosted GitHub CI pass.

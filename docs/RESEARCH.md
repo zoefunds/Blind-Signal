@@ -25,3 +25,7 @@ Protocol capability alone does not prove application feasibility. Actual proof v
 Stellar CLI 30.0.1, JS SDK 17.5.0, snarkjs 0.8.0, circom2 npm wrapper 0.2.23, circomlib 2.0.5, circomlibjs 0.1.7. Compatibility must be demonstrated before finalizing Phase 0.
 
 Organizer category/rules/deadline remain unverified. No prize or submission claim.
+
+## Organizer page access retry — 2026-12-16
+
+The official [Detail](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [Rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) and [Ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas) pages were inaccessible through the web reader. A direct HEAD request to the Detail page returned HTTP 405 with `x-amzn-waf-action: captcha`. Generic DoraHacks dashboard demonstration pages found by search were not treated as Full Orbit rules. Category, deadline, eligibility, prize terms and submission form requirements therefore remain unverified; the official interface must be checked by an authorized user/browser before submission.

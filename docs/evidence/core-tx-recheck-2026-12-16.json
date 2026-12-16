@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "network": "Stellar Testnet",
+  "source": "https://soroban-testnet.stellar.org getTransaction",
+  "transactions": [
+    {"purpose":"inventory YES settlement","hash":"1616bfdd4501eae77f9a241cf524e4d43a203d1c0860bfb98750b8b847485c71","status":"SUCCESS","ledger":6268822},
+    {"purpose":"inventory NO settlement","hash":"d8e40be07e8233196b9fa3414d8777e429439d32ec15524610d21b39499ce456","status":"SUCCESS","ledger":6268829},
+    {"purpose":"revenue YES settlement","hash":"c4aef61326d8add75adb814b238e01260e96cc17cc9bc292af5b52631cea25ee","status":"SUCCESS","ledger":6268835},
+    {"purpose":"revenue NO settlement","hash":"e8641834a041dd194a258c8c1ab1af8db1a5185f04846bded4c509faa826ea6e","status":"SUCCESS","ledger":6268842},
+    {"purpose":"direct refund","hash":"9ca5b9830dba4d5dd208b958d8c3a6aa52fd97ec5342afaf0bb224da90f3a0b6","status":"SUCCESS","ledger":6268854},
+    {"purpose":"agent settlement","hash":"83d5797498316c728b81779fff54057dcbba3584116a680234dacb81913c09b7","status":"SUCCESS","ledger":6268865}
+  ]
+}
