@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
 import {Keypair,TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
 import postgres from 'postgres';
 import {groth16} from 'snarkjs';
@@ -43,6 +44,11 @@ async function processJob(id:bigint){
   if(tx.status==='FAILED'){await sql`UPDATE provider_submissions SET status='FAILED',updated_at=now() WHERE deployment_id=${manifest.deploymentId} AND job_id=${String(id)}`;await report(id,'SETTLEMENT_FAILED',prior[0].tx_hash);}
   else {await report(id,'SETTLEMENT_UNRESOLVED',prior[0].tx_hash);console.log(JSON.stringify({stage:'SETTLEMENT_UNRESOLVED',jobId:String(id),hash:prior[0].tx_hash}));return;}
  }
+ const worker=randomUUID();
+ const lease=await sql`INSERT INTO worker_leases(deployment_id,operation,worker,expires_at) VALUES(${manifest.deploymentId},'provider-prove',${worker},now()+interval '4 minutes') ON CONFLICT(deployment_id,operation) DO UPDATE SET worker=EXCLUDED.worker,expires_at=EXCLUDED.expires_at,attempts=worker_leases.attempts+1 WHERE worker_leases.expires_at<now() RETURNING worker`;
+ if(lease.length!==1)return;
+ const heartbeat=setInterval(()=>void sql`UPDATE worker_leases SET expires_at=now()+interval '4 minutes' WHERE deployment_id=${manifest.deploymentId} AND operation='provider-prove' AND worker=${worker}`.catch(()=>console.error(JSON.stringify({stage:'PROVIDER_LEASE_HEARTBEAT_FAILED',jobId:String(id)}))),60000);
+ try{
  const version=String(job.terms.snapshot.data.version),snapshot=snapshots[selected.key]?.[version];
  if(!snapshot||snapshot.snapshot_version!==version||snapshot.template_id!==String(job.terms.template_id))throw new Error('SNAPSHOT_VERSION_UNAVAILABLE');
  if(snapshot.root!==BigInt('0x'+Buffer.from(job.terms.snapshot.data.root).toString('hex')).toString()||snapshot.root!==await commitment(snapshot))throw new Error('PRIVATE_SNAPSHOT_MISMATCH');
@@ -63,6 +69,10 @@ async function processJob(id:bigint){
  const terminal=await client.getJob(id);if(terminal.status!==2)throw new Error('SETTLEMENT_STATE_MISMATCH');
  terminalJobs.add(String(id));
  console.log(JSON.stringify({stage:'SETTLED_ON_CHAIN',jobId:String(id),hash:result.hash,answer:terminal.answer}));
+ }finally{
+  clearInterval(heartbeat);
+  await sql`DELETE FROM worker_leases WHERE deployment_id=${manifest.deploymentId} AND operation='provider-prove' AND worker=${worker}`;
+ }
 }
 await client.verifyDeployment();console.log(JSON.stringify({stage:'DEMO_PROVIDER_READY',deploymentId:manifest.deploymentId,provider:key.publicKey(),knownServices:known.map(s=>s.id)}));
 let lastIndex=0;

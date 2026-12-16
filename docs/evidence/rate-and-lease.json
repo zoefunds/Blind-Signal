@@ -9,6 +9,10 @@
   "concurrentProviderReservations": 12,
   "reservationsAccepted": 1,
   "recordsStored": 1,
-  "cleanup": "test reservation and rate buckets deleted",
+  "concurrentProofLeaseAttempts": 12,
+  "proofLeasesAccepted": 1,
+  "expiredLeaseTakeover": true,
+  "staleWorkerReleaseBlocked": true,
+  "cleanup": "test reservation, lease and rate buckets deleted",
   "passed": true
 }

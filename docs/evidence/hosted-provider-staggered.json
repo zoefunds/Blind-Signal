@@ -1,0 +1,77 @@
+{
+  "balanceBefore": {
+    "buyer": "100000000",
+    "agent": "0",
+    "protocol": "20000000",
+    "provider": "78400000",
+    "treasury": "1600000"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "transferHash": "e7647485ff273f980fd44cd320eb62fb39db044be22b20a822bd2552396f453d",
+  "stage": "BOTH_SETTLED",
+  "fundingHashes": [
+    "c6784e19b39e45ee24487195ad79d34a4d1d7d07648674a1466023274e705066",
+    "3a1c95a6ce4ecd23900c4926c3581c4175bb3d7c4353cc5f6b54da1984a94b29"
+  ],
+  "initialFundingCalls": [
+    "SUCCESS",
+    "SUCCESS"
+  ],
+  "jobIds": [
+    "30",
+    "31"
+  ],
+  "fundingLedgers": [
+    6280420,
+    6280421
+  ],
+  "initialStatuses": [
+    1,
+    1
+  ],
+  "overlapObserved": true,
+  "settlementHashes": [
+    "5d1be99315a248a078633047c54e8c910351f17b3c01cfbf9b6a7a61a4f16c71",
+    "a2a3169d62b7b45e71835e2ebbab60d364c3d7559fbd36eb67d7a182880ff6cb"
+  ],
+  "settlementLedgers": [
+    6280424,
+    6280426
+  ],
+  "balanceAfter": {
+    "buyer": "90000000",
+    "agent": "0",
+    "protocol": "20000000",
+    "provider": "88200000",
+    "treasury": "1800000"
+  },
+  "accountingAfter": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "telemetry": [
+    {
+      "jobId": "30",
+      "source": "PROVIDER_REPORTED",
+      "stage": "SETTLEMENT_CONFIRMED",
+      "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "txHash": "5d1be99315a248a078633047c54e8c910351f17b3c01cfbf9b6a7a61a4f16c71",
+      "updatedAt": "2026-12-16T12:56:15.616Z",
+      "fresh": true
+    },
+    {
+      "jobId": "31",
+      "source": "PROVIDER_REPORTED",
+      "stage": "SETTLEMENT_CONFIRMED",
+      "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "txHash": "a2a3169d62b7b45e71835e2ebbab60d364c3d7559fbd36eb67d7a182880ff6cb",
+      "updatedAt": "2026-12-16T12:56:24.555Z",
+      "fresh": true
+    }
+  ],
+  "network": "Stellar Testnet",
+  "passed": true
+}

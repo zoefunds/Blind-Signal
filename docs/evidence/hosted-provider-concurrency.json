@@ -1,0 +1,79 @@
+{
+  "balanceBefore": {
+    "buyer": "110000000",
+    "agent": "0",
+    "protocol": "20000000",
+    "provider": "68600000",
+    "treasury": "1400000"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "transferHash": "48af5db253050dd2de97729ae964ebc7694657bfcf46bcc4f292afb832ad3867",
+  "stage": "BOTH_SETTLED",
+  "fundingHashes": [
+    "014a0f6349897e5cdf9d0936326b0c095adf583574c5bcfa256277f0efa5576d",
+    "0a3e0d56bae4367ced7abe9a03a7a13c0c9adb36532a2adafa1569fd3dc4dc5d"
+  ],
+  "failedConcurrentFunding": [
+    {
+      "source": "agent",
+      "hash": "8fa0a58cb3659e64f8c497058f9ccc3bdb2e39ab8faf8ed70771a6c1c675e9e5",
+      "ledger": 6280389
+    }
+  ],
+  "jobIds": [
+    "28",
+    "29"
+  ],
+  "fundingLedgers": [
+    6280389,
+    6280403
+  ],
+  "initialStatuses": [
+    2,
+    1
+  ],
+  "settlementHashes": [
+    "27531382f59fcbc9f0755fdef9344a97101b1236021fcaa3495ff65c927a7537",
+    "c7d64fc93eaf82a65ef1f602120c1e4dcd648acbb1fc403441ca07677f3de280"
+  ],
+  "settlementLedgers": [
+    6280393,
+    6280407
+  ],
+  "balanceAfter": {
+    "buyer": "100000000",
+    "agent": "0",
+    "protocol": "20000000",
+    "provider": "78400000",
+    "treasury": "1600000"
+  },
+  "accountingAfter": {
+    "available": "20000000",
+    "pending": "0"
+  },
+  "telemetry": [
+    {
+      "jobId": "28",
+      "source": "PROVIDER_REPORTED",
+      "stage": "SETTLEMENT_CONFIRMED",
+      "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "txHash": "27531382f59fcbc9f0755fdef9344a97101b1236021fcaa3495ff65c927a7537",
+      "updatedAt": "2026-12-16T12:53:40.201Z",
+      "fresh": true
+    },
+    {
+      "jobId": "29",
+      "source": "PROVIDER_REPORTED",
+      "stage": "SETTLEMENT_CONFIRMED",
+      "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "txHash": "c7d64fc93eaf82a65ef1f602120c1e4dcd648acbb1fc403441ca07677f3de280",
+      "updatedAt": "2026-12-16T12:54:49.588Z",
+      "fresh": true
+    }
+  ],
+  "network": "Stellar Testnet",
+  "passed": true
+}
