@@ -10,6 +10,15 @@
     "logsAvailable": false,
     "interpretation": "GitHub did not assign a runner or execute a step; this is not a test result."
   },
+  "githubBillingAnnotation": {
+    "observedRun": "https://github.com/zoefunds/Blind-Signal/actions/runs/49835660038",
+    "checkRunId": 153555278868,
+    "runnerId": 0,
+    "steps": [],
+    "annotation": "The job was not started because your account is locked due to a billing issue.",
+    "source": "GitHub check-runs annotations API",
+    "observedAtUtc": "2026-12-16"
+  },
   "localChecks": {
     "actionlint": "PASS",
     "artifactHashesVerified": 6,
