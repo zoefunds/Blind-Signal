@@ -13,12 +13,13 @@
     "signaturesOrBroadcasts": 0
   },
   "frontendDeployment": {
-    "id": "dpl_4X9bhaDEbT3cTz2JZCdvKDg6Li3C",
+    "id": "dpl_2AHzXv2sXEnKSJbrt4u2jnFMAJkB",
     "alias": "https://blind-signal.vercel.app",
     "ready": true,
     "homeHttpStatus": 200,
     "proxiedConfigHttpStatus": 200,
-    "isolatedWalletGuardChecksPassed": 4
+    "isolatedWalletGuardChecksPassed": 4,
+    "hostedRecoveryChecksPassed": 2
   },
   "behaviors": [
     "Explicit RPC rejection for the persisted hash is terminal",

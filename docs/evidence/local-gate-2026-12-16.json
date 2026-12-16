@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-16",
+  "network": "Stellar Testnet",
+  "sourceCommitBeforeEvidence": "2e9f9d9",
+  "checks": {
+    "pnpm test": {
+      "exitCode": 0,
+      "pinnedArtifactHashes": 6,
+      "circuitAndProofChecks": 38,
+      "nativeContractTests": 8
+    },
+    "pnpm audit --prod --audit-level high": {
+      "exitCode": 0,
+      "highOrCriticalAdvisories": 0,
+      "lowAdvisories": 1
+    },
+    "actionlint .github/workflows/ci.yml": {"exitCode": 0},
+    "pnpm typecheck": {"exitCode": 0},
+    "pnpm web:build": {"exitCode": 0},
+    "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test": {
+      "exitCode": 0,
+      "routeViewportPairs": 33,
+      "interactionChecks": 25,
+      "isolatedWalletGuards": 4,
+      "isolatedPendingRecoveryChecks": 2,
+      "browserPageErrors": 0,
+      "horizontalOverflows": 0
+    },
+    "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y": {
+      "exitCode": 0,
+      "routes": 25,
+      "automatedViolations": 0,
+      "keyboardChecksPassed": 5
+    }
+  },
+  "hostedGitHubActions": {
+    "status": "BLOCKED_BEFORE_RUNNER",
+    "observedAnnotation": "The job was not started because your account is locked due to a billing issue.",
+    "resolution": "Unresolved; hosted GitHub Actions unavailable",
+    "workflowStepsExecuted": 0
+  },
+  "limitations": [
+    "Local and Vercel checks do not constitute a successful GitHub-hosted CI run",
+    "Installed Freighter signing and some manual P0/P1 acceptance journeys remain unverified"
+  ]
+}
