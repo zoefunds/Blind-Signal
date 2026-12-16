@@ -1,0 +1,9 @@
+{
+  "network": "Stellar Testnet",
+  "command": "pnpm exec tsx scripts/test-mcp-hostile-input.ts",
+  "rejectedCases": 12,
+  "jobCountBefore": "12",
+  "jobCountAfter": "12",
+  "newIntentFiles": 0,
+  "passed": true
+}

@@ -46,7 +46,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | A08 | Vault expired-job refund | PASS | [Vault refund with unchanged gross allocation](evidence/smoke-b6e6d34d22-vault-refund.json). |
 | A09 | Owner withdraw after revoke/expiry | PASS | [Owner withdrawal after revoke](evidence/smoke-b6e6d34d22-withdraw.json). |
 | A10 | Deterministic agent end-to-end | PASS | [Deterministic agent trace](evidence/agent-run-b3975335e78d5b91.json) and [independent verification](evidence/agent-autonomy-smoke.json). |
-| A11 | Agent prompt injection or malformed tool request | NOT RUN | Send malformed/injected MCP tool arguments and verify no extra signing/spending. |
+| A11 | Agent prompt injection or malformed tool request | PASS | [Live MCP hostile-input test](evidence/mcp-hostile-input.json): 12 malformed or injected arguments rejected before the handler; Testnet job count remained 12 and no signing intent file appeared. Purchase schema rejects unknown fields. |
 | B01 | Auth nonce replay/expired/altered | PASS | `TEST_API_ORIGIN=http://127.0.0.1:3042 node --import=tsx tests/api/auth.mjs`: real Ed25519 challenge, replay, expiry, changed address/domain, invalid signature, wrong origin, CSRF and logout. |
 | B02 | Metadata XSS/oversize | PASS | Same PostgreSQL-backed integration: canonical hash/readback; HTML markup, oversized description and wrong scope hash return 400. |
 | B03 | Event replay/cursor restart | PASS | [Isolated PostgreSQL replay](evidence/indexer-replay.json): 37 real Testnet events replayed with identical event, object, proof and job #10 receipt digests; saved-cursor restart read zero duplicate events. |
