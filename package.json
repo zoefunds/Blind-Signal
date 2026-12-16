@@ -74,6 +74,7 @@
     "mcp:request-live": "tsx scripts/test-mcp-request-live.ts",
     "ui:wallet-live": "node --import=tsx tests/ui/live-wallet-bridge.mjs",
     "ui:refund-live": "node --import=tsx tests/ui/live-refund-bridge.mjs",
-    "ui:timeout-test": "node tests/ui/demo-timeout-copy.mjs"
+    "ui:timeout-test": "node tests/ui/demo-timeout-copy.mjs",
+    "ui:onboarding-live": "node --import=tsx tests/ui/live-onboarding-bridge.mjs"
   }
 }
