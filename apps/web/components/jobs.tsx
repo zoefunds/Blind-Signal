@@ -192,6 +192,13 @@ export function JobDetail({
   receipt?: boolean;
 }) {
   const q = useApi<Envelope<Job>>(`/v1/jobs/${id}`, 5000),
+    telemetry = useApi<{
+      source: "PROVIDER_REPORTED";
+      stage: string | null;
+      txHash: string | null;
+      updatedAt: string | null;
+      fresh: boolean;
+    }>(q.data?.data.status === 1 ? `/v1/jobs/${id}/telemetry` : null, 5000),
     receiptQuery = useApi<
       Envelope<{
         transactions: {
@@ -305,6 +312,18 @@ export function JobDetail({
     return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
   const j = q.data.data,
     expired = ledgerTime >= Number(j.terms.expires_at);
+  const report = telemetry.data;
+  const reportedStage = report?.stage
+    ? ({
+        PROVING_LOCAL: "Proving locally",
+        PROOF_VERIFIED_LOCAL: "Proof checked locally",
+        SETTLEMENT_SUBMITTED: "Settlement transaction submitted",
+        SETTLEMENT_UNRESOLVED: "Settlement status unresolved",
+        SETTLEMENT_CONFIRMED: "Settlement reported; checking chain",
+        SETTLEMENT_FAILED: "Settlement transaction failed",
+        PROVIDER_ERROR: "Provider reported an issue",
+      } as Record<string, string>)[report.stage] ?? "Provider update received"
+    : null;
   return (
     <>
       <Link className="text-link" href="/jobs">
@@ -353,8 +372,10 @@ export function JobDetail({
                 ],
                 [
                   "Provider proving",
-                  "Private computation runs on the provider’s device. No unverified progress is inferred.",
-                  false,
+                  j.status === 2
+                    ? "A valid provider proof was submitted and accepted on-chain."
+                    : "Private computation runs on the provider’s device. Progress below is provider-reported, not a payment guarantee.",
+                  j.status === 2,
                 ],
                 [
                   "Verification & settlement",
@@ -382,7 +403,36 @@ export function JobDetail({
                   </span>
                   <h3>{title}</h3>
                   <p>{desc}</p>
-                  {i === 1 && <Pill>Provider telemetry unavailable</Pill>}
+                  {i === 1 && j.status === 2 && (
+                    <Pill tone="success">Proof confirmed on-chain</Pill>
+                  )}
+                  {i === 1 && j.status === 3 && (
+                    <Pill>No proof settled before refund</Pill>
+                  )}
+                  {i === 1 && j.status === 1 && (
+                    <div className="stack" role="status" aria-live="polite">
+                      <Pill tone={report?.stage === "PROVIDER_ERROR" || report?.stage === "SETTLEMENT_FAILED" ? "warning" : "neutral"}>
+                        {telemetry.isPending
+                          ? "Checking provider report…"
+                          : telemetry.error
+                            ? "Provider report temporarily unavailable"
+                            : reportedStage
+                              ? `${report?.fresh ? "Provider reports" : "Last provider report"}: ${reportedStage}`
+                              : "Waiting for a provider progress report"}
+                      </Pill>
+                      {report?.updatedAt && (
+                        <small>
+                          Provider-reported at {new Date(report.updatedAt).toLocaleString()}
+                          {!report.fresh && " · report may be stale"}
+                        </small>
+                      )}
+                      {report?.txHash && report.stage?.startsWith("SETTLEMENT_") && (
+                        <a className="text-link" href={explorer(report.txHash)} target="_blank" rel="noreferrer">
+                          Inspect reported transaction {short(report.txHash)} ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
