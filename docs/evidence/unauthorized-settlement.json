@@ -1,0 +1,43 @@
+{
+  "createHash": "ecfac9a3a4cca2238abba0f006eb3821b16e3c8f8110ccbfe501b9658c940ccf",
+  "stage": "REFUNDED",
+  "serviceId": "6",
+  "publishHash": "39f36d3494369759d5e2f76f23007af93c46a9c147d9c668e01ff395817febdb",
+  "fundingHash": "7de049aab5d8f774dad29c9da1a571123753edeb44998d5a076f50ff49ea5a2d",
+  "jobId": "24",
+  "positiveControl": true,
+  "balanceBefore": {
+    "buyer": "105000000",
+    "protocol": "25000000",
+    "provider": "68600000",
+    "treasury": "1400000"
+  },
+  "accountingBefore": {
+    "available": "20000000",
+    "pending": "5000000"
+  },
+  "unauthorizedHash": "6fb1552969e697bd6dcc6532a2bb76029e94187b33c6c18c0c1945f015feebd1",
+  "unauthorizedStatus": "FAILED",
+  "requiredSigner": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "balanceAfter": {
+    "buyer": "105000000",
+    "protocol": "25000000",
+    "provider": "68600000",
+    "treasury": "1400000"
+  },
+  "accountingAfter": {
+    "available": "20000000",
+    "pending": "5000000"
+  },
+  "jobUnchanged": true,
+  "deactivateHash": "aab327c7373a06dd79215bc327b3e7ba0363a82918c6ecc59dbbf375b6ee7b26",
+  "refundHash": "edea44754051be3702e0ba0ec7b492908ea177dcb114ec83a66ec0d97fc354b0",
+  "network": "Stellar Testnet",
+  "balanceRefunded": {
+    "buyer": "110000000",
+    "protocol": "20000000",
+    "provider": "68600000",
+    "treasury": "1400000"
+  },
+  "passed": true
+}

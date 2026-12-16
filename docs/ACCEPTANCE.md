@@ -28,7 +28,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | E02 | Valid YES settlement | PASS | [YES settlement and balances](evidence/smoke-b6e6d34d22-inventory-yes-settle.json). |
 | E03 | Valid NO settlement | PASS | [NO settlement](evidence/smoke-b6e6d34d22-inventory-no-settle.json); same payout split. |
 | E04 | Invalid/tampered proof | PASS | [Invalid-proof simulation](evidence/latest-smoke.json); funded state and balances checked in smoke. Simulation, not a failed ledger transaction. |
-| E05 | Unauthorized settlement | NOT RUN | Simulate settlement by a different signer with a valid proof; compare job and USDC balances. |
+| E05 | Unauthorized settlement | PASS | [Job #24 provider-auth test](evidence/unauthorized-settlement.json): a real Groth16 proof passed local verification and provider-authorized core simulation. A buyer-signed settlement using that same proof failed in Testnet ledger 6274699 because the prepared invocation required the provider address. Job, accounting, buyer, escrow, provider and treasury USDC balances were unchanged. The isolated service was deactivated and the funded job refunded after expiry; public Horizon confirms all transactions. |
 | E06 | Replay same settled job | PASS | [Replay rejection simulation](evidence/latest-smoke.json); no second payout. |
 | E07 | Early refund | PASS | [Early-refund rejection simulation](evidence/latest-smoke.json). |
 | E08 | Expired direct job | PASS | [Expired direct refund](evidence/smoke-b6e6d34d22-refund.json). |
