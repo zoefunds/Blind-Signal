@@ -247,7 +247,7 @@ function DocContent({ topic }: { topic: string }) {
           Same-origin browser requests use <code>/api/v1</code>. Monetary writes
           are signed locally and submitted directly to Stellar RPC.
         </p>
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Public API interfaces table" tabIndex={0}>
           <table>
             <thead>
               <tr>

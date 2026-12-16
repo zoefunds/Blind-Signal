@@ -11,13 +11,13 @@ import {
   AlertTriangle,
   LoaderCircle,
 } from "lucide-react";
-import { useState, type ReactNode, type ButtonHTMLAttributes } from "react";
+import { useState, type ReactNode, type ComponentPropsWithRef } from "react";
 export function Button({
   children,
   className = "",
   busy = false,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean }) {
+}: ComponentPropsWithRef<"button"> & { busy?: boolean }) {
   return (
     <button
       {...props}

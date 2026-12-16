@@ -175,7 +175,7 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
                 retry={() => void services.refetch()}
               />
             ) : services.data?.data.length ? (
-              <div className="table-wrap">
+              <div className="table-wrap" role="region" aria-label="Your services table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>

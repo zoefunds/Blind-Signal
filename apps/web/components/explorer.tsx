@@ -160,7 +160,7 @@ export function Explorer() {
       ) : events.error ? (
         <ErrorBox error={events.error} retry={() => void events.refetch()} />
       ) : filtered.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Network events table" tabIndex={0}>
           <table>
             <thead>
               <tr>

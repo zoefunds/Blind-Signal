@@ -1,0 +1,167 @@
+{
+  "origin": "http://localhost:3000",
+  "viewport": {
+    "width": 360,
+    "height": 800
+  },
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/marketplace",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/marketplace/1",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/jobs",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/jobs/10",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/receipts/10",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/agents",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/agents/new",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/agents/2",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/provider",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/provider/inbox",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/provider/earnings",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/provider/services/new",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/provider/services/1",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/providers",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/explorer",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/docs",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/docs/api",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/docs/privacy",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/demo",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/onboarding",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/profile",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/settings",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/notifications",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "route": "/support",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "keyboard": {
+    "skipLink": true,
+    "closedDrawerSkipped": true,
+    "drawerFocus": true,
+    "focusWrapped": true,
+    "escapeRestored": true
+  },
+  "passed": true
+}

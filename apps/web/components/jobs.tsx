@@ -49,7 +49,7 @@ export function JobStatus({ status }: { status: number }) {
 }
 export function JobsTable({ jobs }: { jobs: Job[] }) {
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" role="region" aria-label="Queries table" tabIndex={0}>
       <table>
         <thead>
           <tr>

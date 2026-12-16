@@ -58,7 +58,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 | U01 | All routes, all buttons | NOT RUN | Exercise every CTA/form/filter/modal/navigation route in deployed browser; audit dead controls. |
 | U02 | Wallet reject/wrong network/insufficient funds | NOT RUN | Reject Freighter sign, switch network, and use low-balance account; verify actionable errors. |
 | U03 | Full buyer/provider journey | NOT RUN | Complete provider registration and buyer purchase through installed Freighter, then receipt. Message-sign prompt awaits user. |
-| U04 | Mobile and accessibility | NOT RUN | Run keyboard/focus/contrast audit plus 360px route matrix; existing no-overflow tests are partial. |
+| U04 | Mobile and accessibility | PASS | [25-route 360px axe and keyboard audit](evidence/ui/accessibility.json): no automated WCAG A/AA violations or overflow; skip link, closed drawer focus order, focus wrap and Escape return passed. Existing 768–1920px route tests also passed. Manual screen-reader review remains a separate polish task. |
 | U05 | Reload mid-job and reconnect | NOT RUN | Reload at funded and pending stages; reconnect wallet and verify persisted hash/state without resubmission. |
 | U06 | Verified proof receipt | PASS | [Live proof receipt](https://blind-signal.vercel.app/receipts/10) and [browser independent verification](evidence/ui/interactions.json). |
 | D01 | SDK CLI purchase/receipt verification | PASS | [SDK-funded job #8](evidence/sdk-worker-smoke.json) and [hosted provider job #9](evidence/hosted-provider-smoke.json). |

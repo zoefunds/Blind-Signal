@@ -19,7 +19,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useWallet } from "./session";
 import { Button } from "./ui";
 import { short } from "@/lib/api";
@@ -34,7 +34,33 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(),
     w = useWallet(),
     [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
   const landing = path === "/";
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 900px)").matches) return;
+    sidebarRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [open]);
+  const keepFocusInSidebar = (event: KeyboardEvent<HTMLElement>) => {
+    if (!open || event.key !== "Tab") return;
+    const links = sidebarRef.current?.querySelectorAll<HTMLAnchorElement>("a");
+    if (!links?.length) return;
+    if (event.shiftKey && document.activeElement === links[0]) {
+      event.preventDefault();
+      links[links.length - 1].focus();
+    } else if (!event.shiftKey && document.activeElement === links[links.length - 1]) {
+      event.preventDefault();
+      links[0].focus();
+    }
+  };
   return (
     <div className={landing ? "site-shell" : "app-shell"}>
       <a className="skip-link" href="#main-content">
@@ -45,9 +71,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             className={`drawer-scrim ${open ? "visible" : ""}`}
             aria-label="Close navigation"
-            onClick={() => setOpen(false)}
+            onClick={() => {setOpen(false);menuRef.current?.focus();}}
           />
-          <aside className={`sidebar ${open ? "open" : ""}`}>
+          <aside id="workspace-navigation" ref={sidebarRef} onKeyDown={keepFocusInSidebar} className={`sidebar ${open ? "open" : ""}`}>
             <Link href="/" className="brand">
               <span className="brand-symbol">
                 <Radio size={21} />
@@ -111,8 +137,11 @@ export function Shell({ children }: { children: ReactNode }) {
           ) : (
             <div className="breadcrumb">
               <Button
+                ref={menuRef}
                 className="icon-button ghost mobile-menu"
                 aria-label="Open navigation"
+                aria-controls="workspace-navigation"
+                aria-expanded={open}
                 onClick={() => setOpen(true)}
               >
                 <Menu size={20} />
