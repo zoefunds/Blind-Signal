@@ -10,7 +10,7 @@ const snapshots=readdirSync('private').filter(name=>name.includes('snapshot')&&n
 assert(snapshots.length>=3);
 const sentinels=snapshots.flatMap(s=>[String(s.salt),BigInt(s.salt).toString(16).padStart(64,'0'),JSON.stringify(s.values)]);
 const apiBase='https://blind-signal-api.vercel.app';
-const paths=['/v1/config','/v1/services?limit=100','/v1/services/1','/v1/services/1/snapshots','/v1/jobs?limit=100','/v1/jobs/10','/v1/jobs/10/receipt','/v1/jobs/10/proof','/v1/explorer/events?limit=100','/v1/explorer/stats'];
+const paths=['/v1/config','/v1/services?limit=100','/v1/services/1','/v1/services/1/snapshots','/v1/jobs?limit=100','/v1/jobs/10','/v1/jobs/10/receipt','/v1/jobs/10/proof','/v1/jobs/34','/v1/jobs/34/receipt','/v1/jobs/34/proof','/v1/explorer/events?limit=100','/v1/explorer/stats'];
 const payloads=[];
 for(const path of paths){const response=await fetch(apiBase+path,{signal:AbortSignal.timeout(30000)});assert.equal(response.status,200,path);payloads.push({source:path,text:await response.text()});}
 const txHash='d504a56c4235d5bfe4754cd190d571b2546a031594f175a870063e2fa9f453ed';
@@ -20,7 +20,7 @@ const browser=await chromium.launch({headless:true});
 try{
   const page=await browser.newPage();const responses=[];
   page.on('response',r=>{if(r.url().includes('/api/'))responses.push(r.text().then(text=>payloads.push({source:'browser API response',text})).catch(()=>{}));});
-  const navigation=await page.goto('https://blind-signal.vercel.app/receipts/10',{waitUntil:'networkidle',timeout:90000});
+  const navigation=await page.goto('https://blind-signal.vercel.app/receipts/34',{waitUntil:'networkidle',timeout:90000});
   assert.equal(navigation.status(),200);await Promise.all(responses);
   payloads.push({source:'browser receipt DOM',text:await page.content()});
 }finally{await browser.close();}
@@ -64,6 +64,6 @@ if(publicPayloadMatches||trackedFileMatches||privateFieldKeys)console.error(JSON
 assert.equal(publicPayloadMatches,0);assert.equal(trackedFileMatches,0);assert.equal(privateFieldKeys,0);
 assert.equal(databaseMatches,0);assert.equal(databasePrivateFieldKeys,0);assert.equal(hostedLogMatches,0);
 assert.equal(apiLogMatches,0);
-const result={date:new Date().toISOString(),network:'Stellar Testnet',privateSnapshotsChecked:snapshots.length,highEntropyAndWholeWitnessSentinels:sentinels.length,publicPayloadsChecked:payloads.length,trackedFilesChecked:tracked.length,databaseRowsChecked,hostedLogRows,apiLogRows,publicPayloadMatches,trackedFileMatches,privateFieldKeys,databaseMatches,databasePrivateFieldKeys,hostedLogMatches,apiLogMatches,hostedLogsAvailable:hostedLogRows>0,partialPass:hostedLogRows===0};
+const result={date:new Date().toISOString(),network:'Stellar Testnet',receiptJobsChecked:['10','34'],privateSnapshotsChecked:snapshots.length,highEntropyAndWholeWitnessSentinels:sentinels.length,publicPayloadsChecked:payloads.length,trackedFilesChecked:tracked.length,databaseRowsChecked,hostedLogRows,apiLogRows,publicPayloadMatches,trackedFileMatches,privateFieldKeys,databaseMatches,databasePrivateFieldKeys,hostedLogMatches,apiLogMatches,hostedLogsAvailable:hostedLogRows>0,partialPass:hostedLogRows===0};
 json('docs/evidence/privacy-sentinel.json',result);
 console.log(JSON.stringify(result,null,2));
