@@ -4,6 +4,14 @@
   "testCommand": "node --import=tsx tests/ui/transaction-state.mjs",
   "checks": 5,
   "passed": true,
+  "frontendDeployment": {
+    "id": "dpl_4X9bhaDEbT3cTz2JZCdvKDg6Li3C",
+    "alias": "https://blind-signal.vercel.app",
+    "ready": true,
+    "homeHttpStatus": 200,
+    "proxiedConfigHttpStatus": 200,
+    "isolatedWalletGuardChecksPassed": 4
+  },
   "behaviors": [
     "Explicit RPC rejection for the persisted hash is terminal",
     "Confirmed failed transaction for the persisted hash is terminal",
