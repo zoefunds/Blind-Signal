@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "gitCommitsScanned": 26,
+  "gitCommitsScanned": 45,
   "gitleaksResult": "no leaks found",
   "auditCommands": ["pnpm audit --audit-level high", "pnpm audit --prod --audit-level moderate"],
   "patchedOverrides": {"ws":"8.23.0","semver":"7.8.6"},
