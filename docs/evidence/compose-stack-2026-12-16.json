@@ -1,0 +1,52 @@
+{
+  "network": "Stellar Testnet",
+  "composeCommand": "WEB_BIND_PORT=3060 docker compose up --build -d",
+  "dockerVersion": "29.5.2",
+  "composeVersion": "5.1.3",
+  "imageInputs": {
+    "node24": "sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+    "node22Provider": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+    "postgres16": "sha256:8689d381567b857f523c0ec651a5b9143b352dc8b6c96c6823c566ba54a7458a"
+  },
+  "coreServices": {
+    "postgresHealthy": true,
+    "migrationCompleted": true,
+    "apiHealthy": true,
+    "indexerRunning": true,
+    "webRunning": true,
+    "homeHttp": 200,
+    "marketplaceHttp": 200,
+    "proxiedConfigHttp": 200,
+    "activeServices": 3,
+    "indexedObjects": 60,
+    "firstBatchEvents": 100,
+    "indexLedger": 6281434,
+    "finalPinnedImageRebuildLedger": 6281561,
+    "finalPinnedImageRebuildActiveServices": 3,
+    "finalPinnedImageRebuildCoverageGap": false,
+    "coverageGap": false,
+    "job1ProofBundleAvailable": true,
+    "job1ProofDigest": "799cf51c1c643f27322978aaa56bf0b6efd1f463aa6657a78906a2d1aea288e2",
+    "readinessAfterIndex": {"ready":true,"network":"testnet","indexLagLedgers":19,"coverageGap":false}
+  },
+  "browser": {
+    "widths": [390, 1440],
+    "routes": ["/", "/marketplace", "/receipts/1"],
+    "allHttp200": true,
+    "horizontalOverflow": false,
+    "pageErrors": []
+  },
+  "providerProfile": {
+    "imageBuilt": true,
+    "publicProvingArtifactsPresent": true,
+    "withoutRuntimeSecrets": "rejected with DEMO_PROVIDER_CONFIGURATION_REQUIRED",
+    "untrustedIndexOrigin": "rejected with UNTRUSTED_INDEX_ORIGIN",
+    "signedSettlementInCompose": "NOT RUN; hosted provider settlement is evidenced separately"
+  },
+  "imagePrivacyChecks": {
+    "privateDirectoryAbsent": true,
+    "envFileAbsent": true,
+    "localNextDevOutputAbsent": true
+  },
+  "cleanup": "docker compose down -v --remove-orphans removed the test containers, network and volume"
+}

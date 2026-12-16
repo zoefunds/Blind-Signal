@@ -1,0 +1,91 @@
+x-app: &app
+  image: blindsignal-local:latest
+  build:
+    context: .
+    args:
+      API_ORIGIN: http://api:3001
+  environment: &app-env
+    DATABASE_URL: postgres://blindsignal:blindsignal-local-only@db:5432/blindsignal
+    APP_ORIGIN: http://localhost:${WEB_BIND_PORT:-3000}
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-bookworm@sha256:8689d381567b857f523c0ec651a5b9143b352dc8b6c96c6823c566ba54a7458a
+    environment:
+      POSTGRES_USER: blindsignal
+      POSTGRES_PASSWORD: blindsignal-local-only
+      POSTGRES_DB: blindsignal
+    volumes:
+      - blindsignal_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U blindsignal -d blindsignal']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: [sh, -c, 'pnpm db:migrate && pnpm db:seed-metadata']
+    restart: 'no'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: [pnpm, api:dev]
+    environment:
+      <<: *app-env
+      HOST: 0.0.0.0
+      PORT: '3001'
+      CRON_SECRET: local-compose-index-only
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  indexer:
+    <<: *app
+    command: [pnpm, indexer:watch]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    <<: *app
+    command: [pnpm, --filter, '@blindsignal/web', exec, next, start, -H, 0.0.0.0, -p, '3000']
+    environment:
+      <<: *app-env
+      API_ORIGIN: http://api:3001
+    ports:
+      - '${WEB_BIND_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+
+  provider:
+    profiles: [provider]
+    image: blindsignal-provider-local:latest
+    build:
+      context: .
+      dockerfile: apps/provider/Dockerfile
+    env_file:
+      - path: .env.provider
+        required: false
+    environment:
+      DATABASE_URL: postgres://blindsignal:blindsignal-local-only@db:5432/blindsignal
+      BLINDSIGNAL_API_ORIGIN: http://api:3001
+      BLINDSIGNAL_INDEX_CRON_SECRET: local-compose-index-only
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  blindsignal_pg:

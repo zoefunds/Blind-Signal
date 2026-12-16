@@ -32,6 +32,17 @@ The verifier uses a single-operator Testnet-only setup and has not been independ
 
 For a local stack, create a dedicated PostgreSQL database, export its `DATABASE_URL` (see [`.env.example`](.env.example)), then run `pnpm demo`. That single command migrates the database, imports verified public metadata, builds the frontend, and starts the API, frontend and Testnet indexer. It does not start a provider signer; use the separate encrypted provider setup for that role. `pnpm dev` starts the same stack with Next.js development mode. `API_PORT` and `WEB_PORT` can change the local ports; remote databases require an explicit `BLINDSIGNAL_ALLOW_REMOTE_DB=1` because startup runs migrations.
 
+Docker Compose provides the same public Testnet stack in isolated containers. It starts PostgreSQL, runs migrations and metadata import once, then starts the API, indexer and frontend. The provider image is an optional profile and requires an ignored `.env.provider` containing `BLINDSIGNAL_PROVIDER_SECRET` and `BLINDSIGNAL_PROVIDER_SNAPSHOTS`; no signer is included in an image. The API is internal to the Compose network. Set `WEB_BIND_PORT` to change the host port from 3000.
+
+```sh
+docker compose up --build -d
+docker compose ps
+docker compose down
+# Add -v to down only when you intend to delete the local demo database.
+```
+
+The [Compose smoke evidence](docs/evidence/compose-stack-2026-12-16.json) covers real indexed Testnet listings and a public proof receipt. The optional provider image built and failed closed without runtime secrets; a Compose provider-signed transaction has not been claimed.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm bootstrap

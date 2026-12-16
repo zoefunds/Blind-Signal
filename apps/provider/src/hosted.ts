@@ -12,6 +12,8 @@ const secret=process.env.BLINDSIGNAL_PROVIDER_SECRET;
 const snapshotsRaw=process.env.BLINDSIGNAL_PROVIDER_SNAPSHOTS;
 const databaseUrl=process.env.DATABASE_URL;
 const indexToken=process.env.BLINDSIGNAL_INDEX_CRON_SECRET;
+const indexOrigin=process.env.BLINDSIGNAL_API_ORIGIN??'https://blind-signal-api.vercel.app';
+if(!['https://blind-signal-api.vercel.app','http://api:3001'].includes(indexOrigin))throw new Error('UNTRUSTED_INDEX_ORIGIN');
 if(!secret||!snapshotsRaw||!databaseUrl||!indexToken)throw new Error('DEMO_PROVIDER_CONFIGURATION_REQUIRED');
 const key=Keypair.fromSecret(secret);
 const known=fixtures.filter(s=>s.key!=='timeout');
@@ -78,7 +80,7 @@ await client.verifyDeployment();console.log(JSON.stringify({stage:'DEMO_PROVIDER
 let lastIndex=0;
 while(!stopping){
  if(Date.now()-lastIndex>=60000){
-  try{const response=await fetch('https://blind-signal-api.vercel.app/internal/index',{method:'POST',headers:{Authorization:`Bearer ${indexToken}`},signal:AbortSignal.timeout(240000)});
+  try{const response=await fetch(`${indexOrigin}/internal/index`,{method:'POST',headers:{Authorization:`Bearer ${indexToken}`},signal:AbortSignal.timeout(240000)});
    if(!response.ok)throw new Error('INDEX_HTTP_ERROR');
    const result=await response.json();console.log(JSON.stringify({stage:'INDEX_REFRESHED',result}));lastIndex=Date.now();
   }catch{console.error(JSON.stringify({stage:'INDEX_REFRESH_FAILED'}));}
