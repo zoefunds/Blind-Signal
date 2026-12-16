@@ -1,0 +1,7 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "sourceRoutes": 25,
+  "internalDestinations": 55,
+  "failures": [],
+  "passed": true
+}

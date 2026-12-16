@@ -1,0 +1,16 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "checks": [
+    "Support topic changes recovery guidance",
+    "Support rejects malformed transaction hash",
+    "Support checks confirmed Testnet transaction through API",
+    "Support downloads public diagnostics",
+    "Docs download deployment manifest",
+    "Queries filter real refunded and settled jobs",
+    "Explorer search and event type filter respond",
+    "Mobile navigation opens and follows route",
+    "Settings enforces wallet gate"
+  ],
+  "errors": [],
+  "passed": true
+}
