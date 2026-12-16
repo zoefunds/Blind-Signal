@@ -1,0 +1,12 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "routes": 25,
+  "totals": {
+    "buttons": 121,
+    "links": 498,
+    "forms": 1
+  },
+  "findings": [],
+  "passed": true,
+  "limitation": "Inventory only; action handlers and wallet-gated flows require separate tests."
+}
