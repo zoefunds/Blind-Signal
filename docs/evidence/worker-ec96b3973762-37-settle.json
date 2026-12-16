@@ -1,0 +1,10 @@
+{
+  "hash": "db711e7914237a00b07b1750fda4aa2bffdfe350f453693309ce4aa8eb991dc2",
+  "label": "worker-ec96b3973762-37-settle",
+  "status": "SUCCESS",
+  "ledger": 6287884,
+  "createdAt": "1797463074",
+  "minResourceFee": "78188",
+  "resultXdr": "AAAAAAABBx0AAAAAAAAAAQAAAAAAAAAYAAAAAB7KyJr5kUp1wSotRBeHn8YwG64TZJp3aLZh5cgMixNbAAAAAA==",
+  "returnValue": "AAAAAQ=="
+}

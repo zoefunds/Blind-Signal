@@ -1,0 +1,36 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "serviceId": "7",
+  "snapshotVersion": "1",
+  "jobId": "37",
+  "fundingHash": "ef27c2406a85894da5de42a4f2da04b32a964b5dc5d4d46f2efe8037f5a71dbd",
+  "fundingLedger": 6287882,
+  "settlementHash": "db711e7914237a00b07b1750fda4aa2bffdfe350f453693309ce4aa8eb991dc2",
+  "settlementLedger": 6287884,
+  "answer": true,
+  "proofDigest": "d7ccf7f643816ac8b5ebc671b00763181406063e760c11742f034a74b09a8646",
+  "activationHash": "d9a4e355690cf381b8016dfdd9ad8e2b044068b844a868522ac4c49882c81eec",
+  "deactivationHash": "e11c666949da4f501d85991d6038b968543e62ee827334ae2461b7c0ad4a4c11",
+  "balancesBefore": {
+    "buyer": "275000000",
+    "provider": "0",
+    "treasury": "2100000",
+    "protocol": "20000000"
+  },
+  "balancesAfter": {
+    "buyer": "270000000",
+    "provider": "4900000",
+    "treasury": "2200000",
+    "protocol": "20000000"
+  },
+  "priceAtomic": "5000000",
+  "payoutAtomic": "4900000",
+  "feeAtomic": "100000",
+  "workerProofMs": 7028,
+  "backupWrongServiceRejected": true,
+  "backupWrongDeploymentRejected": true,
+  "backupWrongPassphraseRejected": true,
+  "serviceActiveAfter": false,
+  "passed": true
+}
