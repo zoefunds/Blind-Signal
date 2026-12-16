@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-16",
+  "scope": "Provider Vercel deployment script target",
+  "method": "Ran scripts/deploy-provider.sh with a local Vercel CLI stub that captured arguments and checked temporary .vercelignore content; no network deployment occurred",
+  "projectArgument": "blind-signal-provider",
+  "configArgument": "vercel.provider.json",
+  "apiEntrypointExcludedDuringCommand": true,
+  "trackedVercelFilesRestoredAfterCommand": true,
+  "bashSyntaxPassed": true,
+  "providerConfigJsonValid": true,
+  "passed": true
+}

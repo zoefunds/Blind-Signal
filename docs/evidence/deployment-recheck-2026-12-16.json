@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-16",
+  "network": "testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "protocolId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+  "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "officialUsdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "ledger": 6283281,
+  "counters": {"jobs":"32","services":"6","vaults":"9"},
+  "accounting": {"available":"20000000","pending":"0"},
+  "command": "pnpm verify:deployment",
+  "verified": true,
+  "hostedReadiness": {"command":"pnpm testnet:health","httpStatus":200,"ready":true,"indexLagLedgers":6,"coverageGap":false}
+}

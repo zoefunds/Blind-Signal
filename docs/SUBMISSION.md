@@ -14,7 +14,7 @@
 - Contract and verifier: [deployment manifest](../deployments/testnet.json)
 - Actual Testnet money/proof evidence: [evidence ledger](EVIDENCE.md)
 - Demo recording plan: [DEMO.md](DEMO.md)
-- Security and limitations: [SECURITY.md](SECURITY.md), [acceptance matrix](ACCEPTANCE.md), [PROGRESS.md](../PROGRESS.md)
+- Security and limitations: [SECURITY.md](SECURITY.md), [LIMITATIONS.md](LIMITATIONS.md), [acceptance matrix](ACCEPTANCE.md), [PROGRESS.md](../PROGRESS.md)
 
 ## Before submitting
 
