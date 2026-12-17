@@ -44,6 +44,6 @@ try{
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
  const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
  assert.equal(overflow,false);assert.deepEqual(axe.violations.map(v=>v.id),[]);assert.deepEqual(pageErrors,[]);
- console.log(JSON.stringify({origin,mode:'isolated browser signer, real expired Testnet vault and local API/PostgreSQL',messageSignatures,transactionSignatures,expiredOwnerQueueDisabled:true,overflow,automatedWcagViolations:0,pageErrors,passed:true}));
+ console.log(JSON.stringify({origin,mode:'isolated browser signer and real expired Testnet vault',messageSignatures,transactionSignatures,expiredOwnerQueueDisabled:true,overflow,automatedWcagViolations:0,pageErrors,passed:true}));
  await context.close();
 }finally{await browser.close();}

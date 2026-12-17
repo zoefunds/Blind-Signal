@@ -1,0 +1,12 @@
+{
+  "run": "f6efccb9-38d7-46dd-89ae-d0acf17c52e9",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "11",
+  "objective": "inventory",
+  "planner": "DETERMINISTIC",
+  "trace": [
+    {
+      "stage": "POLICY_VALIDATED"
+    }
+  ]
+}

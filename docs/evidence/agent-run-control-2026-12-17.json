@@ -1,0 +1,68 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "apiDeployment": "dpl_9ef5cB5Qd7pWq7qmiXz4PRm2ftY5",
+  "webDeployment": "dpl_Ew2JfMLUwfoqnYfRX445PKM5aakU",
+  "localQueueTest": {
+    "database": "isolated local PostgreSQL",
+    "realVaultId": "10",
+    "checks": ["owner-only read", "agent-only single claim", "strict public append-only trace", "terminal chain job required", "stop request and terminal report", "expired owner queue rejection"],
+    "passed": true
+  },
+  "localListenerTest": {
+    "realVaultId": "10",
+    "reportedState": "FAILED",
+    "errorCode": "AGENT_POLICY_DENIED",
+    "signedTransaction": false,
+    "passed": true
+  },
+  "hostedApiTest": {
+    "origin": "https://blind-signal-api.vercel.app",
+    "ownerListHttp": 200,
+    "nonownerListHttp": 403,
+    "expiredOwnerQueueHttp": 409,
+    "expiredOwnerQueueCode": "VAULT_POLICY_INACTIVE",
+    "transactionSigning": false,
+    "passed": true
+  },
+  "hostedBrowserTest": {
+    "origin": "https://blind-signal.vercel.app",
+    "viewport": "390x844",
+    "auth": "isolated Node-held owner message signer",
+    "messageSignatures": 1,
+    "transactionSignatures": 0,
+    "expiredQueueDisabled": true,
+    "horizontalOverflow": false,
+    "automatedWcagViolations": 0,
+    "pageErrors": 0,
+    "passed": true
+  },
+  "activeNonfundedRun": {
+    "vaultId": "11",
+    "vaultCreationHash": "bb966b2e59fc147e021d27aed97c39a1976d43f88bb1e0c8eb67b22dd3091fc7",
+    "vaultCreationConfirmed": true,
+    "depositAtomic": "0",
+    "runId": "f6efccb9-38d7-46dd-89ae-d0acf17c52e9",
+    "ownerBrowserQueueObserved": true,
+    "localAgentClaimObserved": true,
+    "reportedState": "FAILED",
+    "reportedPublicTrace": ["POLICY_VALIDATED"],
+    "transactionSignatures": 0,
+    "hostedBrowserAfterClaim": {
+      "viewport": "390x844",
+      "horizontalOverflow": false,
+      "automatedWcagViolations": 0,
+      "pageErrors": 0,
+      "passed": true
+    },
+    "publicVaultEvidence": "agent-browser-vault-2026-12-17.json",
+    "publicRunTrace": "agent-run-f6efccb9-38d7-46dd-89ae-d0acf17c52e9.json"
+  },
+  "productionHealth": {
+    "ready": true,
+    "network": "testnet",
+    "indexLagLedgers": 8,
+    "coverageGap": false
+  },
+  "scopeLimits": ["The active browser queue and local agent claim were verified with zero USDC deposited; a browser-launched funded purchase and settlement remain unverified", "The installed Varial wallet did not run this scenario", "Automated WCAG checks are not a manual screen-reader review", "No new USDC purchase or settlement was attempted"]
+}

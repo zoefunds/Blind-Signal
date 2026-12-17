@@ -579,9 +579,9 @@ function AgentRunControls({vaultId,active}:{vaultId:string;active:boolean}){
     <Button busy={busy!==""} disabled={!active} onClick={()=>void action(`/v1/vaults/${vaultId}/agent-runs`,{objective})}>Queue agent run</Button>
     {!active&&<p className="notice" role="status">This policy is expired or revoked. Create a new vault to queue another run.</p>}
     {!!error&&<ErrorBox error={error} retry={()=>void runs.refetch()}/>}
-    {runs.isPending?<Skeleton rows={1}/>:runs.error?<ErrorBox error={runs.error} retry={()=>void runs.refetch()}/>:runs.data?.data.length?<div className="stack" aria-label="Agent run history">{runs.data.data.map(run=><div className="notice" key={run.id}>
-      <div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><strong>{label(run.state)}</strong><small>{new Date(run.created_at).toLocaleString()}</small></div>
-      <p>{run.objective.type} · Run {run.id}</p>
+    {runs.isPending?<Skeleton rows={1}/>:runs.error?<ErrorBox error={runs.error} retry={()=>void runs.refetch()}/>:runs.data?.data.length?<div className="stack" aria-label="Agent run history" style={{minWidth:0}}>{runs.data.data.map(run=><div className="notice" key={run.id} style={{minWidth:0}}>
+      <div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><strong>{label(run.state)}</strong><small style={{color:'var(--text)'}}>{new Date(run.created_at).toLocaleString()}</small></div>
+      <p style={{overflowWrap:"anywhere"}}>{run.objective.type} · Run {run.id}</p>
       {run.objective.errorCode&&<p role="status">Agent report: {run.objective.errorCode.replaceAll('_',' ').toLowerCase()}.</p>}
       {run.trace.length?<ol>{run.trace.map((event,index)=><li key={`${run.id}-${index}`}><span>{event.stage.replaceAll('_',' ').toLowerCase()}</span>{event.serviceId&&<> · service #{event.serviceId}</>}{event.threshold&&<> · threshold {event.threshold}</>}{event.jobId&&<> · <Link className="text-link" href={`/jobs/${event.jobId}`}>job #{event.jobId}</Link></>}{event.hash&&<> · <a className="text-link" href={explorer(event.hash)} target="_blank" rel="noreferrer">Testnet transaction ↗</a></>}</li>)}</ol>:<p>Waiting for the local runner to report a step. No transaction has been inferred.</p>}
       {(run.state==='QUEUED'||run.state==='RUNNING')&&<Button className="secondary" busy={busy!==""} onClick={()=>void action(`/v1/agent-runs/${run.id}/stop`,{})}>Request stop</Button>}

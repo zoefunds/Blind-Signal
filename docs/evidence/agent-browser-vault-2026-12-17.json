@@ -1,0 +1,15 @@
+{
+  "network": "Stellar Testnet",
+  "stage": "CONFIRMED",
+  "vaultId": "11",
+  "creationHash": "bb966b2e59fc147e021d27aed97c39a1976d43f88bb1e0c8eb67b22dd3091fc7",
+  "creationLedger": 6303748,
+  "creationConfirmedAt": "2026-12-17T21:19:54Z",
+  "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+  "availableAtomic": "0",
+  "pendingAtomic": "0",
+  "expiry": "1797549584",
+  "noUsdcDeposited": true,
+  "passed": true
+}
