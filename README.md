@@ -9,7 +9,7 @@ The deployed contract is `CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5
 ## Try the live app
 
 1. Open the [guided demo](https://blind-signal.vercel.app/demo). Browse without connecting a wallet.
-2. Install Freighter, select Stellar Testnet, and [set up XLM and the official USDC trustline](https://blind-signal.vercel.app/onboarding). Circle's faucet supplies test USDC; Friendbot supplies XLM only.
+2. Install Freighter, select Stellar Testnet, and [set up XLM and the official USDC trustline](https://blind-signal.vercel.app/onboarding). Circle's faucet supplies test USDC; Friendbot supplies XLM only. The [installed-wallet acceptance checklist](docs/MANUAL_WALLET_ACCEPTANCE.md) records the remaining live checks.
 3. Pick an approved inventory or revenue threshold in the [marketplace](https://blind-signal.vercel.app/marketplace), review the exact quote, sign the escrow transaction, and track the on-chain job.
 4. If the provider worker settles, inspect the public receipt and run independent proof verification. If the job expires, request a full refund. The timeout service deliberately demonstrates this branch.
 5. Providers can register and publish service metadata and a commitment from a local-only snapshot. Agent owners can create narrow vault policies, deposit, revoke, and withdraw available funds.

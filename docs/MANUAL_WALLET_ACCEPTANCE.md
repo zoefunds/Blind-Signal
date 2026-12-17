@@ -1,0 +1,27 @@
+# Installed-wallet acceptance on Stellar Testnet
+
+This checklist closes only the cases actually completed with an installed wallet. The [acceptance matrix](ACCEPTANCE.md) remains authoritative. Never paste a seed phrase, secret key, encrypted snapshot, or signed envelope into an issue, chat, browser form, or public evidence file.
+
+## Preparation
+
+1. Use the deployed [BlindSignal app](https://blind-signal.vercel.app/) in Chrome with the official Freighter extension. Select **Stellar Testnet** inside Freighter. Record only the public G-address. A compatible wallet such as Varial can provide separate integration evidence, but does not prove Freighter acceptance.
+2. Open [onboarding](https://blind-signal.vercel.app/onboarding) and connect the wallet. If the account has no XLM, use the app's Testnet Friendbot action and confirm the resulting account on Horizon. Check the official Circle Testnet USDC issuer and trustline before sending any test funds. Friendbot provides XLM, not USDC.
+3. Obtain at least 1.0 **testnet** USDC in this wallet from Circle's faucet or a dedicated Testnet account. Verify the classic trustline and balance against the pinned asset in [the deployment manifest](../deployments/testnet.json). Never use mainnet funds.
+4. Check the [live demo preflight](https://blind-signal.vercel.app/demo) and [API readiness](https://blind-signal-api.vercel.app/readyz). If the index is stale, the provider is offline, or the service snapshot is stale, record the degraded state and wait for a fresh authoritative quote; do not claim settlement.
+
+## Cases to execute
+
+| Acceptance IDs | Installed-wallet action | Required public evidence |
+|---|---|---|
+| N02 | Switch Freighter to Mainnet, then Futurenet. Attempt to enter a Testnet write flow and verify the app rejects before requesting a transaction signature. Return to Testnet. | Wallet network shown, app error, zero new Testnet job/transaction hashes. No Mainnet or Futurenet broadcast. |
+| N04 | With a fresh Testnet account lacking the Circle USDC trustline, use onboarding to create the exact issuer trustline. Reload and verify its confirmed Horizon state. | Public address, trustline transaction hash and ledger, issuer, before/after trustline state. XLM Friendbot hash if used. |
+| U02 | With zero official USDC, reach purchase review and verify the funding guard. With enough test USDC, decline one wallet signature, then retry the same service with a new reviewed quote. | Pre-sign error, rejection state, no hash for rejected intent; later approved intent has one saved hash. Do not use a fake-USDC asset. |
+| U03 | Buy one inventory or revenue threshold through [the marketplace](https://blind-signal.vercel.app/marketplace) for 0.50 official test USDC. Approve the exact amount/contract in Freighter. Follow the pending job to a confirmed proof settlement and independently verify its public receipt. | Funding and settlement hashes/ledgers, immutable service/snapshot/threshold/amount, public proof digest, SDK or receipt verification, buyer/provider/treasury balance deltas. An installed provider-side publish/proof/settle journey requires a separate provider wallet and local encrypted backup; keep its private data off the app server. |
+| U05 | Fund the explicitly named timeout/refund service, reload its pending job page, disconnect and reconnect Freighter, then refund only after its 30-second contract deadline. | One funding hash, same job after reload/reconnect, one refund hash/ledger, full escrow returned to the original buyer, no proof settlement. For an ambiguous submission, retain and reconcile the original signed hash before any new financial intent. |
+| U01 | On each visited write screen, exercise validation, cancel, pending, error, and success controls that correspond to the above cases. | Screen/route and observed result per control; mark controls not exercised as unverified. |
+
+## Recording results
+
+Add a public-only JSON report under `docs/evidence/ui/` with UTC observation time, network, wallet type, public address, service/job IDs, hashes, ledgers, chain status, official USDC balances, proof verification result, and exact limitations. Check each successful hash against Testnet RPC and public Horizon. Update only the acceptance rows whose entire scenario passed. A wallet prompt, a success toast, an isolated signer bridge, or a chain simulation is not a confirmed installed-wallet transaction.
+
+The GitHub Actions owner billing lock is a separate release gate. Local tests and Vercel builds must continue to be reported as such until a hosted runner actually executes the workflow.
