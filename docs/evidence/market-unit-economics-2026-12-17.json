@@ -1,5 +1,5 @@
 {
-  "observedAtUtc": "2026-12-17T12:56:01.083Z",
+  "observedAtUtc": "2026-12-17T13:00:22.618Z",
   "network": "Stellar Testnet",
   "asset": {
     "code": "USDC",
@@ -8,6 +8,8 @@
     "decimals": 7
   },
   "sourceEvidence": [
+    "deployments/testnet.json",
+    "fixtures/services.json",
     "docs/evidence/provider-auto-rotation-2026-12-17.json",
     "docs/evidence/timeout-rotation-2026-12-17.json",
     "docs/evidence/circuit-tests.json",
@@ -27,6 +29,7 @@
           "hash": "e3ba506a3e631f56f671cd191d0d2a902b93754915b96516739953da7b5f1774",
           "ledger": 6293873,
           "createdAt": "2026-12-17T07:36:59Z",
+          "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
           "feeChargedStroops": "678631",
           "feeChargedXlm": "0.0678631"
         },
@@ -35,6 +38,7 @@
           "hash": "70ec1f9f7fe679dcdab6db54fca989b1ebc505659e0cf4e324eed18b3e9f18ae",
           "ledger": 6293877,
           "createdAt": "2026-12-17T07:37:19Z",
+          "sourceAccount": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
           "feeChargedStroops": "69283",
           "feeChargedXlm": "0.0069283"
         }
@@ -52,6 +56,7 @@
           "hash": "6ce6e3a94af5f315667a0562e74d71e85a025ddc137d767c888609ed7c78ffc4",
           "ledger": 6293913,
           "createdAt": "2026-12-17T07:40:19Z",
+          "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
           "feeChargedStroops": "679025",
           "feeChargedXlm": "0.0679025"
         },
@@ -60,6 +65,7 @@
           "hash": "6f81c35c35d2612d348e2e26479a1782d6f027eb5918c2507599c759eac160ea",
           "ledger": 6293916,
           "createdAt": "2026-12-17T07:40:34Z",
+          "sourceAccount": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
           "feeChargedStroops": "69308",
           "feeChargedXlm": "0.0069308"
         }
@@ -76,6 +82,7 @@
           "hash": "173e4ecd1a8a7ba06caffc1f3c3a053ffb028595df6b75c928aa64586108c8a2",
           "ledger": 6294845,
           "createdAt": "2026-12-17T08:57:59Z",
+          "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
           "feeChargedStroops": "684414",
           "feeChargedXlm": "0.0684414"
         },
@@ -84,6 +91,7 @@
           "hash": "069f6e022b885e758b5065e175e33adaf960c042e25520ba8bfc9172ca49cc49",
           "ledger": 6294855,
           "createdAt": "2026-12-17T08:58:49Z",
+          "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
           "feeChargedStroops": "14334",
           "feeChargedXlm": "0.0014334"
         }
@@ -98,6 +106,10 @@
   },
   "workerJob8ProvingMs": 9302,
   "chargedNetworkFeeTotalStroops": "2194995",
+  "chargedNetworkFeeBySourceStroops": {
+    "buyer": "2056404",
+    "provider": "138591"
+  },
   "limitations": [
     "Stroops are XLM network fees charged to the transaction source, not USDC costs or provider compute costs.",
     "Only six selected confirmed transactions from three synthetic Testnet jobs are measured; no production unit cost or demand inference.",
