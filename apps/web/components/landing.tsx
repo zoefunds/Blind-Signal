@@ -101,11 +101,18 @@ export function Landing(){
 
   <section className="landing-section landing-proof" aria-labelledby="proof-title"><div className="landing-inner landing-proof-grid">
    <div><p className="eyebrow">VERIFIABLE BY DESIGN</p><h2 id="proof-title">Inspect every guarantee.</h2><p>Open contracts, public proof receipts and confirmed Testnet transactions. A proof verifies computation against a snapshot; dataset provenance remains provider self-attested.</p><Link href="/docs" className="button">Read the developer docs <ArrowUpRight size={16}/></Link></div>
-   <pre className="code">{`const client = new BlindSignalClient(manifest, signer);
-const quote = await client.quote(serviceId, threshold);
-const funded = await client.createDirectJob(quote);
-// SUCCESS follows ledger confirmation.
-const receipt = await client.verifyReceipt(jobId);`}</pre>
+   <pre className="code">{`import { BlindSignalClient } from "@blindsignal/sdk";
+import manifest from "./deployments/testnet.json" with { type: "json" };
+
+const client = new BlindSignalClient(manifest);
+const jobId = 49n; // Confirmed Testnet settlement.
+const response = await fetch(
+  "https://blind-signal-api.vercel.app/v1/jobs/49/proof"
+);
+if (!response.ok) throw Error("Proof unavailable");
+const { data } = await response.json();
+const receipt = await client.verifyReceipt(jobId, data.bundle);
+if (!receipt.publicBundleVerified) throw Error("Proof not verified");`}</pre>
   </div></section>
 
   <section className="landing-final" aria-labelledby="final-title"><div className="landing-inner"><p className="hero-kicker"><span className="brand-bars"/> START WITH A QUESTION</p><h2 id="final-title">Better decisions begin with verifiable answers.</h2><p>Find a service, review its exact terms and see proof become payment on Stellar Testnet.</p><div className="hero-actions"><Link href="/marketplace" className="button">Explore marketplace <ArrowRight size={17}/></Link><Link href="/demo" className="button secondary">View live demo <ArrowUpRight size={16}/></Link></div></div></section>

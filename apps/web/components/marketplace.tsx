@@ -291,19 +291,13 @@ export function ServiceDetail({ id }: { id: string }) {
     );
   const [threshold, setThreshold] = useState("");
   const chosen = threshold || q.data?.data.terms.thresholds[0] || "";
-  const quote = useApi<{
-    data: {
-      price: string;
-      fee: string;
-      payout: string;
-      expiresAt: string;
-      asOfLedger: number;
-    };
-  }>(null);
   if (q.isPending) return <Skeleton />;
   if (q.error || !q.data)
     return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
   const s = q.data.data;
+  const price = BigInt(s.terms.price);
+  const protocolFee = (price * 200n) / 10000n;
+  const providerPayout = price - protocolFee;
   const stale =
     !s.snapshot ||
     Number(s.snapshot.data.observed_at) + Number(s.terms.max_age) <
@@ -444,11 +438,11 @@ export function ServiceDetail({ id }: { id: string }) {
               ],
               [
                 "Provider payout",
-                `${money((BigInt(s.terms.price) * 98n) / 100n)} USDC`,
+                `${money(providerPayout)} USDC`,
               ],
               [
                 "Protocol fee · 2%",
-                `${money((BigInt(s.terms.price) * 2n) / 100n)} USDC`,
+                `${money(protocolFee)} USDC`,
               ],
               ["Maximum wait", `${s.terms.timeout} seconds`],
               ["Snapshot", `v${s.latest}`],

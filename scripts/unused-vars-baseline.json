@@ -25,7 +25,6 @@
   "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'expiresAt' is declared but never used. Unused variables should start with a '_'.",
   "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'fee' is declared but never used. Unused variables should start with a '_'.",
   "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'payout' is declared but never used. Unused variables should start with a '_'.",
-  "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'quote' is declared but never used. Unused variables should start with a '_'.",
   "apps/web/components/provider.tsx|eslint(no-unused-vars)|Catch parameter 'e' is caught but never used.",
   "apps/web/components/provider.tsx|eslint(no-unused-vars)|Identifier 'Upload' is imported but never used.",
   "apps/web/components/shell.tsx|eslint(no-unused-vars)|Identifier 'LayoutDashboard' is imported but never used.",

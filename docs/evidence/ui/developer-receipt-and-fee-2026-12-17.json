@@ -1,0 +1,27 @@
+{
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/",
+  "deploymentId": "dpl_8B987tBHkU7QnhAWoBh34ihiNpC9",
+  "checks": {
+    "typecheck": "PASS",
+    "webBuild": "PASS",
+    "lint": "PASS (145 pre-existing pinned unused-variable findings)",
+    "sdkReceiptLive": {
+      "result": "PASS",
+      "historicalJobIds": ["39", "49"],
+      "checks": 8,
+      "mode": "read-only live API and Stellar Testnet RPC"
+    },
+    "hostedBrowser": [
+      {"route": "/", "viewport": 390, "bundleExample": true, "pageErrors": 0, "overflow": false},
+      {"route": "/marketplace/1", "viewport": 390, "fee": "0.01 USDC", "payout": "0.49 USDC", "pageErrors": 0, "overflow": false},
+      {"route": "/", "viewport": 1440, "bundleExample": true, "pageErrors": 0, "overflow": false},
+      {"route": "/marketplace/1", "viewport": 1440, "fee": "0.01 USDC", "payout": "0.49 USDC", "pageErrors": 0, "overflow": false}
+    ]
+  },
+  "transactionsSubmitted": 0,
+  "limitations": [
+    "The hosted service price is divisible by the protocol fee denominator, so this browser check does not exercise a rounding edge price. The code now uses the exact contract integer formula.",
+    "Installed Freighter signing and GitHub-hosted CI remain unverified."
+  ]
+}

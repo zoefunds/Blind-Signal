@@ -17,6 +17,17 @@ assert.equal(verified.chainTerminal, true);
 assert.equal(verified.proofVerifiedOnChain, true);
 assert.equal(verified.publicBundleVerified, true);
 checks++;
+const landingResponse = await fetch('https://blind-signal-api.vercel.app/v1/jobs/49/proof', {
+  signal: AbortSignal.timeout(30000),
+});
+assert.equal(landingResponse.status, 200);
+const landingRow = (await landingResponse.json()).data;
+assert.equal(landingRow.job_id, '49');
+const landingReceipt = await client.verifyReceipt(49n, landingRow.bundle);
+assert.equal(landingReceipt.chainTerminal, true);
+assert.equal(landingReceipt.proofVerifiedOnChain, true);
+assert.equal(landingReceipt.publicBundleVerified, true);
+checks++;
 const chainOnly = await client.verifyReceipt(39n);
 assert.equal(chainOnly.publicBundleVerified, null);
 checks++;
@@ -36,4 +47,4 @@ assert.equal(refunded.chainTerminal, true);
 assert.equal(refunded.proofVerifiedOnChain, false);
 assert.equal(refunded.publicBundleVerified, null);
 checks++;
-console.log(JSON.stringify({ network: 'Stellar Testnet', mode: 'public historical proof, read-only RPC and API', jobId: '39', checks, passed: true }));
+console.log(JSON.stringify({ network: 'Stellar Testnet', mode: 'public historical proofs, read-only RPC and API', jobIds: ['39', '49'], checks, passed: true }));
