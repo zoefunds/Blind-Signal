@@ -57,7 +57,7 @@
     "deploy:testnet": "node scripts/deploy-testnet.mjs",
     "testnet:health": "tsx scripts/testnet-health.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",
-    "lint": "oxlint --deny-warnings --allow no-unused-vars --ignore-pattern packages/contracts/src/client.ts apps packages scripts tests",
+    "lint": "node scripts/lint.mjs",
     "test": "pnpm artifacts:verify && pnpm zk:test && pnpm contracts:test",
     "test:e2e": "pnpm ui:test && pnpm ui:a11y",
     "build": "pnpm contracts:build && pnpm web:build",
