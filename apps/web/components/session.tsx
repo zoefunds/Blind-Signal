@@ -143,8 +143,15 @@ export function Providers({ children }: { children: ReactNode }) {
       networkPassphrase: n.networkPassphrase,
       signTransaction: async (xdr) => {
         const current = await w.getNetworkDetails();
-        if (current.networkPassphrase !== NETWORK)
+        if (current.error || current.networkPassphrase !== NETWORK)
           throw new Error("Wallet network changed. Select Testnet.");
+        const account = await w.getAddress();
+        if (account.error || !account.address)
+          throw new Error("Wallet account unavailable. Reconnect before signing.");
+        if (account.address !== a.address) {
+          adoptAddress(account.address);
+          throw new Error("Your wallet account changed. Review the action again.");
+        }
         const result = await w.signTransaction(xdr, {
           networkPassphrase: NETWORK,
           address: a.address,
@@ -196,6 +203,13 @@ export function Providers({ children }: { children: ReactNode }) {
     const current = await w.getNetworkDetails();
     if (current.error || current.networkPassphrase !== NETWORK)
       throw new Error("Wallet network changed. Select Stellar Testnet before signing in.");
+    const account = await w.getAddress();
+    if (account.error || !account.address)
+      throw new Error("Wallet account unavailable. Reconnect before signing in.");
+    if (account.address !== s.publicKey) {
+      adoptAddress(account.address);
+      throw new Error("Your wallet account changed. Start sign-in again.");
+    }
     const r = await w.signMessage(c.message, {
       address: s.publicKey,
       networkPassphrase: NETWORK,

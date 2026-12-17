@@ -1,0 +1,36 @@
+{
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/",
+  "deploymentId": "dpl_GAdwWQwcTuxrhRakVQoxpTsa2EgR",
+  "testMode": "isolated Freighter message harness against hosted frontend; no installed extension",
+  "localGates": {
+    "typecheck": "PASS",
+    "lint": "PASS (145 pinned existing unused-variable findings)",
+    "webBuild": "PASS",
+    "diffCheck": "PASS"
+  },
+  "hostedWalletGuards": {
+    "result": "PASS",
+    "caseCount": 9,
+    "cases": [
+      "Rejected access made no signing request",
+      "Mainnet purchase blocked before signing",
+      "Futurenet purchase blocked before signing",
+      "Real zero-USDC Testnet balance blocked signing",
+      "Real funded Testnet account reached review without signing",
+      "Declined Testnet signature saved no hash or broadcast",
+      "Account change during transaction preparation made zero transaction signing requests and saved no hash",
+      "Network change blocked message signing before challenge",
+      "Account change after challenge made zero message signing requests"
+    ]
+  },
+  "hostedAccountIsolation": {
+    "result": "PASS",
+    "evidence": "wallet-account-isolation-reload-2026-12-17.json",
+    "mode": "real hosted signed-message API sessions using isolated Node signers",
+    "transactionSigningRequests": 0,
+    "pageErrors": 0
+  },
+  "transactionsSubmitted": 0,
+  "remaining": "Manual installed Freighter rejection, account switch and signing approval remain unverified."
+}

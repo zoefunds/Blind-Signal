@@ -75,6 +75,10 @@ The [live reserve check](evidence/ui/trustline-reserve-2026-12-17.json) used a d
 
 The [hosted two-account reload check](evidence/ui/wallet-account-isolation-reload-2026-12-17.json) used actual signed-message API sessions through an isolated Node wallet bridge. After the extension address changed while the page was closed, reload checked the current extension address before restoring the saved provider workspace, cleared the previous CSRF token and cached data, and required fresh authentication. The buyer then exported only its own profile. The same run preserved the earlier in-page switch guard. There were zero transaction-signing requests and page errors. Installed Freighter approval and reconnect remain unverified, so U05 stays NOT RUN.
 
+## U02 supplemental signing-window account checks
+
+The [hosted nine-case wallet guard run](evidence/ui/wallet-pre-sign-account-2026-12-17.json) switched the isolated extension account after purchase preparation and after the authentication challenge. The frontend refused both actions before a transaction or message signing prompt; no transaction hash was saved. The existing wrong-network, zero-USDC, funded-review and rejection cases passed again. The [two-account signed-message API run](evidence/ui/wallet-account-isolation-reload-2026-12-17.json) still passed after this change. These checks do not replace installed Freighter approval, so U02 remains NOT RUN.
+
 ## U04 supplemental landing navigation evidence
 
 The [hosted landing navigation check](evidence/ui/landing-mobile-nav-2026-12-17.json) confirmed a visible 44×44 menu button at 320px, 390px and 768px, functional mobile links, Escape focus return, no overlap or overflow, and zero automated WCAG A/AA violations in the open 390px menu. The refreshed [desktop](evidence/ui/judge-home-1440.png) and [mobile](evidence/ui/judge-home-390.png) captures show the BUILD.md hero line on the current Vercel alias. This supports U04; manual screen-reader review is still open.

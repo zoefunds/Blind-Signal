@@ -8,6 +8,7 @@ const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
 const live=process.env.WALLET_GUARDS_LIVE!=='0';
 const buyer='GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY';
 const zeroUsdcWallet=JSON.parse(readFileSync('docs/evidence/ui/live-onboarding-bridge.json','utf8')).address;
+const provider=JSON.parse(readFileSync('fixtures/services.json','utf8')).find(service=>service.key==='inventory').provider;
 const testnet='Test SDF Network ; September 2015';
 const mainnet='Public Global Stellar Network ; September 2015';
 const futurenet='Test SDF Future Network ; October 2022';
@@ -18,15 +19,21 @@ try{
     const context=await browser.newContext();
     await context.addInitScript(({address,reject,rejectSign,passphrase})=>{
       window.freighter=true;
-      window.__walletHarness={requests:[],network:passphrase};
+      window.__walletHarness={requests:[],network:passphrase,address,flipAccountOnNextNetworkCheck:null};
       window.addEventListener('message',event=>{
         const request=event.data;
         if(event.source!==window||request?.source!=='FREIGHTER_EXTERNAL_MSG_REQUEST')return;
         window.__walletHarness.requests.push(request.type);
         let response={};
-        if(request.type==='REQUEST_ACCESS')response=reject?{apiError:{code:-1,message:'Wallet access declined'}}:{publicKey:address};
-        else if(request.type==='REQUEST_PUBLIC_KEY')response={publicKey:address};
-        else if(request.type==='REQUEST_NETWORK_DETAILS')response={networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:window.__walletHarness.network}};
+        if(request.type==='REQUEST_ACCESS')response=reject?{apiError:{code:-1,message:'Wallet access declined'}}:{publicKey:window.__walletHarness.address};
+        else if(request.type==='REQUEST_PUBLIC_KEY')response={publicKey:window.__walletHarness.address};
+        else if(request.type==='REQUEST_NETWORK_DETAILS'){
+          if(window.__walletHarness.flipAccountOnNextNetworkCheck){
+            window.__walletHarness.address=window.__walletHarness.flipAccountOnNextNetworkCheck;
+            window.__walletHarness.flipAccountOnNextNetworkCheck=null;
+          }
+          response={networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:window.__walletHarness.network}};
+        }
         else if(request.type==='SUBMIT_TRANSACTION'&&rejectSign)response={apiError:{code:-1,message:'Signature declined by user'}};
         window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,...response},window.location.origin);
       });
@@ -116,6 +123,30 @@ try{
     checks.push('Declined Testnet signature leaves no saved transaction hash or broadcast');
     await context.close();
   }
+  {
+    const {context,page}=await pageWithWallet({network:testnet});
+    await page.route('**/api/v1/services/1',async route=>{
+      const response=await route.fetch();
+      const body=await response.json();
+      body.data.snapshot.data.observed_at=String(Math.floor(Date.now()/1000));
+      await route.fulfill({response,body:JSON.stringify(body)});
+    });
+    await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+    await page.getByRole('button',{name:'Connect wallet',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toBeHidden();
+    await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+    await page.getByRole('button',{name:'Review & purchase'}).click();
+    const dialog=page.getByRole('dialog',{name:'Review & purchase'});
+    await expect(dialog.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});
+    await page.evaluate(next=>{window.__walletHarness.flipAccountOnNextNetworkCheck=next;},provider);
+    await dialog.getByRole('button',{name:'Review in wallet & sign'}).click();
+    await expect(dialog).toContainText('Your wallet account changed. Review the action again.');
+    const requests=await page.evaluate(()=>window.__walletHarness.requests);
+    assert(!requests.includes('SUBMIT_TRANSACTION'));
+    assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('bs-pending:')).length),0);
+    checks.push('Account switch during transaction preparation blocks the extension signing prompt');
+    await context.close();
+  }
   }
   {
     const {context,page}=await pageWithWallet({network:testnet});
@@ -130,5 +161,18 @@ try{
     checks.push('Network switch after connection blocks message signing before challenge');
     await context.close();
   }
-  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',liveBalanceChecks:live,checks,passed:checks.length===(live?7:4)},null,2));
+  {
+    const {context,page}=await pageWithWallet({network:testnet});
+    await page.goto(origin+'/settings',{waitUntil:'networkidle'});
+    await page.locator('#main-content').getByRole('button',{name:'Connect wallet',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toBeHidden();
+    await page.evaluate(next=>{window.__walletHarness.flipAccountOnNextNetworkCheck=next;},provider);
+    await page.getByRole('button',{name:'Sign in with wallet'}).click();
+    await expect(page.locator('#main-content')).toContainText('Your wallet account changed. Start sign-in again.');
+    const requests=await page.evaluate(()=>window.__walletHarness.requests);
+    assert(!requests.includes('SUBMIT_BLOB'));
+    checks.push('Account switch after authentication challenge blocks message signing');
+    await context.close();
+  }
+  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',liveBalanceChecks:live,checks,passed:checks.length===(live?9:5)},null,2));
 }finally{await browser.close();}
