@@ -1,0 +1,26 @@
+{
+  "observedAtUtc": "2026-12-17T20:56:03Z",
+  "origin": "https://blind-signal.vercel.app",
+  "deploymentId": "dpl_ArU4VkfxtTuAjLysyoeYc6pbXDVz",
+  "commit": "109db8f",
+  "serviceId": "3",
+  "serviceSource": "deployments/testnet.json demoTimeoutServiceId",
+  "hostedBrowserTest": "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/demo-timeout-copy.mjs",
+  "marketplaceRefundDisclosure": true,
+  "serviceDetailRefundDisclosure": true,
+  "liveRefundedJobId": "44",
+  "pendingViewMode": "isolated status fixture from the real refunded job",
+  "terminalViewMode": "live Testnet indexed refund",
+  "providerTelemetryRequestsForRefundDemo": 0,
+  "browserPageErrors": [],
+  "mobileAudit": {
+    "viewportWidthPx": 390,
+    "routes": ["/marketplace", "/marketplace/3"],
+    "httpStatuses": [200, 200],
+    "documentOverflow": [false, false],
+    "automatedWcagAaViolations": [0, 0]
+  },
+  "screenshot": "docs/evidence/ui/timeout-marketplace-card-390-2026-12-17.png",
+  "passed": true,
+  "limitation": "The hosted worker's no-proof schedule is an operational demo configuration, not an immutable contract prohibition. No installed wallet purchase was made."
+}

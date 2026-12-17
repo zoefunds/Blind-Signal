@@ -2,6 +2,8 @@
   "origin": "https://blind-signal.vercel.app",
   "jobId": "44",
   "snapshotVersion": "5",
+  "marketplaceRefundDisclosure": true,
+  "serviceDetailRefundDisclosure": true,
   "pendingView": "ISOLATED_STATUS_FIXTURE_FROM_REAL_JOB",
   "terminalView": "LIVE_TESTNET_JOB",
   "telemetryRequests": 0,
