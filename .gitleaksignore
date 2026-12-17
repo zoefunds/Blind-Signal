@@ -6,3 +6,5 @@ e347c381f33c037f2141f7d2d3aad6fbc9ca040f:deployments/testnet.json:generic-api-ke
 23efbf785d9a09a3d0cbce4706ab80e33baec764:circuits/artifacts.manifest.json:generic-api-key:10
 # Public Vercel deployment ID in the dated marketplace evidence, not an API credential.
 1b58cebe7af8f5242d04510bea1e4ac1db6bc760:docs/evidence/ui/marketplace-freshness-2026-12-17.json:generic-api-key:5
+# Public Vercel API deployment ID in the dated local gate, not an API credential.
+dab48ac041d5481e6ebbf770e43ceb9c809bca61:docs/evidence/local-gate-2026-12-17.json:generic-api-key:5
