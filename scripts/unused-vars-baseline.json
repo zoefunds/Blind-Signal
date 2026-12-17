@@ -39,7 +39,6 @@
   "apps/web/components/shell.tsx|eslint(no-unused-vars)|Identifier 'LayoutDashboard' is imported but never used.",
   "apps/web/components/shell.tsx|eslint(no-unused-vars)|Identifier 'SlidersHorizontal' is imported but never used.",
   "packages/contracts/src/types.ts|eslint(no-unused-vars)|Identifier 'Address' is imported but never used.",
-  "packages/sdk/src/index.ts|eslint(no-unused-vars)|Identifier 'Address' is imported but never used.",
   "packages/sdk/src/index.ts|eslint(no-unused-vars)|Identifier 'nativeToScVal' is imported but never used.",
   "packages/sdk/src/index.ts|eslint(no-unused-vars)|Identifier 'scValToNative' is imported but never used.",
   "scripts/hosted-provider-smoke.ts|eslint(no-unused-vars)|Variable 'asOfLedger' is declared but never used. Unused variables should start with a '_'.",

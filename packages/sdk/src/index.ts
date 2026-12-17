@@ -210,7 +210,7 @@ export class BlindSignalClient {
   async mutate<T>(
     method: Mutation,
     args: object,
-    onSubmitted?: (hash: string) => void | Promise<void>,
+    onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>,
   ): Promise<TxResult<T>> {
     if (!this.signer) throw new Error("SIGNER_REQUIRED");
     const { transaction } = await this.buildMutation(
@@ -225,7 +225,7 @@ export class BlindSignalClient {
     if (hex(signed.hash()) !== hex(transaction.hash()))
       throw new Error("SIGNED_INTENT_CHANGED");
     const hash = hex(signed.hash());
-    await onSubmitted?.(hash);
+    await onSubmitted?.(hash, signed.toXDR());
     const sent = await this.server.sendTransaction(signed);
     if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
     for (let i = 0; i < 45; i++) {
@@ -244,6 +244,34 @@ export class BlindSignalClient {
       await new Promise((r) => setTimeout(r, 2000));
     }
     return { hash, status: "PENDING" };
+  }
+  async recoverSigned<T>(method: Mutation, hash: string, signedXdr: string, source: string): Promise<TxResult<T>> {
+    await this.verifyDeployment();
+    if (!/^[a-f0-9]{64}$/.test(hash) || signedXdr.length > 65536) throw new Error("SAVED_TRANSACTION_INVALID");
+    const signed = TransactionBuilder.fromXDR(signedXdr, NETWORK) as Transaction;
+    if (hex(signed.hash()) !== hash || signed.source !== source) throw new Error("SAVED_TRANSACTION_MISMATCH");
+    const op = signed.operations[0];
+    if (signed.operations.length !== 1 || op.type !== "invokeHostFunction" || op.func.type !== "hostFunctionTypeInvokeContract")
+      throw new Error("SAVED_TRANSACTION_OPERATION_MISMATCH");
+    const invocation = op.func.invokeContract;
+    if (Address.fromScAddress(invocation.contractAddress).toString() !== this.deployment.protocolId || invocation.functionName.toString() !== method)
+      throw new Error("SAVED_TRANSACTION_OPERATION_MISMATCH");
+    let result = await this.server.getTransaction(hash);
+    if (result.status === "FAILED") throw new Error(`TX_FAILED:${hash}`);
+    if (result.status === "NOT_FOUND") {
+      const sent = await this.server.sendTransaction(signed);
+      if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
+    }
+    for (let i = 0; i < 45; i++) {
+      result = await this.server.getTransaction(hash);
+      if (result.status === "SUCCESS") return {
+        hash,status:"SUCCESS",ledger:result.ledger,
+        result:this.abi.spec.funcResToNative(method,result.returnValue!) as T,
+      };
+      if (result.status === "FAILED") throw new Error(`TX_FAILED:${hash}`);
+      await new Promise(r => setTimeout(r,2000));
+    }
+    return {hash,status:"PENDING"};
   }
   async listServices() {
     const c = await this.getCounters();

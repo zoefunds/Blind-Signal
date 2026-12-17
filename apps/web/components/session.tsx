@@ -14,14 +14,15 @@ import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 import { classifyTransactionError } from "@/lib/transaction-state";
 const NETWORK = "Test SDF Network ; September 2015";
-function savedTransaction(raw: string | null): { hash: string; scope: string | null } | null {
+function savedTransaction(raw: string | null): { hash: string; scope: string | null; signedXdr: string | null } | null {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as { hash?: unknown; scope?: unknown };
+    const parsed = JSON.parse(raw) as { hash?: unknown; scope?: unknown; signedXdr?: unknown };
     if (typeof parsed.hash === "string" && /^[a-f0-9]{64}$/.test(parsed.hash))
-      return { hash: parsed.hash, scope: typeof parsed.scope === "string" ? parsed.scope : null };
+      return { hash: parsed.hash, scope: typeof parsed.scope === "string" ? parsed.scope : null,
+        signedXdr: typeof parsed.signedXdr === "string" && parsed.signedXdr.length <= 65536 ? parsed.signedXdr : null };
   } catch {
-    if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, scope: null };
+    if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, scope: null, signedXdr: null };
   }
   return null;
 }
@@ -289,6 +290,7 @@ export function TransactionAction({
     [fee, setFee] = useState(""),
     [hash, setHash] = useState(""),
     [savedScope, setSavedScope] = useState<string | null>(null),
+    [canRetry, setCanRetry] = useState(false),
     [status, setStatus] = useState(""),
     [intent, setIntent] = useState<object | null>(null);
   const key = `bs-pending:${manifest.deploymentId}:${wallet.address}:${method}`;
@@ -299,12 +301,14 @@ export function TransactionAction({
       setHash(prior.hash);
       setSavedScope(prior.scope);
       setStatus("PENDING");
+      setCanRetry(false);
     } else {
       setHash("");
       setSavedScope(null);
       setStatus("");
       setIntent(null);
       setFee("");
+      setCanRetry(false);
     }
   }, [key]);
   async function review() {
@@ -342,11 +346,12 @@ export function TransactionAction({
       const { BlindSignalClient } =
         await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest, await wallet.signer());
-      const r = await c.mutate(method, intent, (h) => {
+      const r = await c.mutate(method, intent, (h, signedXdr) => {
         setHash(h);
         setSavedScope(scope);
-        localStorage.setItem(key, JSON.stringify({ hash: h, scope }));
+        localStorage.setItem(key, JSON.stringify({ hash: h, scope, signedXdr }));
         setStatus("PENDING");
+        setCanRetry(false);
       });
       setStatus(r.status);
       if (r.status === "SUCCESS") {
@@ -374,6 +379,7 @@ export function TransactionAction({
     try {
       const r = await api<{ status: string }>(`/v1/transactions/${hash}`);
       setStatus(r.status === "NOT_FOUND" ? "PENDING" : r.status);
+      setCanRetry(r.status === "NOT_FOUND" && ownsPending && !!savedTransaction(localStorage.getItem(key))?.signedXdr);
       if (r.status === "SUCCESS" || r.status === "FAILED") {
         localStorage.removeItem(key);
         if (r.status === "SUCCESS") {
@@ -391,6 +397,30 @@ export function TransactionAction({
     } finally {
       setBusy(false);
     }
+  }
+  async function rebroadcast() {
+    const saved = savedTransaction(localStorage.getItem(key));
+    if (!ownsPending || !saved?.signedXdr || saved.hash !== hash) return;
+    setBusy(true);
+    setError(null);
+    setCanRetry(false);
+    try {
+      const { BlindSignalClient } = await import("../../../packages/sdk/src/index");
+      const c = new BlindSignalClient(manifest);
+      const r = await c.recoverSigned<unknown>(method, hash, saved.signedXdr, wallet.address);
+      setStatus(r.status);
+      if (r.status === "SUCCESS") {
+        localStorage.removeItem(key);
+        wallet.notify("Transaction confirmed on Stellar Testnet");
+        void api("/v1/transactions/observe", {method:"POST",body:JSON.stringify({hash})}).catch(()=>{});
+        onSuccess?.(r.result);
+      }
+    } catch (e) {
+      const resolution = classifyTransactionError(e, hash);
+      if (resolution === "FAILED") localStorage.removeItem(key);
+      setStatus(resolution);
+      setError(e);
+    } finally {setBusy(false);}
   }
   return (
     <>
@@ -436,12 +466,18 @@ export function TransactionAction({
         {status === "PENDING" ? (
           <>
             <p>
-              Submitted intent is unresolved. Check its status before attempting
-              another transaction.
+              This saved transaction hash is unresolved. Check its status before
+              attempting another transaction.
             </p>
             <Button busy={busy} onClick={() => void reconcile()}>
               Check transaction status
             </Button>
+            {canRetry && <>
+              <p className="notice">The RPC has not found this hash. Resubmission uses the identical signed transaction and hash; your wallet will not sign again.</p>
+              <Button className="secondary" busy={busy} onClick={() => void rebroadcast()}>
+                Resubmit same signed transaction
+              </Button>
+            </>}
           </>
         ) : status === "SUCCESS" ? (
           <Button onClick={() => setOpen(false)}>Done</Button>

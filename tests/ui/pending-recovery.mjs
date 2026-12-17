@@ -35,7 +35,7 @@ try{
   await page.getByRole('button',{name:'Resume transaction'}).click();
   const dialog=page.getByRole('dialog',{name:'Review & purchase'});
   await dialog.getByRole('button',{name:'Check transaction status'}).click();
-  await expect(dialog).toContainText('Submitted intent is unresolved');
+  await expect(dialog).toContainText('This saved transaction hash is unresolved');
   assert.equal(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),key)).hash,hash);
   responseStatus='FAILED';
   await dialog.getByRole('button',{name:'Check transaction status'}).click();
@@ -58,11 +58,18 @@ try{
   await page.reload({waitUntil:'networkidle'});
   await page.getByRole('button',{name:'1,000 units',exact:true}).click();
   await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toBeEnabled();
+  await page.evaluate(({key,hash})=>localStorage.setItem(key,JSON.stringify({hash,scope:'service:1',signedXdr:'isolated-fixture'})),{key,hash});
+  await page.reload({waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await page.getByRole('button',{name:'Resume transaction'}).click();
+  const retryDialog=page.getByRole('dialog',{name:'Review & purchase'});
+  await retryDialog.getByRole('button',{name:'Check transaction status'}).click();
+  await expect(retryDialog.getByRole('button',{name:'Resubmit same signed transaction'})).toBeVisible();
   await page.evaluate(()=>sessionStorage.setItem('bs-wallet','GCC7YKG3TK4Y5OW2X624HIFLLR3I6R7IGRTQGJ64Z6RNTGEZWXIDWI6Z'));
   await page.reload({waitUntil:'networkidle'});
   await page.getByRole('button',{name:'1,000 units',exact:true}).click();
   await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toHaveCount(0);
-  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),hash);
-  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness with stale snapshot fixture',checks:['Scoped saved hash remains resumable after snapshot expiry','Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review','Other service intent requires reconciliation and does not navigate to a wrong job','Legacy hash remains recoverable without assuming ownership','Switching wallets does not attach the prior wallet pending hash to the new wallet'],passed:true},null,2));
+  assert.equal(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),key)).hash,hash);
+  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness with stale snapshot fixture',checks:['Scoped saved hash remains resumable after snapshot expiry','Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review','Other service intent requires reconciliation and does not navigate to a wrong job','Legacy hash remains recoverable without assuming ownership','Signed XDR offers explicit same-transaction retry only after NOT_FOUND','Switching wallets does not attach the prior wallet pending hash to the new wallet'],passed:true},null,2));
   await context.close();
 }finally{await browser.close();}
