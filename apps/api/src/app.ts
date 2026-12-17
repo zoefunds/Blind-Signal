@@ -9,6 +9,7 @@ import {authRoutes,session,checkOrigin,allowedOrigin,origin} from './auth.js';
 import {Id,Hash,wire,canonicalJson} from '../../../packages/schemas/src/index.js';
 import {NETWORK,HORIZON_URL,ISSUER} from '../../../packages/config/src/index.js';
 import {indexOnce} from '../../indexer/src/index.js';
+import {trustlineReserve} from './reserve.js';
 const horizon=new Horizon.Server(HORIZON_URL);
 const params=(req:any)=>z.object({id:Id}).parse(req.params);
 const addressParams=(req:any)=>z.object({address:z.string().regex(/^G[A-Z2-7]{55}$/)}).parse(req.params);
@@ -28,8 +29,24 @@ export function createApp(sql:Database=database()){
   app.get('/readyz',async(_req,reply)=>{await sql`SELECT 1`;await chain.verifyDeployment();const [cursor]=await sql`SELECT ledger,heartbeat,coverage_gap FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;const latest=await chain.server.getLatestLedger();const lag=latest.sequence-Number(cursor?.ledger??0);const indexStale=!cursor||Date.now()-new Date(cursor.heartbeat).getTime()>600000;const coverageGap=cursor?.coverage_gap??true;const ready=lag<=180&&!indexStale&&!coverageGap;reply.code(ready?200:503);return {ready,network:'testnet',indexLagLedgers:lag,asOfLedger:latest.sequence,indexStale,coverageGap};});
   app.get('/v1/config',()=>deployment);
   authRoutes(app,sql);preferenceRoutes(app,sql);
-  app.get('/v1/wallets/:address/status',async(req)=>{const {address}=addressParams(req);try{const a=await horizon.loadAccount(address);const trust=a.balances.find((b:any)=>b.asset_code==='USDC'&&b.asset_issuer===ISSUER);return {address,exists:true,balances:a.balances,hasTrustline:!!trust,usdcBalance:trust?.balance??'0',sequence:a.sequence,subentryCount:a.subentry_count};}catch(e:any){if(e.response?.status===404)return {address,exists:false,hasTrustline:false,balances:[],usdcBalance:'0'};throw e;}});
-  app.get('/v1/funding/usdc',()=>({network:'testnet',issuer:ISSUER,url:'https://faucet.circle.com/',instructions:'Select Stellar Testnet and USDC. Establish the trustline first. Circle limits requests; Friendbot supplies XLM only.'}));
+  app.get('/v1/wallets/:address/status',async(req)=>{
+    const {address}=addressParams(req);
+    let account;
+    try{account=await horizon.loadAccount(address);}
+    catch(e:any){if(e.response?.status===404)return {address,exists:false,hasTrustline:false,balances:[],usdcBalance:'0',reserve:null};throw e;}
+    const trust=account.balances.find((b:any)=>b.asset_code==='USDC'&&b.asset_issuer===ISSUER);
+    let reserve=null;
+    if(!trust){
+      const native=account.balances.find((b:any)=>b.asset_type==='native');
+      if(!native)throw new Error('NATIVE_BALANCE_UNAVAILABLE');
+      const page=await horizon.ledgers().order('desc').limit(1).call();
+      const ledger=page.records[0];
+      if(!ledger)throw new Error('LEDGER_RESERVE_UNAVAILABLE');
+      reserve=trustlineReserve({xlmBalance:native.balance,sellingLiabilities:'selling_liabilities' in native?native.selling_liabilities??'0':'0',subentryCount:account.subentry_count??0,sponsoringCount:account.num_sponsoring??0,sponsoredCount:account.num_sponsored??0,baseReserveStroops:ledger.base_reserve_in_stroops,feeStroops:1000,ledger:ledger.sequence});
+    }
+    return {address,exists:true,balances:account.balances,hasTrustline:!!trust,usdcBalance:trust?.balance??'0',sequence:account.sequence,subentryCount:account.subentry_count,reserve};
+  });
+  app.get('/v1/funding/usdc',()=>({network:'testnet',issuer:ISSUER,url:'https://faucet.circle.com/',instructions:'Establish the official USDC trustline first. Select USDC and Stellar Testnet at Circle’s public faucet, then enter your public address. A submitted request is not an on-chain balance; refresh and verify receipt. Circle controls limits and availability. Friendbot supplies XLM only.'}));
   app.post('/v1/funding/xlm',async(req)=>{checkOrigin(req);const {address}=z.object({address:z.string().regex(/^G[A-Z2-7]{55}$/)}).strict().parse(req.body);Keypair.fromPublicKey(address);try{await horizon.loadAccount(address);return {status:'ALREADY_FUNDED'};}catch(e:any){if(e.response?.status!==404)throw e;}const result=await fetch(`https://friendbot.stellar.org/?addr=${address}`,{signal:AbortSignal.timeout(25000)});if(!result.ok)throw new Error('FRIENDBOT_UNAVAILABLE');await horizon.loadAccount(address);return {status:'FUNDED_XLM',address};});
   const pageSchema=z.object({limit:z.coerce.number().int().min(1).max(100).default(24),cursor:z.coerce.number().int().min(0).max(100000).default(0),search:z.string().max(100).optional(),provider:z.string().max(56).optional(),buyer:z.string().max(56).optional(),owner:z.string().max(56).optional(),agent:z.string().max(56).optional(),status:z.enum(['1','2','3']).optional(),template:z.enum(['1','2']).optional(),sort:z.enum(['newest','price']).default('newest'),active:z.enum(['true','false']).optional(),maxPriceAtomic:z.string().regex(/^(0|[1-9][0-9]{0,17})$/).optional(),freshness:z.enum(['fresh','stale']).optional(),funding:z.enum(['Direct','Vault']).optional()}).strict();
   for(const [route,kind]of [['services','service'],['jobs','job'],['vaults','vault'],['providers','provider']] as const){

@@ -15,7 +15,7 @@ import {
   Pill,
   Skeleton,
 } from "./ui";
-import { api, useApi, short, explorer, download } from "@/lib/api";
+import { api, useApi, short, explorer, download, money } from "@/lib/api";
 import { isHorizonBadSequence, isHorizonNotFound, savedTrustline, sequenceConsumed, verifiedTrustlineEnvelope } from "@/lib/trustline-intent";
 import manifest from "../../../deployments/testnet.json";
 type WalletStatus = {
@@ -30,6 +30,15 @@ type WalletStatus = {
     selling_liabilities?: string;
   }[];
   subentryCount?: number;
+  reserve?: {
+    asOfLedger: number;
+    baseReserveStroops: string;
+    feeStroops: string;
+    spendableStroops: string;
+    requiredStroops: string;
+    shortfallStroops: string;
+    canCreateTrustline: boolean;
+  } | null;
 };
 export function Onboarding() {
   return (
@@ -112,6 +121,12 @@ function Funding() {
     let submitted: {hash: string; signedXdr: string} | null = null;
     try {
       const signer = await w.signer();
+      const latest = await q.refetch();
+      if (latest.error) throw latest.error;
+      if (!latest.data?.exists || latest.data.hasTrustline)
+        throw new Error("The trustline state changed. Refresh your wallet status before signing.");
+      if (!latest.data.reserve?.canCreateTrustline)
+        throw new Error("Not enough spendable XLM for the USDC trustline reserve and network fee. Add Testnet XLM, then refresh your balance.");
       const { Horizon, TransactionBuilder, Operation, Asset } =
         await import("@stellar/stellar-sdk");
       const h = new Horizon.Server(manifest.horizonUrl);
@@ -249,9 +264,13 @@ function Funding() {
             Circle’s official Testnet issuer. A trustline increases the
             account’s XLM reserve requirement.
           </p>
+          {a.exists && !a.hasTrustline && (a.reserve ? <p className="notice" role="status">
+            Spendable XLM: {money(a.reserve.spendableStroops)}. A new trustline needs {money(a.reserve.requiredStroops)} XLM for the live base reserve plus this transaction&apos;s configured fee budget (ledger {a.reserve.asOfLedger}).
+            {!a.reserve.canCreateTrustline && <> Add at least {money(a.reserve.shortfallStroops)} XLM, then refresh this balance.</>}
+          </p> : <p className="notice" role="alert">The live reserve check is unavailable. Refresh wallet status before signing a trustline.</p>)}
           <Button
             busy={busy === "trust"}
-            disabled={!a.exists || a.hasTrustline || !!hash}
+            disabled={!a.exists || a.hasTrustline || !!hash || !a.reserve?.canCreateTrustline}
             onClick={() => void trust()}
           >
             {a.hasTrustline
@@ -296,10 +315,9 @@ function Funding() {
         </Panel>
         <Panel title="03 · Get Testnet USDC">
           <p>
-            Use Circle’s faucet, select Stellar Testnet, and paste your public
-            address. Faucet availability and request limits are controlled by
-            Circle.
+            After the official USDC trustline is confirmed, open Circle&apos;s public faucet. Select USDC and Stellar Testnet, paste the public address below, and submit the request there. Circle controls availability and limits.
           </p>
+          {a.hasTrustline && a.usdcBalance === "0.0000000" && <p className="notice">A faucet request confirmation is not an on-chain transfer. Refresh this balance until the official USDC arrives. If it stays at zero, check Circle&apos;s current limits and request status; Friendbot supplies XLM only.</p>}
           <div className="notice break">
             {w.address}
             <CopyButton value={w.address} />
@@ -336,7 +354,7 @@ function Funding() {
               "XLM balance",
               a.balances.find((b) => b.asset_type === "native")?.balance ?? "0",
             ],
-            ["USDC balance", a.usdcBalance],
+            ["USDC balance", a.hasTrustline ? a.usdcBalance : "Trustline not established"],
             [
               "Asset issuer",
               <span>

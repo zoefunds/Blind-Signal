@@ -1,0 +1,35 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "address": "GCI7KAQ4QQQZGLLIVRRD4FJCTRNJVNYGY6RQ2FMAUV422MI7ZJVF4BCX",
+  "initialBefore": {
+    "exists": false,
+    "trustline": false,
+    "xlm": "0",
+    "usdc": "0"
+  },
+  "after": {
+    "exists": true,
+    "trustline": true,
+    "xlm": "9999.9999900",
+    "usdc": "0.0000000"
+  },
+  "trustlineHash": "c5f6824b393892f077a43214e5cf83eaeb71c20de7978fa611feb54720833064",
+  "trustlineLedger": 6299864,
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_FREIGHTER",
+  "initialWalletRequestTypes": [
+    "REQUEST_ACCESS",
+    "REQUEST_NETWORK_DETAILS",
+    "REQUEST_PUBLIC_KEY",
+    "REQUEST_NETWORK_DETAILS",
+    "REQUEST_NETWORK_DETAILS",
+    "SUBMIT_TRANSACTION"
+  ],
+  "pageErrors": [],
+  "confirmedAfterReload": true,
+  "passed": true
+}

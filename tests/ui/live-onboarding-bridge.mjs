@@ -6,9 +6,11 @@ import {identity,horizon,USDC,json} from '../../scripts/testnet-lib.mjs';
 import manifest from '../../deployments/testnet.json' with {type:'json'};
 
 const origin='https://blind-signal.vercel.app';
-const account=identity('onboarding-check');
-const statePath='private/ui-onboarding-bridge-intent.json';
-const evidencePath='docs/evidence/ui/live-onboarding-bridge.json';
+const accountName=process.env.ONBOARDING_IDENTITY??'onboarding-check';
+if(!/^[a-z-]+$/.test(accountName))throw new Error('INVALID_ONBOARDING_IDENTITY');
+const account=identity(accountName);
+const statePath=accountName==='onboarding-check'?'private/ui-onboarding-bridge-intent.json':`private/ui-onboarding-${accountName}-intent.json`;
+const evidencePath=accountName==='onboarding-check'?'docs/evidence/ui/live-onboarding-bridge.json':`docs/evidence/ui/live-onboarding-${accountName}.json`;
 const state=existsSync(statePath)?JSON.parse(readFileSync(statePath,'utf8')):{deploymentId:manifest.deploymentId,address:account.publicKey()};
 assert.equal(state.deploymentId,manifest.deploymentId);assert.equal(state.address,account.publicKey());
 function save(){const temp=`${statePath}.tmp`,fd=openSync(temp,'w',0o600);try{writeSync(fd,JSON.stringify(state));fsyncSync(fd);}finally{closeSync(fd);}renameSync(temp,statePath);}

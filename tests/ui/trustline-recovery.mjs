@@ -35,7 +35,7 @@ try{
   const page=await context.newPage();
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(String(error)));
-  await page.route(`**/api/v1/wallets/${address}/status`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({address,exists:true,hasTrustline:false,usdcBalance:'0.0000000',balances:[{asset_type:'native',balance:'10.0000000'}]})}));
+  await page.route(`**/api/v1/wallets/${address}/status`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({address,exists:true,hasTrustline:false,usdcBalance:'0.0000000',balances:[{asset_type:'native',balance:'10.0000000'}],reserve:{asOfLedger:1,baseReserveStroops:'5000000',feeStroops:'1000',spendableStroops:'90000000',requiredStroops:'5001000',shortfallStroops:'0',canCreateTrustline:true}})}));
   let lookups=0,posts=0,accountReads=0,sentXdr='',postStatus=503,accountSequence='1';
   await page.route(`**/transactions/${hash}`,route=>{lookups++;return route.fulfill({status:404,contentType:'application/json',body:'{"title":"Resource Missing"}'});});
   await page.route(`**/accounts/${address}`,route=>{

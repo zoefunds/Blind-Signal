@@ -1,0 +1,29 @@
+{
+  "observedAtUtc": "2026-12-17T16:02:48.839Z",
+  "origin": "https://blind-signal.vercel.app",
+  "api": "https://blind-signal-api.vercel.app",
+  "network": "Stellar Testnet",
+  "address": "GBUBCKWUYPO2GDURBCVS4DJAW7ZF6QUQTAAXLNB4IFTP5MMFA4NWGC2L",
+  "friendbotFundingHash": "700445bd95ade6df45116e0fc645f612ef97ba44c13ebdfa8583c02a5e2aa976",
+  "actualHorizonLedger": 6299939,
+  "actualBaseReserveStroops": "5000000",
+  "reserve": {
+    "asOfLedger": 6299939,
+    "baseReserveStroops": "5000000",
+    "feeStroops": "1000",
+    "currentMinimumStroops": "10000000",
+    "spendableStroops": "99990000000",
+    "requiredStroops": "5001000",
+    "shortfallStroops": "0",
+    "canCreateTrustline": true
+  },
+  "officialFaucetUrl": "https://faucet.circle.com/",
+  "faucetSubmission": "NOT_PERFORMED",
+  "actualStatusScreenshot": "docs/evidence/ui/trustline-reserve-390.png",
+  "mobileOverflow": false,
+  "mobileAccessibilityViolations": [],
+  "isolatedInsufficientReserveFixture": true,
+  "transactionPosts": 0,
+  "pageErrors": [],
+  "passed": true
+}
