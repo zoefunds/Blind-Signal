@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "frontendDeploymentId": "dpl_F2GVnxVuBAEHcYEyPK6w9uREZsG6",
+  "apiDeploymentId": "dpl_CWTL7UdJcFFQwXXMvTgKTQAKJdts",
+  "commands": {
+    "pnpm test": {
+      "passed": true,
+      "pinnedArtifactHashes": 6,
+      "freshCircuitAndProofChecks": 38,
+      "nativeContractTests": 8
+    },
+    "pnpm typecheck": { "passed": true },
+    "pnpm web:build": { "passed": true },
+    "pnpm audit --prod --audit-level high": {
+      "passed": true,
+      "high": 0,
+      "critical": 0,
+      "low": 1,
+      "lowAdvisory": "Unpatched transitive elliptic advisory through circomlibjs / ethers"
+    },
+    "gitleaks git": {
+      "passed": true,
+      "commitsScanned": 115,
+      "leaks": 0,
+      "exactFalsePositiveAllowlist": "Public Vercel API deployment ID in marketplace freshness evidence"
+    },
+    "pnpm verify:deployment": {
+      "passed": true,
+      "ledger": 6288719,
+      "jobs": "39",
+      "services": "7",
+      "vaults": "10",
+      "pendingAtomicUsdc": "0"
+    },
+    "hosted pnpm ui:test": {
+      "passed": true,
+      "routeViewportChecks": 33,
+      "interactionChecks": 25,
+      "isolatedWalletChecks": 7,
+      "staleSnapshotRecoveryChecks": 3
+    },
+    "hosted pnpm ui:a11y": {
+      "passed": true,
+      "routes": 25,
+      "automatedViolations": 0,
+      "keyboardChecks": 5
+    }
+  },
+  "apiReady": true,
+  "providerOnline": true,
+  "githubActionsExecuted": false,
+  "githubActionsBlocker": "Repository owner account billing lock; owner reports it cannot be cleared",
+  "installedFreighterAcceptanceVerified": false
+}

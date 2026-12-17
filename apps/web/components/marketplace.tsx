@@ -74,10 +74,8 @@ export function ServiceCard({ service: s }: { service: Service }) {
       <div className="service-meta">
         <span className="avatar-dot" style={{ width: 14, height: 14 }} />
         {short(s.provider, 5)}
-        <span>·</span>
-        <span>{s.terms.thresholds.length} approved tiers</span>
-        <span>·</span>
-        <span>{s.metadata?.scope.slots.length ?? 16} slots</span>
+        <span>· {s.terms.thresholds.length} approved tiers</span>
+        <span>· {s.metadata?.scope.slots.length ?? 16} slots</span>
       </div>
       <div className="service-meta">
         <Pill>
