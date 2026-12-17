@@ -11,6 +11,7 @@
     }
   },
   "dependencies": {
+    "@blindsignal/sdk": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@stellar/stellar-sdk": "17.5.0",
     "circomlibjs": "0.1.7",
@@ -55,6 +56,7 @@
     "indexer:rebuild": "tsx scripts/indexer-rebuild.ts",
     "verify:deployment": "tsx scripts/verify-deployment.ts",
     "sdk:receipt-live": "node --import=tsx tests/sdk/verify-receipt-live.mjs",
+    "sdk:workspace-live": "node --import=tsx apps/cli/tests/sdk-workspace-live.mjs",
     "cli": "tsx apps/cli/src/index.ts",
     "cli:read-test": "node tests/cli/read-only.mjs",
     "deploy:testnet": "node scripts/deploy-testnet.mjs",

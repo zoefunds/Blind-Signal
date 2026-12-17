@@ -17,6 +17,10 @@ import type {
   Config,
   Counters,
   Accounting,
+  Provider,
+  ServiceParams,
+  SnapshotParams,
+  VaultParams,
 } from "../../contracts/src/types.ts";
 import {
   parseDeployment,
@@ -38,6 +42,17 @@ export type PublicProofBundle = {
   signalsHex: string[];
   vkHash: string;
 };
+export type SubmissionCallback = (hash: string, signedXdr: string) => void | Promise<void>;
+export type ProofBundle = PublicProofBundle;
+export type TestnetDeployment = Deployment;
+export type MoneyAtomic = bigint & { readonly __moneyAtomic: unique symbol };
+export type FieldElement = bigint & { readonly __fieldElement: unique symbol };
+const BN254_FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+function decodeHex(value: string, length: number) {
+  if (!new RegExp(`^[a-f0-9]{${length * 2}}$`).test(value))
+    throw new Error("PROOF_BUNDLE_FORMAT");
+  return Uint8Array.from(value.match(/../g)!, (part) => parseInt(part, 16));
+}
 export const MUTATIONS = [
   "register_provider",
   "update_provider",
@@ -122,6 +137,9 @@ export class BlindSignalClient {
   }
   getService(id: bigint) {
     return this.read<Service>("get_service", { id });
+  }
+  getProvider(address: string) {
+    return this.read<Provider>("get_provider", { address });
   }
   getJob(id: bigint) {
     return this.read<Job>("get_job", { id });
@@ -312,11 +330,21 @@ export class BlindSignalClient {
     }
     return {hash,status:"PENDING"};
   }
-  async listServices() {
+  async listServices(options: { template?: "inventory" | "revenue"; fresh?: boolean } = {}) {
     const c = await this.getCounters();
+    if (c.services > 100n) throw new Error("SERVICE_LIST_LIMIT");
     const out: Service[] = [];
-    for (let i = 1n; i <= c.services && i <= 100n; i++)
-      out.push(await this.getService(i));
+    const ledger = options.fresh ? await this.ledger() : null;
+    for (let i = 1n; i <= c.services; i++) {
+      const service = await this.getService(i);
+      if (options.template && service.terms.template_id !== (options.template === "inventory" ? 1 : 2)) continue;
+      if (ledger) {
+        if (!service.active || !service.latest) continue;
+        const snapshot = await this.getSnapshot(i, service.latest);
+        if (snapshot.data.observed_at + service.terms.max_age < ledger.timestamp + 30n) continue;
+      }
+      out.push(service);
+    }
     return out;
   }
   async waitForJob(
@@ -332,21 +360,67 @@ export class BlindSignalClient {
     }
     throw new Error("JOB_WAIT_TIMEOUT");
   }
-  createDirectJob(quote: Quote, onSubmitted?: (hash: string) => void) {
+  createDirectJob(quote: Quote, onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>) {
     return this.mutate<bigint>(
       "create_direct_job",
       { buyer: this.signer?.publicKey, quote },
       onSubmitted,
     );
   }
-  createAgentJob(id: bigint, quote: Quote) {
-    return this.mutate<bigint>("create_agent_job", { id, quote });
+  buildDirectJob(quote: Quote, buyer: string) {
+    return this.buildMutation("create_direct_job", { buyer, quote }, buyer);
   }
-  refundJob(id: bigint) {
-    return this.mutate<void>("refund_job", { id });
+  private signerAddress() {
+    if (!this.signer) throw new Error("SIGNER_REQUIRED");
+    return this.signer.publicKey;
   }
-  settleJob(id: bigint, proof: Uint8Array, signals: Uint8Array[], onSubmitted?: (hash: string) => void | Promise<void>) {
+  registerProvider(metadataHash: Uint8Array, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("register_provider", { provider: this.signerAddress(), metadata_hash: metadataHash }, onSubmitted);
+  }
+  updateProvider(metadataHash: Uint8Array, active: boolean, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("update_provider", { provider: this.signerAddress(), metadata_hash: metadataHash, active }, onSubmitted);
+  }
+  createService(params: ServiceParams, onSubmitted?: SubmissionCallback) {
+    return this.mutate<bigint>("create_service", { provider: this.signerAddress(), params }, onSubmitted);
+  }
+  updateServicePrice(id: bigint, price: bigint, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("update_service_price", { id, price }, onSubmitted);
+  }
+  setServiceActive(id: bigint, active: boolean, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("set_service_active", { id, active }, onSubmitted);
+  }
+  publishSnapshot(id: bigint, params: SnapshotParams, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("publish_snapshot", { id, params }, onSubmitted);
+  }
+  createVault(params: VaultParams, onSubmitted?: SubmissionCallback) {
+    return this.mutate<bigint>("create_vault", { owner: this.signerAddress(), params }, onSubmitted);
+  }
+  depositVault(id: bigint, value: bigint, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("deposit_vault", { id, value }, onSubmitted);
+  }
+  revokeVault(id: bigint, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("revoke_vault", { id }, onSubmitted);
+  }
+  withdrawVault(id: bigint, value: bigint, onSubmitted?: SubmissionCallback) {
+    return this.mutate<void>("withdraw_vault", { id, value }, onSubmitted);
+  }
+  createAgentJob(id: bigint, quote: Quote, onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>) {
+    return this.mutate<bigint>("create_agent_job", { id, quote }, onSubmitted);
+  }
+  refundJob(id: bigint, onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>) {
+    return this.mutate<void>("refund_job", { id }, onSubmitted);
+  }
+  settleJob(id: bigint, proof: Uint8Array, signals: Uint8Array[], onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>) {
     return this.mutate<void>("settle_job", { id, proof, signals }, onSubmitted);
+  }
+  settleJobBundle(id: bigint, bundle: PublicProofBundle, onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>) {
+    if (bundle.vkHash !== this.deployment.vkHash) throw new Error("PROOF_VK_MISMATCH");
+    if (bundle.signalsHex.length !== 8) throw new Error("PROOF_SIGNAL_COUNT");
+    const proof = decodeHex(bundle.proofHex, 256);
+    const signals = bundle.signalsHex.map((value) => decodeHex(value, 32));
+    if (signals.some((signal) => BigInt(`0x${hex(signal)}`) >= BN254_FIELD))
+      throw new Error("PROOF_SIGNAL_NONCANONICAL");
+    return this.settleJob(id, proof, signals, onSubmitted);
   }
   async verifyReceipt(id: bigint, bundle?: PublicProofBundle) {
     await this.verifyDeployment();
@@ -358,19 +432,13 @@ export class BlindSignalClient {
         throw new Error("JOB_NOT_SETTLED");
       if (bundle.vkHash !== this.deployment.vkHash)
         throw new Error("PROOF_VK_MISMATCH");
-      const decode = (value: string, length: number) => {
-        if (!new RegExp(`^[a-f0-9]{${length * 2}}$`).test(value))
-          throw new Error("PROOF_BUNDLE_FORMAT");
-        return Uint8Array.from(value.match(/../g)!, (part) => parseInt(part, 16));
-      };
-      const proof = decode(bundle.proofHex, 256);
+      const proof = decodeHex(bundle.proofHex, 256);
       if (bundle.signalsHex.length !== 8) throw new Error("PROOF_SIGNAL_COUNT");
-      const signals = bundle.signalsHex.map((s) => decode(s, 32));
-      const field = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
-      if (signals.some((s) => BigInt(`0x${hex(s)}`) >= field))
+      const signals = bundle.signalsHex.map((s) => decodeHex(s, 32));
+      if (signals.some((s) => BigInt(`0x${hex(s)}`) >= BN254_FIELD))
         throw new Error("PROOF_SIGNAL_NONCANONICAL");
       const numberBytes = (n: bigint) => {
-        if (n < 0n || n >= field) throw new Error("PROOF_SIGNAL_NONCANONICAL");
+        if (n < 0n || n >= BN254_FIELD) throw new Error("PROOF_SIGNAL_NONCANONICAL");
         return n.toString(16).padStart(64, "0");
       };
       const expected = [

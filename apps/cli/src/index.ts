@@ -4,7 +4,7 @@ import {
 } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { Horizon, Keypair, TransactionBuilder, type Transaction } from '@stellar/stellar-sdk';
-import { BlindSignalClient, type Mutation, type Signer } from '../../../packages/sdk/src/index.ts';
+import { BlindSignalClient, type Mutation, type Signer } from '@blindsignal/sdk';
 import { Id, wire } from '../../../packages/schemas/src/index.ts';
 import { identity } from '../../../scripts/testnet-lib.mjs';
 import manifest from '../../../deployments/testnet.json' with { type: 'json' };

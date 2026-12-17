@@ -62,6 +62,7 @@ Useful read-only and test commands:
 ```sh
 pnpm verify:deployment
 pnpm sdk:receipt-live    # read-only public proof verification against historical Testnet jobs
+pnpm sdk:workspace-live  # local workspace package import and unsigned Testnet simulation
 pnpm cli help             # read-only commands and local Testnet money workflows
 pnpm cli:read-test        # live reads and no-spend CLI guard
 pnpm testnet:health
@@ -82,3 +83,4 @@ The deployed API and web projects use Vercel; Neon stores only public chain read
 
 Read [BUILD.md](BUILD.md) for the target specification, [PROGRESS.md](PROGRESS.md) for verified status, and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution. Application code is GPL-3.0-or-later; the adapted verifier preserves Apache-2.0 attribution.
 The [CLI guide](docs/CLI.md) covers discovery, quotes, purchases, status, public receipt verification, refunds, agent demo and same-intent recovery.
+The [SDK guide](docs/SDK.md) documents the typed workspace package, signer interface, callbacks and receipt checks.

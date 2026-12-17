@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-17",
+  "package": "@blindsignal/sdk",
+  "version": "0.1.0",
+  "scope": "Local TypeScript workspace package, not an npm registry publication",
+  "install": "pnpm install --frozen-lockfile --ignore-scripts passed for all five workspace projects",
+  "imports": {
+    "root": "PASS: package resolved and pinned Testnet manifest parsed",
+    "cli": "PASS: CLI consumed @blindsignal/sdk and its live read commands passed"
+  },
+  "testnetReadOnly": {
+    "command": "pnpm sdk:workspace-live",
+    "checks": 9,
+    "result": "PASS",
+    "freshInventoryServices": 2,
+    "quotedServiceId": "1",
+    "quotedSnapshotVersion": "3",
+    "preparedSource": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "preparedFeeAtomicXlm": "768405",
+    "quoteDeadlineBoundToTransaction": true,
+    "providerSignerGuard": "SIGNER_REQUIRED without signer",
+    "serviceListLimit": "SERVICE_LIST_LIMIT instead of silent truncation above 100",
+    "proofBundleGuards": "Valid public encoding reached signer requirement; wrong key and wrong signal count rejected before signing",
+    "signatures": 0,
+    "broadcasts": 0
+  },
+  "otherGates": {
+    "pinnedReceiptChecks": "7 PASS against historical public Testnet proof",
+    "cliReadChecks": "6 PASS",
+    "lint": "PASS, 153 reviewed unused-variable baseline findings",
+    "rootAndWebTypeScript": "PASS",
+    "productionWebBuild": "PASS",
+    "hostedBrowserInteractions": "25 PASS, including deployed receipt verifier; zero page errors"
+  },
+  "frontend": {
+    "deploymentId": "dpl_FguqHJQd8FSkJd3tZA3fCJzBARAf",
+    "url": "https://blind-signal.vercel.app/",
+    "state": "READY"
+  },
+  "limits": [
+    "The package exports local TypeScript source and sibling generated bindings; it is not a standalone npm tarball.",
+    "The prepared direct job was only simulated. Live CLI funding and settlement are recorded separately in cli-live-2026-12-17.json.",
+    "Installed wallet approval and GitHub-hosted CI remain open."
+  ]
+}
