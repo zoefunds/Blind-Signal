@@ -6,6 +6,7 @@
     "quoteAfterSigning": "14 passed; changed, expired and unavailable quotes each saved the exact signed hash and XDR before rejection; zero send calls for those cases",
     "recoverSigned": "7 passed; isolated RPC stub; no network broadcast",
     "hostedSignedGate": "https://blind-signal.vercel.app passed: one isolated wallet signature, zero sends before separate Submit, wrong-network and early-discard checks blocked, exact saved envelope survived reload, explicit send was intercepted, original hash remained NOT_FOUND on public Testnet RPC",
+    "hostedUiRegression": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test exited 0: SDK transaction and quote cases, 33 route/viewport smoke checks, landing navigation and indexed settled/refunded outcomes, interactions with real public proof verification, 320/3440 pixel extremes, nine wallet guards, pending and trustline recovery, explicit trustline submit, provider heartbeat and failure monitors",
     "typecheck": "passed",
     "lint": "passed; existing unused-variable baseline unchanged",
     "webBuild": "passed; pinned browser proving artifacts verified"
