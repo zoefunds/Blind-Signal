@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,openSync,writeSync,fsyncSync,closeSync,renameSync} from 'node:fs';
 import {TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
 import {chromium} from '@playwright/test';
 import {BlindSignalClient} from '../packages/sdk/src/index.ts';
@@ -7,22 +7,29 @@ import {deployment} from './protocol-lib.js';
 import {identity,json} from './testnet-lib.mjs';
 
 const path='docs/evidence/provider-job-telemetry.json';
+const statePath='private/provider-job-telemetry-intent.json';
+function saveIntent(state:{fundingHash:string;signedXdr?:string}){
+  const temp=`${statePath}.tmp`,fd=openSync(temp,'w',0o600);
+  try{writeSync(fd,JSON.stringify(state,null,2)+'\n');fsyncSync(fd);}finally{closeSync(fd);}
+  renameSync(temp,statePath);
+}
 const buyer=identity('buyer');
 const client=new BlindSignalClient(deployment,{publicKey:buyer.publicKey(),networkPassphrase:deployment.networkPassphrase,signTransaction:async xdr=>{const tx=TransactionBuilder.fromXDR(xdr,deployment.networkPassphrase) as Transaction;tx.sign(buyer);return tx.toXDR();}});
 await client.verifyDeployment();
 let fundingHash:string,jobId:bigint;
-const prior=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+const existingEvidence=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+const prior=existsSync(statePath)?JSON.parse(readFileSync(statePath,'utf8')):existingEvidence;
 if(prior?.fundingHash){
+  if(!existsSync(statePath))saveIntent({fundingHash:prior.fundingHash});
   fundingHash=prior.fundingHash;
   const tx=await client.server.getTransaction(fundingHash);
   if(tx.status!=='SUCCESS')throw new Error(`FUNDING_RECONCILIATION_REQUIRED:${fundingHash}:${tx.status}`);
   jobId=client.abi.spec.funcResToNative('create_direct_job',tx.returnValue!) as bigint;
 }else{
   const {expiresAt,fee,payout,asOfLedger,...quote}=await client.quote(1n,500n);
-  const result=await client.createDirectJob(quote,hash=>json(path,{stage:'FUNDING_SIGNED_UNRESOLVED',fundingHash:hash}));
+  const result=await client.createDirectJob(quote,(hash,signedXdr)=>saveIntent({fundingHash:hash,signedXdr}));
   if(result.status!=='SUCCESS')throw new Error(`FUNDING_RECONCILIATION_REQUIRED:${result.hash}:${result.status}`);
   jobId=result.result;fundingHash=result.hash;
-  json(path,{stage:'FUNDED',fundingHash,jobId:String(jobId)});
 }
 const reports:{stage:string;fresh:boolean;updatedAt:string|null;txHash:string|null}[]=[];
 let settled=false;
@@ -56,5 +63,6 @@ try{
   monitor={url:page.url(),providerStage};
 }finally{await browser.close();}
 const evidence={deploymentId:deployment.deploymentId,jobId:String(jobId),fundingHash,settlementHash:finalReport.txHash,source:'PROVIDER_REPORTED',reports,finalReport,proofVerifiedOnChain:true,monitor,passed:true};
-json(path,evidence);
+if(existingEvidence?.passed)assert.equal(existingEvidence.jobId,String(jobId),'EVIDENCE_JOB_MISMATCH');
+else json(path,evidence);
 console.log(JSON.stringify({jobId:String(jobId),observedStages:reports.map(r=>r.stage),settlementHash:finalReport.txHash,proofVerifiedOnChain:true,monitorCorrect:true,passed:true}));

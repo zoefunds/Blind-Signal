@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,openSync,writeSync,fsyncSync,closeSync,renameSync} from 'node:fs';
 import {Address,TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
 import {BlindSignalClient} from '../packages/sdk/src/index.ts';
 import {deployment} from './protocol-lib.js';
@@ -12,7 +12,7 @@ if(!runId||!/^[a-z0-9-]{1,48}$/.test(runId))throw new Error('RUN_ID_REQUIRED');
 const statePath=`private/provider-continuity-${runId}.json`;
 const evidencePath=`docs/evidence/provider-continuity-${runId}.json`;
 const state:Record<string,string>=existsSync(statePath)?JSON.parse(readFileSync(statePath,'utf8')):{};
-const save=()=>writeFileSync(statePath,JSON.stringify(state,null,2)+'\n',{mode:0o600});
+const save=()=>{const temp=`${statePath}.tmp`,fd=openSync(temp,'w',0o600);try{writeSync(fd,JSON.stringify(state,null,2)+'\n');fsyncSync(fd);}finally{closeSync(fd);}renameSync(temp,statePath);};
 const buyer=identity('buyer');
 const client=new BlindSignalClient(deployment,{
   publicKey:buyer.publicKey(),networkPassphrase:deployment.networkPassphrase,
@@ -82,5 +82,9 @@ const evidence={observedAtUtc:new Date().toISOString(),network:'Stellar Testnet'
   proofDigest:Buffer.from(job.proof_digest!).toString('hex'),funding,settlement,
   chainTerminal:receipt.chainTerminal,publicBundleVerified:receipt.publicBundleVerified,proofVerifiedOnChain:receipt.proofVerifiedOnChain,
   limitations:['The purchase was signed by an ignored local Testnet CLI identity, not an installed browser wallet.','The provider uses synthetic, self-attested records.'],passed:true};
-json(evidencePath,evidence);
+if(existsSync(evidencePath)){
+  const previous=JSON.parse(readFileSync(evidencePath,'utf8'));
+  if(previous.passed)assert.equal(previous.jobId,String(id),'EVIDENCE_JOB_MISMATCH');
+  else json(evidencePath,evidence);
+}else json(evidencePath,evidence);
 console.log(JSON.stringify({jobId:String(id),funding:funding.hash,settlement:settlement.hash,passed:true}));

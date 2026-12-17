@@ -1,0 +1,30 @@
+{
+  "network": "Stellar Testnet",
+  "scope": "Operational direct-purchase helpers and public agent guide",
+  "changes": [
+    "Removed scripts/sdk-worker-smoke.ts, which called createDirectJob without a pre-broadcast persistence callback; historical job #8 evidence remains unchanged.",
+    "Replaced the public Agents & SDK example with the durable CLI agent demo command using a stable run ID and explicit --yes confirmation.",
+    "Changed scripts/test-live-provider-telemetry.ts to persist the first signed hash and XDR in an ignored, atomically written private intent before broadcast; existing public hash evidence migrates before any new action.",
+    "Changed scripts/test-provider-continuity-live.ts to atomically fsync and rename its ignored intent state before broadcast.",
+    "Successful historical public evidence is no longer overwritten by reconciliation reruns."
+  ],
+  "validation": {
+    "typecheck": "PASS",
+    "lint": "PASS (137 pinned existing unused-variable findings, down from 141)",
+    "webBuild": "PASS",
+    "hostedFrontendDeployment": "dpl_FPJRcsAufpoExK54ZRb5MfaMz2BA READY",
+    "hostedAgentGuide": [
+      {"viewport": 390, "httpStatus": 200, "durableCommandVisible": true, "unsafeExampleAbsent": true, "pageErrors": 0, "overflow": false},
+      {"viewport": 1440, "httpStatus": 200, "durableCommandVisible": true, "unsafeExampleAbsent": true, "pageErrors": 0, "overflow": false}
+    ],
+    "telemetryReconciliation": {"jobId": "15", "fundingHash": "1621af3d106cd55ec197da17473290832a2b02ca8c99d8213235f903b7c08ec8", "result": "PASS", "originalEvidenceSha256BeforeAndAfter": "d5cc7661e92c08137b2634351b840427764c89077020d0f59e06cd6bb44d43cf"},
+    "providerContinuityReconciliation": {"jobId": "47", "fundingHash": "85f1c5c356934af74cc5014aaf446375a1c1b5cbb5d6c896d9c8972e175413dd", "result": "PASS", "originalEvidenceSha256BeforeAndAfter": "502af0c4a2b84797c1be861d5a9b2de9d7558bfa9d76d972de99a83f2510cb72"},
+    "remainingDirectPurchaseScriptCalls": 4,
+    "remainingCallsSupplyPreBroadcastCallbacks": true
+  },
+  "newTransactionsSubmitted": 0,
+  "limitations": [
+    "This audit covers the operational direct-purchase calls found in scripts; it is not a complete review of every possible signing path.",
+    "The local reconciliation checks used encrypted ignored identities and existing confirmed hashes, not an installed browser extension."
+  ]
+}

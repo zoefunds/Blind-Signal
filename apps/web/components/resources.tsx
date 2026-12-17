@@ -361,7 +361,14 @@ function DocContent({ topic }: { topic: string }) {
         maximum, lifetime gross cap, and expiry. Only its owner can deposit,
         withdraw available funds, or revoke new purchases.
       </p>
-      <pre className="code">{`const client = new BlindSignalClient(manifest, signer);\nconst quote = await client.quote(serviceId, threshold);\nconst result = await client.createAgentJob(vaultId, quote);\n// Never retry an unresolved transaction with a fresh intent.\nconst receipt = await client.verifyReceipt(jobId);`}</pre>
+      <p>
+        The local agent saves its signed hash under a stable run ID before
+        broadcast. Reusing that ID reconciles the same intent. An unresolved
+        transaction never starts a replacement purchase.
+      </p>
+      <pre className="code">{`pnpm cli agent demo --vault <vault-id> \\
+  --objective inventory --run-id <stable-run-id> --yes
+pnpm cli receipt verify --job <confirmed-job-id>`}</pre>
       <h2>Recovery</h2>
       <p>
         Revocation blocks new agent purchases, but existing jobs retain their
