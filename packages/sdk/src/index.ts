@@ -233,6 +233,29 @@ export class BlindSignalClient {
       resourceFee: sim.minResourceFee,
     };
   }
+  private async assertFreshPurchaseQuote(original: Quote, saved: boolean) {
+    const unavailable = saved ? "SAVED_PURCHASE_RECHECK_UNAVAILABLE" : "QUOTE_RECHECK_UNAVAILABLE";
+    const changed = saved ? "SAVED_PURCHASE_CHANGED" : "QUOTE_CHANGED_AFTER_SIGNING";
+    const expired = saved ? "SAVED_PURCHASE_EXPIRED" : "QUOTE_EXPIRED_AFTER_SIGNING";
+    let current: Awaited<ReturnType<BlindSignalClient["quote"]>>;
+    try {
+      current = await this.quote(original.service_id, original.threshold);
+    } catch {
+      throw new Error(unavailable);
+    }
+    if (
+      current.service_id !== original.service_id ||
+      current.snapshot_version !== original.snapshot_version ||
+      hex(current.root) !== hex(original.root) ||
+      hex(current.scope_tag) !== hex(original.scope_tag) ||
+      current.template_id !== original.template_id ||
+      current.threshold !== original.threshold ||
+      current.price !== original.price
+    ) throw new Error(changed);
+    // quote() derives valid_until from the latest ledger. Reserve a ledger-close margin.
+    if (current.valid_until - 120n + 20n >= original.valid_until)
+      throw new Error(expired);
+  }
   async mutate<T>(
     method: Mutation,
     args: object,
@@ -254,26 +277,7 @@ export class BlindSignalClient {
       const original = (args as { quote?: Quote }).quote;
       if (!original || typeof original.valid_until !== "bigint")
         throw new Error("QUOTE_INVALID");
-      let current: Awaited<ReturnType<BlindSignalClient["quote"]>>;
-      try {
-        current = await this.quote(original.service_id, original.threshold);
-      } catch {
-        throw new Error("QUOTE_RECHECK_UNAVAILABLE");
-      }
-      if (
-        current.service_id !== original.service_id ||
-        current.snapshot_version !== original.snapshot_version ||
-        hex(current.root) !== hex(original.root) ||
-        hex(current.scope_tag) !== hex(original.scope_tag) ||
-        current.template_id !== original.template_id ||
-        current.threshold !== original.threshold ||
-        current.price !== original.price
-      )
-        throw new Error("QUOTE_CHANGED_AFTER_SIGNING");
-      // quote() reads the latest ledger and creates a 120-second quote.
-      // Leave room for the send RPC and ledger close after wallet approval.
-      if (current.valid_until - 120n + 20n >= original.valid_until)
-        throw new Error("QUOTE_EXPIRED_AFTER_SIGNING");
+      await this.assertFreshPurchaseQuote(original, false);
     }
     const hash = hex(signed.hash());
     await onSubmitted?.(hash, signed.toXDR());
@@ -316,6 +320,23 @@ export class BlindSignalClient {
       if ((await this.ledger()).timestamp + 20n >= BigInt(maxTime))
         throw new Error(method === "create_direct_job" || method === "create_agent_job"
           ? "SAVED_PURCHASE_EXPIRED" : "SAVED_TRANSACTION_EXPIRED");
+      if (method === "create_direct_job" || method === "create_agent_job") {
+        if (invocation.args.length !== 2 || (method === "create_direct_job" && scValToNative(invocation.args[0]) !== source))
+          throw new Error("SAVED_TRANSACTION_OPERATION_MISMATCH");
+        let original: Quote;
+        try {
+          original = scValToNative(invocation.args[1]) as Quote;
+          if (typeof original.service_id !== "bigint" || typeof original.threshold !== "bigint" ||
+              typeof original.snapshot_version !== "bigint" || typeof original.price !== "bigint" ||
+              typeof original.valid_until !== "bigint" || !Number.isInteger(original.template_id) ||
+              !(original.root instanceof Uint8Array) || original.root.length !== 32 ||
+              !(original.scope_tag instanceof Uint8Array) || original.scope_tag.length !== 32 ||
+              original.valid_until !== BigInt(maxTime)) throw new Error("INVALID");
+        } catch {
+          throw new Error("SAVED_TRANSACTION_OPERATION_MISMATCH");
+        }
+        await this.assertFreshPurchaseQuote(original, true);
+      }
       const sent = await this.server.sendTransaction(signed);
       if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
     }

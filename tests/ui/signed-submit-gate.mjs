@@ -9,7 +9,7 @@ import manifest from '../../deployments/testnet.json' with {type:'json'};
 const buyer=identity('buyer');
 const origin=process.env.WEB_ORIGIN??'http://localhost:3000';
 const browser=await chromium.launch({headless:true});
-let signingRequests=0,sendRequests=0,signedHash='';
+let signingRequests=0,sendRequests=0,signedHash='',walletNetwork=manifest.networkPassphrase;
 try{
  const context=await browser.newContext();
  const page=await context.newPage();
@@ -22,7 +22,7 @@ try{
  await page.exposeBinding('__signedGateWallet',async(_source,request)=>{
   if(request.type==='REQUEST_ACCESS'||request.type==='REQUEST_PUBLIC_KEY')return {publicKey:buyer.publicKey()};
   if(request.type==='REQUEST_CONNECTION_STATUS')return {isConnected:true};
-  if(request.type==='REQUEST_NETWORK_DETAILS')return {networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:manifest.networkPassphrase}};
+  if(request.type==='REQUEST_NETWORK_DETAILS')return {networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:walletNetwork}};
   if(request.type==='SUBMIT_TRANSACTION'){
    signingRequests++;
    assert.equal(request.accountToSign,buyer.publicKey());
@@ -64,9 +64,15 @@ try{
  await page.reload({waitUntil:'networkidle'});
  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
  await page.getByRole('button',{name:'Review signed transaction'}).click();
- await expect(page.getByRole('dialog',{name:'Review & purchase'}).getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeVisible();
+ const restored=page.getByRole('dialog',{name:'Review & purchase'});
+ await expect(restored.getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeVisible();
+ walletNetwork='Public Global Stellar Network ; September 2015';
+ await restored.getByRole('button',{name:'Submit signed transaction on Testnet'}).click();
+ await expect(restored).toContainText('Select Stellar Testnet');
+ assert.equal(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),key)).stage,'SIGNED');
  assert.equal(sendRequests,0);
- await page.getByRole('dialog',{name:'Review & purchase'}).getByRole('button',{name:'Discard without submitting'}).click();
+ walletNetwork=manifest.networkPassphrase;
+ await restored.getByRole('button',{name:'Discard without submitting'}).click();
  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
  assert.equal(sendRequests,0);
  const response=await fetch(`${manifest.rpcUrl}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash:signedHash}})});
@@ -87,6 +93,6 @@ try{
  assert.equal(staged.hash,signedHash);
  const secondResponse=await fetch(`${manifest.rpcUrl}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash:signedHash}})});
  assert.equal((await secondResponse.json()).result.status,'NOT_FOUND');
- console.log(JSON.stringify({origin,mode:'isolated Node-held signer; sendTransaction blocked by browser route',signingRequests,sendRequests,discardedHash,stagedAfterReload:true,discarded:true,explicitSubmitAttempted:true,unbroadcastHash:signedHash,rpcStatus:'NOT_FOUND',passed:true}));
+ console.log(JSON.stringify({origin,mode:'isolated Node-held signer; sendTransaction blocked by browser route',signingRequests,sendRequests,discardedHash,stagedAfterReload:true,wrongNetworkAfterSigningBlocked:true,discarded:true,explicitSubmitAttempted:true,unbroadcastHash:signedHash,rpcStatus:'NOT_FOUND',passed:true}));
  await context.close();
 }finally{await browser.close();}

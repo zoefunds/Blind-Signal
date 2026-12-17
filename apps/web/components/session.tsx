@@ -494,8 +494,12 @@ export function TransactionAction({
     if (!ownsPending || !saved?.signedXdr || saved.hash !== hash) return;
     setBusy(true);
     setError(null);
-    setCanRetry(false);
+    let walletValidated = false;
     try {
+      const signer = await wallet.signer();
+      if (signer.publicKey !== wallet.address) throw new Error("Your wallet account changed. Review the action again.");
+      walletValidated = true;
+      setCanRetry(false);
       localStorage.setItem(key, JSON.stringify({ hash, scope, signedXdr: saved.signedXdr, stage: "PENDING" }));
       setStatus("PENDING");
       const { BlindSignalClient } = await import("../../../packages/sdk/src/index");
@@ -509,13 +513,27 @@ export function TransactionAction({
         onSuccess?.(r.result);
       }
     } catch (e) {
-      if (e instanceof Error && /^SAVED_(?:PURCHASE_EXPIRED|TRANSACTION_EXPIRED|TRANSACTION_UNBOUNDED|TRANSACTION_INVALID|TRANSACTION_MISMATCH|TRANSACTION_OPERATION_MISMATCH)$/.test(e.message)) {
-        localStorage.removeItem(key);
-        setHash("");
-        setSavedScope(null);
-        setIntent(null);
-        setStatus("FAILED");
-        setError(new Error("This signed transaction expired or failed validation before BlindSignal submitted it. Review current terms and sign a fresh transaction."));
+      if (!walletValidated) {
+        setStatus(saved.stage);
+        setError(e);
+        return;
+      }
+      if (e instanceof Error && /^SAVED_(?:PURCHASE_(?:EXPIRED|CHANGED|RECHECK_UNAVAILABLE)|TRANSACTION_(?:EXPIRED|UNBOUNDED|INVALID|MISMATCH|OPERATION_MISMATCH))$/.test(e.message)) {
+        if (saved.stage === "SIGNED" && e.message === "SAVED_PURCHASE_RECHECK_UNAVAILABLE") {
+          localStorage.setItem(key, JSON.stringify({ hash, scope, signedXdr: saved.signedXdr, stage: "SIGNED" }));
+          setStatus("SIGNED");
+          setError(new Error("Current service terms could not be checked. Nothing was submitted. Try again when the Testnet RPC is available."));
+        } else if (saved.stage === "SIGNED") {
+          localStorage.removeItem(key);
+          setHash("");
+          setSavedScope(null);
+          setIntent(null);
+          setStatus("FAILED");
+          setError(new Error("This signed transaction expired, changed, or failed validation before BlindSignal submitted it. Review current terms and sign a fresh transaction."));
+        } else {
+          setStatus("PENDING");
+          setError(new Error("The original transaction hash is unresolved. This resubmission was blocked by current terms or validation. Check that hash before starting any new transaction."));
+        }
         return;
       }
       const resolution = classifyTransactionError(e, hash);

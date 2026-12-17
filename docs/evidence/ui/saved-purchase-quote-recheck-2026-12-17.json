@@ -1,0 +1,20 @@
+{
+  "network": "Stellar Testnet",
+  "mode": "ISOLATED_SIGNED_XDR_AND_RPC_STUB_NO_NETWORK_BROADCAST",
+  "purpose": "Reject changed purchase terms after wallet signing and before explicit site submission",
+  "testCommand": "node --import=tsx tests/sdk/quote-after-signing.mjs",
+  "checks": 13,
+  "directChangedPriceRejectedBeforeSend": true,
+  "agentChangedSnapshotRejectedBeforeSend": true,
+  "recheckUnavailableRejectedBeforeSend": true,
+  "expiredSignedPurchaseRejectedBeforeSend": true,
+  "unchangedSignedPurchaseReachedSendStub": true,
+  "signedHashSourceContractMethodAndTimeboundValidated": true,
+  "realNetworkBroadcasts": 0,
+  "result": "PASS",
+  "limitations": [
+    "The SDK test uses isolated RPC and wallet stubs. It does not claim a new Testnet transaction.",
+    "The deployed browser gate separately verifies explicit sign, reload, discard and Submit behavior with send RPC blocked.",
+    "Installed Varial transaction testing remains paused after the job #52 prompt discrepancy."
+  ]
+}

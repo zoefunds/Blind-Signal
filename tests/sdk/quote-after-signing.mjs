@@ -72,4 +72,36 @@ await assert.rejects(
 );
 assert.equal(recoverySends, 0);
 checks++;
+bounded.ledger = async () => ({ sequence: 43, timestamp: 900n });
+bounded.quote = async () => ({ ...original, price: 5_000_001n, valid_until: 1_050n });
+await assert.rejects(
+  () => bounded.recoverSigned('create_direct_job', Buffer.from(purchase.hash()).toString('hex'), purchase.toXDR(), keypair.publicKey()),
+  /SAVED_PURCHASE_CHANGED/,
+);
+assert.equal(recoverySends, 0);
+checks++;
+bounded.quote = async () => { throw new Error('RPC_UNAVAILABLE'); };
+await assert.rejects(
+  () => bounded.recoverSigned('create_direct_job', Buffer.from(purchase.hash()).toString('hex'), purchase.toXDR(), keypair.publicKey()),
+  /SAVED_PURCHASE_RECHECK_UNAVAILABLE/,
+);
+assert.equal(recoverySends, 0);
+checks++;
+bounded.quote = async () => ({ ...original, valid_until: 1_050n });
+bounded.server.sendTransaction = async () => { recoverySends++; return { status: 'ERROR' }; };
+await assert.rejects(
+  () => bounded.recoverSigned('create_direct_job', Buffer.from(purchase.hash()).toString('hex'), purchase.toXDR(), keypair.publicKey()),
+  /TX_REJECTED/,
+);
+assert.equal(recoverySends, 1);
+checks++;
+const agentPurchase = await bounded.transaction('create_agent_job', { id: 1n, quote: original }, keypair.publicKey());
+agentPurchase.sign(keypair);
+bounded.quote = async () => ({ ...original, snapshot_version: 4n, valid_until: 1_050n });
+await assert.rejects(
+  () => bounded.recoverSigned('create_agent_job', Buffer.from(agentPurchase.hash()).toString('hex'), agentPurchase.toXDR(), keypair.publicKey()),
+  /SAVED_PURCHASE_CHANGED/,
+);
+assert.equal(recoverySends, 1);
+checks++;
 console.log(JSON.stringify({ mode: 'isolated wallet/RPC; no network broadcast', checks, passed: true }));
