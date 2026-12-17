@@ -42,9 +42,11 @@ try{
  assert.equal((await request(agentToken,'POST',`/v1/agent-runs/${runId}/report`,{state:'COMPLETED',trace:[event]})).status,409);
  checks.push('Agent reports accept only public append-only trace and cannot claim completion without a terminal chain job');
  const stop=await request(ownerToken,'POST',`/v1/agent-runs/${runId}/stop`,{});assert.equal(stop.status,200);assert.equal(stop.body.stopRequested,true);
+ const lateHeartbeat=await request(agentToken,'POST',`/v1/agent-runs/${runId}/report`,{state:'RUNNING',trace:[event]});
+ assert.equal(lateHeartbeat.status,200);assert.equal(lateHeartbeat.body.stopRequested,true);
  const control=await request(agentToken,'GET',`/v1/agent-runs/${runId}/control`);assert.equal(control.body.stopRequested,true);
  const terminal=await request(agentToken,'POST',`/v1/agent-runs/${runId}/report`,{state:'STOPPED',trace:[event],errorCode:'RUN_STOPPED'});assert.equal(terminal.status,200);
- checks.push('Owner stop request reaches the agent and terminal report retains trace');
+ checks.push('Owner stop survives a concurrent agent heartbeat and terminal report retains trace');
  const noMore=await request(agentToken,'POST',`/v1/agent-runs/${runId}/report`,{state:'COMPLETED',trace:[event]});assert.equal(noMore.status,409);
  checks.push('Terminal run cannot be rewritten as completed');
  console.log(JSON.stringify({mode:'isolated local PostgreSQL; real expired Testnet vault; no financial signing',runId,checks,passed:true}));

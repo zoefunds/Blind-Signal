@@ -7,7 +7,7 @@ import {chain,deployment,type Database} from './runtime.js';
 
 const RunId=z.string().uuid();
 const TraceEvent=z.object({
-  stage:z.enum(['POLICY_VALIDATED','SERVICE_SELECTED','SUBMITTED','FUNDED','TRANSACTION_FAILED','PENDING_RECONCILE_REQUIRED','ANSWER_CONFIRMED','REFUNDED','WAIT_TIMEOUT','RECOMMENDATION']),
+  stage:z.enum(['POLICY_VALIDATED','SERVICE_SELECTED','SUBMITTED','FUNDED','TRANSACTION_FAILED','PENDING_RECONCILE_REQUIRED','ANSWER_CONFIRMED','REFUNDED','WAIT_TIMEOUT','WAIT_UNRESOLVED','RECOMMENDATION']),
   serviceId:Id.optional(),threshold:Id.optional(),hash:z.string().regex(/^[a-f0-9]{64}$/).optional(),
   jobId:Id.optional(),answer:z.boolean().nullable().optional(),
 }).strict();
@@ -97,7 +97,6 @@ export function agentRunRoutes(app:FastifyInstance,sql:Database){
     }
     const previous=prior.trace as unknown[];
     if(report.trace.length<previous.length||canonicalJson(report.trace.slice(0,previous.length))!==canonicalJson(previous))throw conflict('AGENT_TRACE_NOT_APPEND_ONLY');
-    if(prior.stop_requested&&report.state==='RUNNING'&&report.trace.length===previous.length)throw conflict('RUN_STOP_REQUESTED');
     const [updated]=await sql`UPDATE agent_runs SET state=${report.state},trace=${sql.json(report.trace)},objective=${sql.json({...prior.objective,errorCode:report.errorCode??null})},updated_at=now() WHERE id=${id} AND deployment_id=${deployment.deploymentId} AND state=${prior.state} AND trace=${sql.json(previous)} RETURNING id,state,trace,stop_requested`;
     if(!updated)throw conflict('AGENT_RUN_CHANGED');
     return {id,state:updated.state,traceLength:updated.trace.length,stopRequested:updated.stop_requested,source:'AGENT_REPORTED'};

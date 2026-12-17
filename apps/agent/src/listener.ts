@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {spawn} from 'node:child_process';
+import {spawn,type ChildProcess} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {identity} from '../../../scripts/testnet-lib.mjs';
 import {deployment} from '../../../scripts/protocol-lib.js';
@@ -15,6 +15,11 @@ const chain=new BlindSignalClient(deployment);
 await chain.verifyDeployment();
 const vault=await chain.getVault(BigInt(vaultId));
 if(vault.agent!==key.publicKey())throw new Error('LOCAL_AGENT_KEY_DOES_NOT_MATCH_VAULT');
+let shutdown=false,activeChild:ChildProcess|null=null;
+for(const signal of ['SIGINT','SIGTERM'] as const)process.on(signal,()=>{
+  shutdown=true;
+  activeChild?.kill('SIGTERM');
+});
 let token='';
 async function login(){
   const challengeResponse=await fetch(base+'/v1/auth/challenge',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({address:key.publicKey()}),signal:AbortSignal.timeout(30000)});
@@ -38,7 +43,7 @@ async function request<T>(method:string,path:string,body?:object):Promise<T>{
   throw new Error('AGENT_AUTH_UNAVAILABLE');
 }
 type TraceEvent={stage:string;serviceId?:string;threshold?:string;hash?:string;jobId?:string;answer?:boolean|null};
-const stages=new Set(['POLICY_VALIDATED','SERVICE_SELECTED','SUBMITTED','FUNDED','TRANSACTION_FAILED','PENDING_RECONCILE_REQUIRED','ANSWER_CONFIRMED','REFUNDED','WAIT_TIMEOUT','RECOMMENDATION']);
+const stages=new Set(['POLICY_VALIDATED','SERVICE_SELECTED','SUBMITTED','FUNDED','TRANSACTION_FAILED','PENDING_RECONCILE_REQUIRED','ANSWER_CONFIRMED','REFUNDED','WAIT_TIMEOUT','WAIT_UNRESOLVED','RECOMMENDATION']);
 function traceFor(runId:string):TraceEvent[]|null{
   const path=`docs/evidence/agent-run-${runId}.json`;
   if(!existsSync(path))return [];
@@ -59,19 +64,36 @@ async function handle(run:{id:string;vault_id:string;objective:{type:string}}){
   if(run.vault_id!==vaultId||!/^[a-f0-9-]{36}$/.test(run.id)||!['inventory','revenue'].includes(run.objective.type))throw new Error('CLAIMED_RUN_INVALID');
   const args=['--import=tsx','apps/agent/src/runner.ts','--vault',vaultId,'--objective',run.objective.type,'--run-id',run.id];
   const child=spawn(process.execPath,args,{cwd:process.cwd(),stdio:['ignore','inherit','pipe'],env:process.env});
+  activeChild=child;
   let exited=false,exitCode:number|null=null,stopped=false,stderr='';
   child.stderr?.on('data',chunk=>{stderr=(stderr+String(chunk)).slice(-8192);});
   child.once('exit',code=>{exited=true;exitCode=code;});
   let lastTraceLength=-1,lastHeartbeat=0,currentTrace:TraceEvent[]=[];
-  while(!exited){
-    await sleep(3000);
-    const fresh=traceFor(run.id);if(fresh)currentTrace=fresh;
-    if(currentTrace.length!==lastTraceLength||Date.now()-lastHeartbeat>15000){
-      await request('POST',`/v1/agent-runs/${run.id}/report`,{state:'RUNNING',trace:currentTrace});
-      lastTraceLength=currentTrace.length;lastHeartbeat=Date.now();
+  try{
+    if(shutdown){stopped=true;child.kill('SIGTERM');}
+    while(!exited){
+      await sleep(3000);
+      const fresh=traceFor(run.id);if(fresh)currentTrace=fresh;
+      if(currentTrace.length!==lastTraceLength||Date.now()-lastHeartbeat>15000){
+        await request('POST',`/v1/agent-runs/${run.id}/report`,{state:'RUNNING',trace:currentTrace});
+        lastTraceLength=currentTrace.length;lastHeartbeat=Date.now();
+      }
+      if(shutdown&&!stopped){stopped=true;child.kill('SIGTERM');}
+      if(exited)break;
+      const control=await request<{stopRequested:boolean}>('GET',`/v1/agent-runs/${run.id}/control`);
+      if(control.stopRequested&&!stopped){stopped=true;child.kill('SIGTERM');}
     }
-    const control=await request<{stopRequested:boolean}>('GET',`/v1/agent-runs/${run.id}/control`);
-    if(control.stopRequested&&!stopped){stopped=true;child.kill('SIGTERM');}
+  }catch(error){
+    if(!exited){
+      child.kill('SIGTERM');
+      await new Promise<void>(resolve=>{
+        const timer=setTimeout(()=>{if(!exited)child.kill('SIGKILL');resolve();},5000);
+        child.once('exit',()=>{clearTimeout(timer);resolve();});
+      });
+    }
+    throw error;
+  }finally{
+    activeChild=null;
   }
   const trace=traceFor(run.id)??currentTrace,submitted=trace.some(event=>event.stage==='SUBMITTED'),confirmedFailure=trace.some(event=>event.stage==='TRANSACTION_FAILED');
   const state=stopped?(submitted?'NEEDS_RECONCILIATION':'STOPPED'):exitCode===0?'COMPLETED':submitted&&!confirmedFailure?'NEEDS_RECONCILIATION':'FAILED';
@@ -80,9 +102,9 @@ async function handle(run:{id:string;vault_id:string;objective:{type:string}}){
   console.log(JSON.stringify({runId:run.id,vaultId,state,traceLength:trace.length}));
 }
 console.log(JSON.stringify({status:'LISTENING',network:'testnet',vaultId,agent:key.publicKey(),api:base}));
-while(true){
+while(!shutdown){
   const {run}=await request<{run:null|{id:string;vault_id:string;objective:{type:string}}}>('POST','/v1/agent-runs/claim',{vaultId});
   if(run)await handle(run);
-  if(once)break;
+  if(once||shutdown)break;
   await sleep(5000);
 }

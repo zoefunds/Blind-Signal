@@ -60,7 +60,7 @@ try{
  if(jobId!==undefined){
   const prior=await client.getJob(jobId);
   if(prior.status===2||prior.status===3){state.status=prior.status===2?'ANSWER_CONFIRMED':'REFUNDED';save();if(!trace.some(event=>event.stage===state.status))record(state.status,{answer:prior.answer,jobId:String(jobId)});}
-  else {try{const current=await client.waitForJob(jobId,{timeoutMs:Math.min(Math.max(Number(prior.terms.expires_at-(await client.ledger()).timestamp)*1000+30000,30000),900000)});state.status=current.status===2?'ANSWER_CONFIRMED':'REFUNDED';save();record(state.status,{answer:current.answer,jobId:String(jobId)});}catch{record('WAIT_TIMEOUT',{jobId:String(jobId),next:'Inspect job; refund after chain expiry. Never repeat unresolved purchase.'});process.exitCode=2;}}
+  else {try{const current=await client.waitForJob(jobId,{timeoutMs:Math.min(Math.max(Number(prior.terms.expires_at-(await client.ledger()).timestamp)*1000+30000,30000),900000)});state.status=current.status===2?'ANSWER_CONFIRMED':'REFUNDED';save();record(state.status,{answer:current.answer,jobId:String(jobId)});}catch(error){record(error instanceof Error&&error.message==='JOB_WAIT_TIMEOUT'?'WAIT_TIMEOUT':'WAIT_UNRESOLVED',{jobId:String(jobId),next:'Inspect the original job and hash; refund after chain expiry. Never repeat unresolved purchase.'});process.exitCode=2;}}
   if(state.status==='ANSWER_CONFIRMED'&&!trace.some(event=>event.stage==='RECOMMENDATION')){const terminal=await client.getJob(jobId);record('RECOMMENDATION',{text:terminal.answer?'Threshold met in the committed synthetic snapshot. No external order placed.':'Threshold not met in the committed synthetic snapshot. No external order placed.'});}
  }
 }finally{rmdirSync(lockPath);}
