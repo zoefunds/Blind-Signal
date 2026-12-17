@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17",
+  "frontend": "https://blind-signal.vercel.app",
+  "frontendDeploymentId": "dpl_6hJmV5pBrtzYszYCdg1iAbgg4y12",
+  "network": "Stellar Testnet",
+  "change": "After definitive Horizon tx_bad_seq, recheck the saved transaction hash and authoritative account sequence. Clear the saved intent only when the hash is absent and the account sequence has consumed the signed sequence; otherwise keep it locked.",
+  "isolatedHostedBrowser": {
+    "passed": true,
+    "cases": 4,
+    "hashLookups": 6,
+    "accountReads": 2,
+    "postsInterceptedBeforeNetwork": 3,
+    "transient503RetainedHash": true,
+    "badSequenceWithUnspentSequenceRetainedHash": true,
+    "badSequenceWithConsumedSequenceClearedHash": true,
+    "newWalletSignatureRequests": 0,
+    "pageErrors": 0
+  },
+  "hostedFullUiSuite": {
+    "passed": true,
+    "routeViewportChecks": 33,
+    "publicInteractions": 25,
+    "isolatedWalletGuards": 7,
+    "transactionRecoveryCases": 7,
+    "trustlineRecoveryCases": 4
+  },
+  "liveHorizonCheck": "docs/evidence/ui/live-trustline-bad-sequence-2026-12-17.json",
+  "liveResult": "The hosted UI sent the identical saved envelope once. Horizon returned 400 tx_bad_seq; the original hash remained NOT_FOUND and the account had no official USDC trustline. After the UI verified the account sequence had advanced, it unlocked fresh review. Reload and script replay sent no transaction.",
+  "limitations": "The live negative case used a test-only wallet address harness with a deliberately stale signed sequence. It did not use an installed Freighter extension or create a new trustline. N04 and U05 remain NOT RUN."
+}

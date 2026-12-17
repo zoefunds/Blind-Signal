@@ -1,0 +1,23 @@
+{
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "address": "GD7AOHRWOJIP4VCUXXQ2KV7ZPYOEDIX6XXNDCT3TENKIHXVWUVOUWHV3",
+  "hash": "c72f8bf63b0b69c1f9124c8bc1584ca6c50cf66899798dda59154d4fbe9392c7",
+  "friendbotHash": "5eafefecb08d6d52070b0202c008fba943db6a98698e263e931fea71ce596e7c",
+  "signedSequence": "1",
+  "accountSequence": "27013772333809664",
+  "initialHashStatus": "NOT_FOUND",
+  "postStatus": 400,
+  "postResultCode": "tx_bad_seq",
+  "finalHashStatus": "NOT_FOUND",
+  "officialUsdcTrustline": false,
+  "hostedBrowserHashLookups": 3,
+  "hostedBrowserRealPosts": 1,
+  "postedXdrIdenticalToSaved": true,
+  "newWalletSignatureRequests": 0,
+  "hashClearedAfterAuthoritativeSequenceCheck": true,
+  "reloadSentNoTransaction": true,
+  "pageErrors": [],
+  "passed": true
+}
