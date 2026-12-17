@@ -433,7 +433,7 @@ export function JobDetail({
                     <Pill tone="warning">No provider proof is scheduled · refund after expiry</Pill>
                   )}
                   {i === 1 && j.status === 1 && !demoTimeout && (
-                    <div className="stack" role="status" aria-live="polite">
+                    <div className="stack job-provider-status" role="status" aria-live="polite">
                       <Pill tone={report?.stage === "PROVIDER_ERROR" || report?.stage === "SETTLEMENT_FAILED" ? "warning" : "neutral"}>
                         {telemetry.isPending
                           ? "Checking provider report…"

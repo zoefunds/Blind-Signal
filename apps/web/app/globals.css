@@ -901,6 +901,14 @@ td a {
   font-size: 11px;
   margin-top: 5px;
 }
+.job-provider-status {
+  min-width: 0;
+}
+.job-provider-status .pill {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .answer {
   font-size: 62px;
   color: var(--accent);

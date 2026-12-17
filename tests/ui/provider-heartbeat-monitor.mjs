@@ -23,6 +23,7 @@ try{
  await expect(page.getByText('The provider may be offline. The full escrow remains refundable after the on-chain deadline.')).toBeVisible();
  await expect(page.getByText(/Refund eligibility in \d+ seconds, based on the last confirmed ledger/)).toBeVisible();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.equal(await page.evaluate(()=>{const badge=[...document.querySelectorAll('.job-provider-status .pill')].find(node=>node.textContent?.includes('No recent provider heartbeat'));const panel=badge?.closest('.panel');return !!badge&&!!panel&&badge.getBoundingClientRect().right<=panel.getBoundingClientRect().right-8;}),true,'provider heartbeat badge stays inside its panel');
  await page.screenshot({path:'docs/evidence/ui/provider-heartbeat-390.png',fullPage:true});
  await page.unroute('**/api/v1/providers/**/presence');
  await page.route('**/api/v1/providers/**/presence',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({source:'PROVIDER_REPORTED',online:true,lastSeen:new Date().toISOString()})}));
