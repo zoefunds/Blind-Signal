@@ -16,6 +16,7 @@ import {
   Skeleton,
 } from "./ui";
 import { api, useApi, short, explorer, download } from "@/lib/api";
+import { savedTrustline, verifiedTrustlineEnvelope } from "@/lib/trustline-intent";
 import manifest from "../../../deployments/testnet.json";
 type WalletStatus = {
   exists: boolean;
@@ -49,7 +50,16 @@ function Funding() {
     q = useApi<WalletStatus>(`/v1/wallets/${w.address}/status`, 15000),
     [busy, setBusy] = useState(""),
     [error, setError] = useState<unknown>(null),
-    [hash, setHash] = useState("");
+    [hash, setHash] = useState(""),
+    [signedXdr, setSignedXdr] = useState<string | null>(null),
+    [notFound, setNotFound] = useState(false);
+  const trustlineKey = `bs-trustline:${w.address}`;
+  function clearTrustlineIntent() {
+    localStorage.removeItem(trustlineKey);
+    setHash("");
+    setSignedXdr(null);
+    setNotFound(false);
+  }
   async function fund() {
     setBusy("xlm");
     setError(null);
@@ -95,11 +105,14 @@ function Funding() {
       if (hex(signed.hash()) !== hex(tx.hash()))
         throw new Error("Signed transaction intent changed");
       const txHash = hex(signed.hash());
+      const signedEnvelope = signed.toXDR();
+      verifiedTrustlineEnvelope(signedEnvelope, txHash, w.address);
+      localStorage.setItem(trustlineKey, JSON.stringify({hash: txHash, signedXdr: signedEnvelope}));
       setHash(txHash);
-      localStorage.setItem(`bs-trustline:${w.address}`, txHash);
+      setSignedXdr(signedEnvelope);
       await h.submitTransaction(signed);
-      localStorage.removeItem(`bs-trustline:${w.address}`);
       await q.refetch();
+      clearTrustlineIntent();
       w.notify("Official USDC trustline confirmed");
     } catch (e) {
       setError(e);
@@ -107,10 +120,70 @@ function Funding() {
       setBusy("");
     }
   }
-  useEffect(
-    () => setHash(localStorage.getItem(`bs-trustline:${w.address}`) ?? ""),
-    [w.address],
-  );
+  async function reconcileTrustline() {
+    setBusy("reconcile");
+    setError(null);
+    try {
+      const { Horizon } = await import("@stellar/stellar-sdk");
+      const record = await new Horizon.Server(manifest.horizonUrl)
+        .transactions().transaction(hash).call();
+      if (!record.successful) {
+        clearTrustlineIntent();
+        await q.refetch();
+        throw new Error("The prior trustline transaction failed on-chain. Review and sign a new transaction.");
+      }
+      await q.refetch();
+      clearTrustlineIntent();
+      w.notify("Prior trustline transaction confirmed on Testnet");
+    } catch (e) {
+      if ((e as {response?: {status?: number}})?.response?.status === 404) {
+        setNotFound(true);
+        setError(new Error("The signed transaction is not yet in Horizon. You can resubmit the identical saved envelope; this will not create a new intent."));
+      } else setError(e);
+    } finally {
+      setBusy("");
+    }
+  }
+  async function resubmitTrustline() {
+    if (!signedXdr || !notFound) return;
+    setBusy("resubmit");
+    setError(null);
+    try {
+      const signer = await w.signer();
+      if (signer.publicKey !== w.address)
+        throw new Error("Reconnect the original Testnet wallet before recovery.");
+      const signed = verifiedTrustlineEnvelope(signedXdr, hash, w.address);
+      const { Horizon } = await import("@stellar/stellar-sdk");
+      const h = new Horizon.Server(manifest.horizonUrl);
+      try {
+        const record = await h.transactions().transaction(hash).call();
+        if (!record.successful) {
+          clearTrustlineIntent();
+          throw new Error("The original transaction failed on-chain. Review a new trustline request.");
+        }
+        await q.refetch();
+        clearTrustlineIntent();
+        w.notify("Original trustline transaction already confirmed");
+        return;
+      } catch (e) {
+        if ((e as {response?: {status?: number}})?.response?.status !== 404) throw e;
+      }
+      await h.submitTransaction(signed);
+      await q.refetch();
+      clearTrustlineIntent();
+      w.notify("Saved trustline transaction confirmed on Testnet");
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy("");
+    }
+  }
+  useEffect(() => {
+    const saved = savedTrustline(localStorage.getItem(`bs-trustline:${w.address}`));
+    setHash(saved?.hash ?? "");
+    setSignedXdr(saved?.signedXdr ?? null);
+    setNotFound(false);
+  }, [w.address]);
   if (q.isPending) return <Skeleton />;
   if (q.error)
     return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
@@ -169,27 +242,23 @@ function Funding() {
               </p>
               <Button
                 className="secondary"
-                onClick={async () => {
-                  try {
-                    const { Horizon } = await import("@stellar/stellar-sdk");
-                    await new Horizon.Server(manifest.horizonUrl)
-                      .transactions()
-                      .transaction(hash)
-                      .call();
-                    localStorage.removeItem(`bs-trustline:${w.address}`);
-                    setHash("");
-                    await q.refetch();
-                  } catch (e) {
-                    setError(
-                      new Error(
-                        "Transaction not yet confirmed. Keep this hash and check again; no new transaction was sent.",
-                      ),
-                    );
-                  }
-                }}
+                busy={busy === "reconcile"}
+                disabled={!!busy}
+                onClick={() => void reconcileTrustline()}
               >
                 Reconcile transaction
               </Button>
+              {notFound && signedXdr && (
+                <Button
+                  className="secondary"
+                  busy={busy === "resubmit"}
+                  disabled={!!busy}
+                  onClick={() => void resubmitTrustline()}
+                >
+                  Resubmit identical signed transaction
+                </Button>
+              )}
+              {notFound && !signedXdr && <p className="notice">This older pending record has no saved envelope. Keep its hash and check again before signing anything new.</p>}
             </>
           )}
         </Panel>

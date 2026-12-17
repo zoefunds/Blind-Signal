@@ -17,7 +17,6 @@
   "apps/mcp/src/purchase.ts|eslint(no-unused-vars)|Variable 'payout' is declared but never used. Unused variables should start with a '_'.",
   "apps/provider/src/hosted.ts|eslint(no-unused-vars)|Type 'Job' is imported but never used.",
   "apps/web/app/error.tsx|eslint(no-unused-vars)|Parameter 'error' is declared but never used. Unused parameters should start with a '_'.",
-  "apps/web/components/account.tsx|eslint(no-unused-vars)|Catch parameter 'e' is caught but never used.",
   "apps/web/components/account.tsx|eslint(no-unused-vars)|Identifier 'Check' is imported but never used.",
   "apps/web/components/account.tsx|eslint(no-unused-vars)|Identifier 'Wallet' is imported but never used.",
   "apps/web/components/explorer.tsx|eslint(no-unused-vars)|Identifier 'Link' is imported but never used.",
