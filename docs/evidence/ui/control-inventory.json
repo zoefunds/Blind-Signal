@@ -2,9 +2,9 @@
   "origin": "https://blind-signal.vercel.app",
   "routes": 25,
   "totals": {
-    "buttons": 121,
-    "links": 498,
-    "forms": 1
+    "buttons": 139,
+    "links": 494,
+    "forms": 2
   },
   "findings": [],
   "passed": true,

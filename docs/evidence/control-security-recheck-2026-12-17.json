@@ -1,0 +1,18 @@
+{
+  "observedAtUtc": "2026-12-17T20:24:03Z",
+  "origin": "https://blind-signal.vercel.app",
+  "publicActions": {"checks": 21, "pageErrors": 0, "passed": true},
+  "controlInventory": {"routes": 25, "buttons": 139, "links": 494, "forms": 2, "unlabeledOrEmpty": 0, "passed": true},
+  "internalLinks": {"sourceRoutes": 25, "uniqueDestinations": 58, "failures": 0, "passed": true},
+  "apiHealth": {"network": "testnet", "ready": true, "deploymentVerified": true, "asOfLedger": 6303067, "indexLagLedgers": 6, "indexStale": false, "coverageGap": false},
+  "gitleaks": {
+    "command": "gitleaks git --redact --exit-code 1 --no-banner .",
+    "commitsScanned": 203,
+    "findingInvestigated": "A generic-api-key false positive on the public threshold.zkey SHA-256 in docs/evidence/browser-pinned-artifact-use-2026-12-17.json at commit 7888ab2d733332bec35cff778c566b6879a85988, line 8.",
+    "digestExactlyMatchesPinnedManifest": true,
+    "exceptionScope": "Exact historical commit, path, rule and line in .gitleaksignore",
+    "findingsAfterException": 0,
+    "passed": true
+  },
+  "limitations": ["Control inventory checks labels and destinations, not every action handler", "Installed Varial financial testing remains paused", "GitHub-hosted CI cannot start under the repository owner billing lock"]
+}
