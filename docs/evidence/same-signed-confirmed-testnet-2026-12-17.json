@@ -1,0 +1,14 @@
+{
+  "dateUtc": "2026-12-17",
+  "network": "Stellar Testnet",
+  "sourceCommit": "c927130",
+  "sourceEvidence": "docs/evidence/provider-refresh-v3-live.json",
+  "transactionHash": "9ea8b75759e24d22852201b9dc9207d5a4c19a89a8c95190c6a86a79c962827d",
+  "method": "create_direct_job",
+  "recoveredStatus": "SUCCESS",
+  "ledger": 6288306,
+  "jobId": "39",
+  "sendTransactionCalls": 0,
+  "verification": "BlindSignalClient.recoverSigned read the actual prior RPC envelope and confirmed result; sendTransaction was replaced with a fail-closed sentinel for this read-only check",
+  "limitation": "This verifies reconciliation of an already confirmed Testnet transaction. It does not demonstrate a real interrupted first broadcast or installed Freighter reload."
+}
