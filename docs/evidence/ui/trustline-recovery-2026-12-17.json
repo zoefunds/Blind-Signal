@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-17",
+  "frontend": "https://blind-signal.vercel.app",
+  "deploymentId": "dpl_AYrZWASscNt9aEBUhmV5MNdC3xFW",
+  "network": "Stellar Testnet",
+  "change": "Persist the exact signed official-USDC trustline XDR before the first Horizon submit; after a missing transaction lookup, explicitly recheck and resubmit only that identical signed envelope for the original account.",
+  "validation": [
+    "Exact Testnet passphrase and stored hash match",
+    "Original account and one changeTrust operation only",
+    "Official Circle USDC issuer only",
+    "Signed envelope required; legacy hash-only records remain reconciliation-only",
+    "Failed or ambiguous resubmission retains the saved hash"
+  ],
+  "tests": {
+    "isolated_intent_checks": "passed; changed hash/account/issuer/network and extra operation rejected",
+    "local_production_browser_fixture": "passed",
+    "hosted_browser_fixture": {
+      "passed": true,
+      "horizon_hash_lookups": 2,
+      "horizon_posts_intercepted_before_network": 1,
+      "posted_xdr_identical_to_saved": true,
+      "saved_hash_retained_after_503": true,
+      "new_wallet_signature_requests": 0,
+      "page_errors": 0
+    },
+    "hosted_full_ui_suite": {
+      "passed": true,
+      "route_viewport_checks": 33,
+      "public_interactions": 25,
+      "isolated_wallet_guards": 7,
+      "transaction_recovery_cases": 7,
+      "trustline_recovery_browser_cases": 2
+    },
+    "lint": "passed",
+    "root_and_web_typecheck": "passed",
+    "production_build": "passed"
+  },
+  "limitations": "The browser fixture intercepted the trustline POST and did not broadcast a transaction. The earlier real Testnet trustline onboarding transaction is documented in live-onboarding-bridge.json. No installed Freighter signature or real interrupted trustline broadcast was exercised here. N04 and U05 remain NOT RUN."
+}
