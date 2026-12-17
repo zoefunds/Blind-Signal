@@ -1574,6 +1574,14 @@ input::placeholder,textarea::placeholder {color:#829188;}
 .tier-options button[aria-pressed="true"] {background:#e9f3dc;color:var(--accent);}
 .modal {background:#fff;border-color:#d5dfd1;box-shadow:0 30px 100px #15281f2d;}
 .toast {background:#184832;border-color:#397654;color:#effbea;}
+.toast:empty {background:transparent;border:0;box-shadow:none;}
+.app-shell .transaction-context {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:18px 36px -20px;padding:7px 12px 7px 16px;border:1px solid #d4e4ce;border-radius:11px;background:#eaf3e5;color:#25543d;font-size:11px;font-weight:650;letter-spacing:.02em;}
+.transaction-context > span {display:inline-flex;align-items:center;gap:6px;min-width:0;}
+.transaction-context small {font-size:10px;font-weight:450;color:#526d5a;}
+.transaction-context code {font-size:11px;font-weight:600;color:#173d30;}
+.transaction-context .transaction-deployment {white-space:nowrap;}
+.transaction-context .icon-button {min-width:32px;min-height:32px;padding:6px;color:#25543d;}
+@media (max-width:600px) {.app-shell .transaction-context {margin:14px 16px -12px;flex-wrap:wrap;padding:8px 12px;font-size:10px;}.transaction-context .transaction-deployment {width:100%;justify-content:space-between;}.transaction-context code {margin-left:auto;font-size:10px;}}
 .code {background:#11291e;color:#dceada;border-color:#355642;border-radius:14px;}
 .chart-bar {background:linear-gradient(var(--lime),#2e7b50);}
 .workspace-footer {color:#617166;}

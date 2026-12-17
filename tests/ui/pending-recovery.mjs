@@ -12,14 +12,29 @@ const key=`bs-pending:${deploymentId}:${address}:create_direct_job`;
 const browser=await chromium.launch({headless:true});
 try{
   const context=await browser.newContext();
+  let currentAddress=address;
+  const page=await context.newPage();
+  await page.exposeBinding('__blindSignalRecoveryWallet',async(_source,request)=>{
+    if(request.type==='REQUEST_CONNECTION_STATUS')return {isConnected:true};
+    if(request.type==='REQUEST_PUBLIC_KEY')return {publicKey:currentAddress};
+    if(request.type==='REQUEST_NETWORK_DETAILS')return {networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:'Test SDF Network ; September 2015'}};
+    throw new Error(`UNEXPECTED_WALLET_REQUEST:${request.type}`);
+  });
   await context.addInitScript(({address,key,hash})=>{
+    window.freighter=true;
+    window.addEventListener('message',event=>{
+      const request=event.data;
+      if(event.source!==window||request?.source!=='FREIGHTER_EXTERNAL_MSG_REQUEST')return;
+      Promise.resolve(window.__blindSignalRecoveryWallet(request))
+        .then(response=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,...response},window.location.origin))
+        .catch(error=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,apiError:{code:-1,message:String(error)}},window.location.origin));
+    });
     if(!sessionStorage.getItem('bs-test-seeded')){
       sessionStorage.setItem('bs-wallet',address);
       localStorage.setItem(key,JSON.stringify({hash,scope:'service:1'}));
       sessionStorage.setItem('bs-test-seeded','1');
     }
   },{address,key,hash});
-  const page=await context.newPage();
   let responseStatus='NOT_FOUND';
   await page.route('**/api/v1/services/1',async route=>{
     const response=await route.fetch();
@@ -65,7 +80,7 @@ try{
   const retryDialog=page.getByRole('dialog',{name:'Review & purchase'});
   await retryDialog.getByRole('button',{name:'Check transaction status'}).click();
   await expect(retryDialog.getByRole('button',{name:'Resubmit same signed transaction'})).toBeVisible();
-  await page.evaluate(()=>sessionStorage.setItem('bs-wallet','GCC7YKG3TK4Y5OW2X624HIFLLR3I6R7IGRTQGJ64Z6RNTGEZWXIDWI6Z'));
+  currentAddress='GCC7YKG3TK4Y5OW2X624HIFLLR3I6R7IGRTQGJ64Z6RNTGEZWXIDWI6Z';
   await page.reload({waitUntil:'networkidle'});
   await page.getByRole('button',{name:'1,000 units',exact:true}).click();
   await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toHaveCount(0);

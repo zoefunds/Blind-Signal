@@ -1,0 +1,34 @@
+{
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/",
+  "frontendDeploymentId": "dpl_6ZGCdGE8hRDxGuWtvc8eLm6wQ6nC",
+  "contractDeploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "hostedRoutes": [
+    "/marketplace/1",
+    "/jobs/50",
+    "/receipts/50",
+    "/agents/new",
+    "/provider/inbox",
+    "/onboarding"
+  ],
+  "viewports": [320,390,768,1440],
+  "routeViewportChecks": 14,
+  "results": {
+    "allHttp200": true,
+    "allTransactionViewsShowTestnetAndDeployment": true,
+    "fullDeploymentIdCopiedFromJobPage": true,
+    "allWithoutHorizontalOverflow": true,
+    "allWithoutPageErrors": true,
+    "emptyToastHasNoVisibleBorderOrShadow": true,
+    "jobPage390AutomatedWcagAaViolations": 0
+  },
+  "screenshot": "job-network-context-390-2026-12-17.png",
+  "localGates": {
+    "typecheck": "PASS",
+    "lint": "PASS (137 pinned existing unused-variable findings)",
+    "webBuild": "PASS",
+    "diffCheck": "PASS"
+  },
+  "transactionsSubmitted": 0,
+  "limitations": "Automated accessibility checks and route coverage do not replace manual screen reader or installed wallet acceptance."
+}

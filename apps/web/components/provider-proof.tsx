@@ -59,7 +59,7 @@ export function ProviderLocalProof({id,onSettled}:{id:string;onSettled:()=>void}
  }
  return <Panel title="Prove and settle locally">
   <Pill tone="proof"><ShieldCheck size={13}/> PRIVATE SNAPSHOT STAYS ON THIS DEVICE</Pill>
-  <p style={{margin:'15px 0'}}>Choose the encrypted backup for this job’s registered snapshot. Your browser checks the pinned artifacts, generates a Groth16 proof locally, and verifies it before requesting a Freighter signature. Only the public proof is sent to Stellar Testnet.</p>
+  <p style={{margin:'15px 0'}}>Choose the encrypted backup for this job’s registered snapshot. Your browser checks the pinned artifacts, generates a Groth16 proof locally, and verifies it before requesting a Varial signature. Only the public proof is sent to Stellar Testnet.</p>
   <Field label="Encrypted snapshot backup"><input type="file" accept="application/json,.json" disabled={busy} onChange={e=>setFile(e.target.files?.[0]??null)}/></Field>
   <Field label="Local backup passphrase"><input type="password" autoComplete="off" value={password} disabled={busy} onChange={e=>setPassword(e.target.value)}/></Field>
   {stage&&<p role="status" aria-live="polite" className="notice">{stage}</p>}

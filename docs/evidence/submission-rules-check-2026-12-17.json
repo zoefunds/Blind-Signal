@@ -1,0 +1,16 @@
+{
+  "observedAtUtc": "2026-12-17T18:48:35Z",
+  "scope": "Public Full Orbit minimum submission requirements; no organizer submission or private eligibility check",
+  "source": "https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail",
+  "checks": {
+    "publicRepository": {"url": "https://github.com/zoefunds/Blind-Signal", "httpStatus": 200, "fullSourceAndReadme": true},
+    "stellarTestnetDeployment": {"manifest": "deployments/testnet.json", "contractId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS", "actualProofSettlementHash": "660b18cd1b2692408f47ea67d1620fc2840b3d2176b938d4bc918dd3ee3ef6b3", "evidence": "docs/evidence/provider-continuity-job-50-2026-12-17.json"},
+    "runInstructions": {"readmeSection": "Development", "singleCommand": "pnpm demo", "environmentTemplate": ".env.example"},
+    "liveLink": {"url": "https://blind-signal.vercel.app/", "httpStatus": 200, "deployedFrontendId": "dpl_3vitbC9y1tCQ7L693SJXirdtoTdm"},
+    "apiHealth": {"url": "https://blind-signal-api.vercel.app/readyz", "ready": true, "network": "testnet", "indexLagLedgers": 1, "coverageGap": false},
+    "honestLimitations": {"readme": true, "acceptanceMatrix": "docs/ACCEPTANCE.md", "remainingNotRunRows": ["N02", "N04", "U01", "U02", "U03", "U05", "O03"]},
+    "demoVideoOptional": {"present": true, "path": "docs/evidence/media/live-testnet-journey-2026-12-17.webm", "cliSignedNotInstalledWallet": true},
+    "submission": "NOT_SUBMITTED",
+    "ownerEligibility": "NOT_CHECKED"
+  }
+}

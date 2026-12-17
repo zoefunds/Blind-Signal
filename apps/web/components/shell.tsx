@@ -21,8 +21,9 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useWallet } from "./session";
-import { Button } from "./ui";
+import { Button, CopyButton } from "./ui";
 import { short } from "@/lib/api";
+import manifest from "../../../deployments/testnet.json";
 const links = [
   ["Discover", "/marketplace", Compass],
   ["My queries", "/jobs", Activity],
@@ -40,6 +41,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const sidebarRef = useRef<HTMLElement>(null);
   const publicRef = useRef<HTMLElement>(null);
   const landing = path === "/";
+  const transactionView = path === "/onboarding" || path === "/demo" ||
+    path.startsWith("/marketplace/") || path.startsWith("/jobs/") ||
+    path.startsWith("/receipts/") || path.startsWith("/agents") ||
+    path.startsWith("/provider");
   useEffect(() => {setPublicOpen(false);}, [path]);
   useEffect(() => {
     if (!publicOpen) return;
@@ -201,6 +206,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/demo" onClick={() => setPublicOpen(false)}>Live demo <ArrowUpRight size={16}/></Link>
           <Link href="/support" onClick={() => setPublicOpen(false)}>Support <ArrowUpRight size={16}/></Link>
         </nav>}
+        {transactionView && <div className="transaction-context" aria-label="Transaction network and contract deployment">
+          <span><span className="status-dot" /> Stellar Testnet <small>· Test assets only</small></span>
+          <span className="transaction-deployment">Contract deployment <code>{short(manifest.deploymentId, 8)}</code><CopyButton value={manifest.deploymentId} label="Copy contract deployment ID" /></span>
+        </div>}
         <main id="main-content" className={landing ? "landing" : "content"}>
           {children}
         </main>

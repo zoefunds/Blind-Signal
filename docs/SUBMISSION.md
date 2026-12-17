@@ -18,11 +18,12 @@
 - Public historical verification walkthrough: [WebM video](evidence/media/public-verification-2026-12-17.webm) and [capture evidence](evidence/public-walkthrough-2026-12-17.json). This does not show a new wallet signature or settlement.
 - Demo recording plan: [DEMO.md](DEMO.md)
 - Security and limitations: [SECURITY.md](SECURITY.md), [LIMITATIONS.md](LIMITATIONS.md), [acceptance matrix](ACCEPTANCE.md), [PROGRESS.md](../PROGRESS.md)
+- Minimum-rule check: [public repo, live deployment, run instructions and open gates](evidence/submission-rules-check-2026-12-17.json)
 
 ## Before submitting
 
 1. Check the live DoraHacks countdown and submission form fields when ready to submit. The official rules, open theme, minimum repository/deployment/run requirements and optional video status were verified on December 17; the account-specific form and owner eligibility have not been completed. The owner's final submission action agrees to the organizer's rules.
-2. Complete the remaining installed-Freighter wallet acceptance journeys in [ACCEPTANCE.md](ACCEPTANCE.md), or disclose each precise gap in the submission. The sampled [provider/API privacy log check](evidence/privacy-sentinel.json) passed for its observed retention window. The local release gate passed; GitHub-hosted CI is unavailable because of the documented billing lock.
+2. Complete the remaining installed-Varial wallet acceptance journeys in [ACCEPTANCE.md](ACCEPTANCE.md), or disclose each precise gap in the submission. The sampled [provider/API privacy log check](evidence/privacy-sentinel.json) passed for its observed retention window. The local release gate passed; GitHub-hosted CI is unavailable because of the documented billing lock.
 3. Review the new CLI-signed live Testnet video and its exact scope in [DEMO.md](DEMO.md). Record the separate installed-wallet approval journey if that gate is required for submission; the CLI-signed video does not satisfy that manual check.
 4. Check every public link in an unauthenticated browser, confirm Testnet transactions still resolve after any reset, and replace outdated screenshots or hashes if deployment changes.
 5. Submit from the authorized organizer account. Save the actual submission confirmation and timestamp here without private account data. No submission confirmation exists yet.

@@ -174,7 +174,7 @@ export function Providers({ children }: { children: ReactNode }) {
     try {
       const w = await import("@stellar/freighter-api");
       if (!(await w.isConnected()).isConnected)
-        throw new Error("Install the Freighter wallet extension, then retry.");
+        throw new Error("Install the Varial wallet extension, then retry.");
       const a = await w.requestAccess();
       if (a.error || !a.address)
         throw new Error(a.error?.message ?? "Wallet access declined");
@@ -277,15 +277,15 @@ export function Providers({ children }: { children: ReactNode }) {
         >
           {!!error && <ErrorBox error={error} />}
           <a
-            href="https://www.freighter.app/"
+            href="https://varialwallet.com/"
             target="_blank"
             rel="noreferrer"
             className="text-link"
           >
-            Get Freighter ↗
+            Get Varial ↗
           </a>
           <Button busy={busy} onClick={() => void connect()}>
-            Connect Freighter
+            Connect Varial
           </Button>
         </Modal>
       </Context.Provider>

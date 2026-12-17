@@ -128,7 +128,7 @@ function DocContent({ topic }: { topic: string }) {
         <h2>Your first purchase</h2>
         <ol>
           <li>
-            Connect Freighter and select Stellar Testnet. Mainnet signing is
+            Connect Varial and select Stellar Testnet. Mainnet signing is
             blocked.
           </li>
           <li>
@@ -425,7 +425,7 @@ export function Support() {
               {issue === "pending"
                 ? "Do not repeat a money-moving action while its hash is unresolved. Check the submitted transaction below. An RPC timeout is not a failed transaction."
                 : issue === "wallet"
-                  ? "Select Stellar Testnet in Freighter, unlock the extension, and reconnect. Account or network changes require a fresh review before signing."
+                  ? "Select Stellar Testnet in Varial, unlock the extension, and reconnect. Account or network changes require a fresh review before signing."
                   : issue === "funding"
                     ? "Friendbot supplies XLM. Official Testnet USDC requires a trustline and Circle faucet funding. Faucet limits are external; refresh your actual balance after requesting."
                     : issue === "proof"
