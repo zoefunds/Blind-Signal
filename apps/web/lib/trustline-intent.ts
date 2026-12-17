@@ -5,8 +5,8 @@ export type SavedTrustline = { hash: string; signedXdr: string | null };
 
 export function isHorizonNotFound(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
-  const value = error as {name?: unknown; response?: {status?: unknown}};
-  return value.name === "NotFoundError" || value.response?.status === 404;
+  const value = error as {name?: unknown; message?: unknown; response?: {status?: unknown}};
+  return value.name === "NotFoundError" || value.response?.status === 404 || value.message === "Not Found";
 }
 
 export function savedTrustline(raw: string | null): SavedTrustline | null {

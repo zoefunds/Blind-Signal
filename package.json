@@ -73,7 +73,7 @@
     "provider:run": "tsx apps/provider/src/worker.ts",
     "agent:run": "tsx apps/agent/src/runner.ts",
     "testnet:refresh-snapshots": "tsx scripts/refresh-snapshots.ts",
-    "ui:test": "node --import=tsx tests/ui/transaction-state.mjs && node --import=tsx tests/ui/trustline-intent.mjs && node --import=tsx tests/sdk/recover-signed.mjs && node tests/ui/smoke.mjs && node tests/ui/interactions.mjs && node tests/ui/wallet-guards.mjs && node tests/ui/pending-recovery.mjs",
+    "ui:test": "node --import=tsx tests/ui/transaction-state.mjs && node --import=tsx tests/ui/trustline-intent.mjs && node --import=tsx tests/sdk/recover-signed.mjs && node tests/ui/smoke.mjs && node tests/ui/interactions.mjs && node tests/ui/wallet-guards.mjs && node tests/ui/pending-recovery.mjs && node tests/ui/trustline-recovery.mjs",
     "ui:a11y": "node tests/ui/accessibility.mjs",
     "mcp:stdio": "tsx apps/mcp/src/server.ts",
     "mcp:read-test": "tsx scripts/test-mcp-read-tools.ts",

@@ -20,6 +20,7 @@ assert.deepEqual(savedTrustline(valid.hash),{hash:valid.hash,signedXdr:null});
 assert.equal(savedTrustline('not a transaction'),null);
 assert.equal(isHorizonNotFound({name:'NotFoundError'}),true);
 assert.equal(isHorizonNotFound({response:{status:404}}),true);
+assert.equal(isHorizonNotFound({message:'Not Found'}),true);
 assert.equal(isHorizonNotFound({name:'NetworkError'}),false);
 assert.throws(()=>verifiedTrustlineEnvelope(valid.xdr,'0'.repeat(64),signer.publicKey()),/hash/);
 assert.throws(()=>verifiedTrustlineEnvelope(valid.xdr,valid.hash,Keypair.random().publicKey()),/account/);
