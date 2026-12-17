@@ -48,9 +48,13 @@ async function run(method, quote, fresh, expected, allowSend = false) {
     sends++;
     return { status: 'ERROR' };
   };
-  const action = () => client.mutate(method, { quote }, async () => { callbacks++; });
+  const action = () => client.mutate(method, { quote }, async (hash, signedXdr) => {
+    assert.equal(hash, Buffer.from(tx.hash()).toString('hex'));
+    assert.equal(signedXdr, tx.toXDR());
+    callbacks++;
+  });
   await assert.rejects(action, expected);
-  assert.equal(callbacks, allowSend ? 1 : 0);
+  assert.equal(callbacks, 1, 'signed envelope must be persisted before quote recheck');
   assert.equal(sends, allowSend ? 1 : 0);
   assert.equal(refreshes, method === 'refund_job' ? 0 : 1);
   checks++;

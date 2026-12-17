@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-18",
+  "scope": "isolated SDK wallet and RPC stubs; no network broadcast",
+  "change": "Persist the signed envelope and hash before the post-sign purchase quote recheck. Keep a rejected signed envelope available for hash reconciliation and safe expiry checks.",
+  "checks": {
+    "quoteAfterSigning": "14 passed; changed, expired and unavailable quotes each saved the exact signed hash and XDR before rejection; zero send calls for those cases",
+    "recoverSigned": "7 passed; isolated RPC stub; no network broadcast",
+    "typecheck": "passed",
+    "lint": "passed; existing unused-variable baseline unchanged",
+    "webBuild": "passed; pinned browser proving artifacts verified"
+  },
+  "limits": "This is not an installed Varial test and does not explain the historical job #52 prompt discrepancy. No Testnet transaction was created by these tests."
+}

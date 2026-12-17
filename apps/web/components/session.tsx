@@ -418,10 +418,11 @@ export function TransactionAction({
       const { BlindSignalClient } =
         await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest, await wallet.signer());
-      const { hash: signedHash, signedXdr } = await c.signMutation(method, intent);
-      localStorage.setItem(key, JSON.stringify({ hash: signedHash, scope, signedXdr, stage: "SIGNED" }));
-      setHash(signedHash);
-      setSavedScope(scope);
+      await c.signMutation(method, intent, (signedHash, signedXdr) => {
+        localStorage.setItem(key, JSON.stringify({ hash: signedHash, scope, signedXdr, stage: "SIGNED" }));
+        setHash(signedHash);
+        setSavedScope(scope);
+      });
       setStatus("SIGNED");
       setCanRetry(false);
     } catch (e) {
@@ -432,14 +433,14 @@ export function TransactionAction({
           e.message === "QUOTE_RECHECK_UNAVAILABLE")
       ) {
         setIntent(null);
-        setStatus("FAILED");
+        setStatus("SIGNED");
         setError(
           new Error(
             e.message === "QUOTE_EXPIRED_AFTER_SIGNING"
-              ? "The quote expired while your wallet was open. No transaction was submitted. Review current terms to get a fresh quote."
+              ? "The quote expired while your wallet was open. BlindSignal did not submit the signed transaction. Keep its hash until the network and expiry checks allow it to be cleared."
               : e.message === "QUOTE_CHANGED_AFTER_SIGNING"
-                ? "The service terms changed while your wallet was open. No transaction was submitted. Review current terms before signing again."
-                : "Current service terms could not be verified after wallet signing. No transaction was submitted. Review current terms and try again.",
+                ? "The service terms changed while your wallet was open. BlindSignal did not submit the signed transaction. Keep its hash until the network and expiry checks allow it to be cleared."
+                : "Current service terms could not be verified after wallet signing. BlindSignal did not submit the signed transaction. Retry its submission when Testnet RPC is available.",
           ),
         );
         return;
@@ -513,12 +514,9 @@ export function TransactionAction({
           setStatus("SIGNED");
           setError(new Error("Current service terms could not be checked. Nothing was submitted. Try again when the Testnet RPC is available."));
         } else if (saved.stage === "SIGNED") {
-          localStorage.removeItem(key);
-          setHash("");
-          setSavedScope(null);
-          setIntent(null);
-          setStatus("FAILED");
-          setError(new Error("This signed transaction expired, changed, or failed validation before BlindSignal submitted it. Review current terms and sign a fresh transaction."));
+          localStorage.setItem(key, JSON.stringify({ hash, scope, signedXdr: saved.signedXdr, stage: "SIGNED" }));
+          setStatus("SIGNED");
+          setError(new Error("Submission is blocked by current terms, expiry, or transaction validation. Keep this hash until the network and account-sequence checks allow you to clear the signature."));
         } else {
           setStatus("PENDING");
           setError(new Error("The original transaction hash is unresolved. This resubmission was blocked by current terms or validation. Check that hash before starting any new transaction."));
