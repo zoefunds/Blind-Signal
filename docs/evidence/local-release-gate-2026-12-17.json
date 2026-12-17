@@ -1,0 +1,57 @@
+{
+  "observedAtUtc": "2026-12-17T13:48:30Z",
+  "sourceCommitBeforeWorkflowChange": "ad97d4ef69b93d7394c3e957f46f1d6d72a978b1",
+  "network": "Stellar Testnet",
+  "localChecks": {
+    "pnpm artifacts:restore": "PASS: pinned public proving artifacts verified",
+    "pnpm zk:build": "PASS: circuit compiled and eight public signals matched canonical order",
+    "pnpm artifacts:verify": "PASS: six pinned artifact hashes",
+    "pnpm contracts:build": "PASS: Stellar CLI 30.0.1 rebuilt protocol and verifier WASM",
+    "pnpm bindings:check": "PASS: three generated binding files matched",
+    "pnpm test": "PASS: 38 real proof checks, native contract tests, 12 snapshot rotation checks and rotated metadata proof regression",
+    "pnpm typecheck": "PASS: root and web TypeScript",
+    "pnpm lint": "PASS: 146 reviewed existing unused-variable findings matched baseline",
+    "pnpm web:build": "PASS: pinned browser prover artifacts and 25 Next.js route entries built",
+    "pnpm audit --prod --audit-level high": "PASS: zero high/critical; one low transitive advisory",
+    "pnpm licenses list --prod --json": "PASS: ten license groups reported",
+    "pnpm verify:deployment": {
+      "passed": true,
+      "ledger": 6298322,
+      "jobs": "47",
+      "services": "7",
+      "vaults": "10",
+      "availableAtomicUsdc": "20000000",
+      "pendingAtomicUsdc": "0"
+    },
+    "pnpm testnet:health": {
+      "passed": true,
+      "httpStatus": 200,
+      "indexLagLedgers": 2,
+      "coverageGap": false
+    },
+    "actionlint .github/workflows/ci.yml": "PASS: actionlint 1.7.12",
+    "gitleaks git --redact --no-banner --exit-code 1": {
+      "passed": true,
+      "commitsScanned": 172,
+      "leaks": 0
+    }
+  },
+  "recentHostedBrowserEvidence": {
+    "sourceCommit": "ad97d4ef69b93d7394c3e957f46f1d6d72a978b1",
+    "uiTest": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test passed 33 standard and 50 extreme route/viewport checks, 25 interactions, seven wallet guards, seven pending recoveries, four trustline recoveries and two provider monitor tests before the workflow-only change",
+    "accessibility": "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y passed 25 routes with zero automated violations and five keyboard checks before the workflow-only change",
+    "providerFailureDetails": "docs/evidence/ui/provider-failure-monitor.json"
+  },
+  "githubHostedCi": {
+    "runId": 50067277895,
+    "headSha": "ad97d4ef69b93d7394c3e957f46f1d6d72a978b1",
+    "status": "FAILED_BEFORE_RUNNER_START",
+    "executedSteps": 0,
+    "annotation": "The job was not started because your account is locked due to a billing issue."
+  },
+  "limitations": [
+    "The new workflow provider-test step was validated locally and with actionlint; GitHub Actions itself did not execute.",
+    "Hosted browser wallet checks used isolated harnesses; no installed extension approved financial transactions.",
+    "Testnet balances, counters and index lag are observations at the recorded ledger, not fixed production metrics."
+  ]
+}

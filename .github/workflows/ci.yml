@@ -75,6 +75,10 @@ jobs:
           pnpm bindings:check
       - name: Test native contracts
         run: pnpm contracts:test
+      - name: Test provider snapshot rotation and strict witness input
+        run: |
+          node --import=tsx tests/provider/snapshot-rotation.mjs
+          node --import=tsx tests/provider/rotated-witness.mjs
       - name: Check production dependencies
         run: pnpm audit --prod --audit-level high
       - name: Report production dependency licenses
