@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-18",
+  "sourceCommit": "204a532",
+  "network": "Stellar Testnet",
+  "localChecks": {
+    "pnpm test": "PASS: six pinned artifact hashes; 38 fresh real circuit/proof checks; checked browser prover artifacts without refetch; seven protocol host tests and one native real-proof verifier test; 12 snapshot rotation checks; rotated witness proof; seven trustline reserve cases",
+    "pnpm build": "PASS: Stellar CLI 30.0.1 rebuilt verifier, spike and protocol WASM; pinned verifier SHA-256 f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc and protocol SHA-256 8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49; Next.js production build completed 21 static pages",
+    "pnpm typecheck": "PASS",
+    "pnpm lint": "PASS; 137 pre-existing unused-variable findings remain in the reviewed baseline",
+    "actionlint": "PASS after replacing the single-quoted inline Node workflow script with a quoted heredoc",
+    "scheduledIndexerStep": "PASS locally: extracted the exact YAML run block, executed it with the existing private cron token against the hosted /internal/index endpoint, and received the fixed completion message; no token printed",
+    "testnetHealthAfterIndexer": "HTTP 200, ready true, exact Testnet, index lag three ledgers, no coverage gap at indexed ledger 6305499",
+    "pnpm audit --prod": "One low, zero moderate/high/critical; elliptic <=6.6.1 via circomlibjs -> ethers 5, with no patched version listed in the advisory"
+  },
+  "auditAdvisory": "https://github.com/advisories/GHSA-848j-6mx2-7j84",
+  "githubWorkflow": {
+    "run": "https://github.com/zoefunds/Blind-Signal/actions/runs/50185267161",
+    "commit": "204a532",
+    "executedSteps": 0,
+    "annotation": "The job was not started because your account is locked due to a billing issue."
+  },
+  "limits": "Local tests and Vercel production builds do not substitute for a GitHub-hosted workflow run. Installed Varial negative and reconnect cases remain unverified."
+}

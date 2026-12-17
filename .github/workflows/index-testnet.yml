@@ -12,4 +12,19 @@ jobs:
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          node -e 'const secret=process.env.CRON_SECRET;if(!secret)throw new Error("CRON_SECRET missing");fetch("https://blind-signal-api.vercel.app/internal/index",{method:"POST",headers:{authorization:`Bearer ${secret}`},signal:AbortSignal.timeout(180000)}).then(async r=>{if(!r.ok)throw new Error(`Indexer HTTP ${r.status}`);const data=await r.json();console.log(JSON.stringify(data));}).catch(e=>{console.error(e.message);process.exitCode=1})'
+          node <<'NODE'
+          const secret = process.env.CRON_SECRET;
+          if (!secret) throw new Error('CRON_SECRET missing');
+          fetch('https://blind-signal-api.vercel.app/internal/index', {
+            method: 'POST',
+            headers: { authorization: `Bearer ${secret}` },
+            signal: AbortSignal.timeout(180000),
+          }).then(async response => {
+            if (!response.ok) throw new Error(`Indexer HTTP ${response.status}`);
+            await response.json();
+            console.log('Indexer trigger completed');
+          }).catch(error => {
+            console.error(error.message);
+            process.exitCode = 1;
+          });
+          NODE
