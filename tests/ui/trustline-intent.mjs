@@ -15,8 +15,9 @@ function signed(operations,passphrase=manifest.networkPassphrase){
 const official=Operation.changeTrust({asset:new Asset('USDC',manifest.asset.issuer)});
 const valid=signed([official]);
 assert.equal(Buffer.from(verifiedTrustlineEnvelope(valid.xdr,valid.hash,signer.publicKey()).hash()).toString('hex'),valid.hash);
-assert.deepEqual(savedTrustline(JSON.stringify({hash:valid.hash,signedXdr:valid.xdr})),{hash:valid.hash,signedXdr:valid.xdr});
-assert.deepEqual(savedTrustline(valid.hash),{hash:valid.hash,signedXdr:null});
+assert.deepEqual(savedTrustline(JSON.stringify({hash:valid.hash,signedXdr:valid.xdr})),{hash:valid.hash,signedXdr:valid.xdr,stage:'PENDING'});
+assert.deepEqual(savedTrustline(JSON.stringify({hash:valid.hash,signedXdr:valid.xdr,stage:'SIGNED'})),{hash:valid.hash,signedXdr:valid.xdr,stage:'SIGNED'});
+assert.deepEqual(savedTrustline(valid.hash),{hash:valid.hash,signedXdr:null,stage:'PENDING'});
 assert.equal(savedTrustline('not a transaction'),null);
 assert.equal(isHorizonNotFound({name:'NotFoundError'}),true);
 assert.equal(isHorizonNotFound({response:{status:404}}),true);

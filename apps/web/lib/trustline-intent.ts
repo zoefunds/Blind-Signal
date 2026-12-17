@@ -1,7 +1,7 @@
 import { Asset, TransactionBuilder, type Transaction } from "@stellar/stellar-sdk";
 import manifest from "../../../deployments/testnet.json";
 
-export type SavedTrustline = { hash: string; signedXdr: string | null };
+export type SavedTrustline = { hash: string; signedXdr: string | null; stage: "SIGNED" | "PENDING" };
 
 export function isHorizonNotFound(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
@@ -22,7 +22,7 @@ export function sequenceConsumed(current: string, signed: string): boolean {
 
 export function savedTrustline(raw: string | null): SavedTrustline | null {
   if (!raw) return null;
-  if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, signedXdr: null };
+  if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, signedXdr: null, stage: "PENDING" };
   try {
     const value = JSON.parse(raw) as Record<string, unknown>;
     if (typeof value.hash !== "string" || !/^[a-f0-9]{64}$/.test(value.hash)) return null;
@@ -30,6 +30,7 @@ export function savedTrustline(raw: string | null): SavedTrustline | null {
       hash: value.hash,
       signedXdr: typeof value.signedXdr === "string" && value.signedXdr.length <= 65536
         ? value.signedXdr : null,
+      stage: value.stage === "SIGNED" && typeof value.signedXdr === "string" ? "SIGNED" : "PENDING",
     };
   } catch {
     return null;

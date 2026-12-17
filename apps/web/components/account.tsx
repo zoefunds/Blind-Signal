@@ -61,12 +61,14 @@ function Funding() {
     [error, setError] = useState<unknown>(null),
     [hash, setHash] = useState(""),
     [signedXdr, setSignedXdr] = useState<string | null>(null),
+    [stage, setStage] = useState<"SIGNED" | "PENDING">("PENDING"),
     [notFound, setNotFound] = useState(false);
   const trustlineKey = `bs-trustline:${w.address}`;
   function clearTrustlineIntent() {
     localStorage.removeItem(trustlineKey);
     setHash("");
     setSignedXdr(null);
+    setStage("PENDING");
     setNotFound(false);
   }
   async function resolveBadSequence(error: unknown, envelope: string, txHash: string): Promise<boolean> {
@@ -118,7 +120,6 @@ function Funding() {
   async function trust() {
     setBusy("trust");
     setError(null);
-    let submitted: {hash: string; signedXdr: string} | null = null;
     try {
       const signer = await w.signer();
       const latest = await q.refetch();
@@ -129,8 +130,7 @@ function Funding() {
         throw new Error("Not enough spendable XLM for the USDC trustline reserve and network fee. Add Testnet XLM, then refresh your balance.");
       const { Horizon, TransactionBuilder, Operation, Asset } =
         await import("@stellar/stellar-sdk");
-      const h = new Horizon.Server(manifest.horizonUrl);
-      const account = await h.loadAccount(w.address);
+      const account = await new Horizon.Server(manifest.horizonUrl).loadAccount(w.address);
       const tx = new TransactionBuilder(account, {
         networkPassphrase: manifest.networkPassphrase,
         fee: "1000",
@@ -153,16 +153,14 @@ function Funding() {
       const txHash = hex(signed.hash());
       const signedEnvelope = signed.toXDR();
       verifiedTrustlineEnvelope(signedEnvelope, txHash, w.address);
-      localStorage.setItem(trustlineKey, JSON.stringify({hash: txHash, signedXdr: signedEnvelope}));
-      submitted = {hash: txHash, signedXdr: signedEnvelope};
+      localStorage.setItem(trustlineKey, JSON.stringify({hash: txHash, signedXdr: signedEnvelope, stage: "SIGNED"}));
       setHash(txHash);
       setSignedXdr(signedEnvelope);
-      await h.submitTransaction(signed);
-      await q.refetch();
-      clearTrustlineIntent();
-      w.notify("Official USDC trustline confirmed");
+      setStage("SIGNED");
+      setNotFound(false);
+      w.notify("Trustline signed. Submit it explicitly on Testnet when ready.");
     } catch (e) {
-      if (!submitted || !(await resolveBadSequence(e, submitted.signedXdr, submitted.hash))) setError(e);
+      setError(e);
     } finally {
       setBusy("");
     }
@@ -184,15 +182,35 @@ function Funding() {
       w.notify("Prior trustline transaction confirmed on Testnet");
     } catch (e) {
       if (isHorizonNotFound(e)) {
+        if (stage === "SIGNED" && signedXdr) {
+          try {
+            const signed = verifiedTrustlineEnvelope(signedXdr, hash, w.address);
+            if (signed.timeBounds?.maxTime && Number(signed.timeBounds.maxTime) <= Math.floor(Date.now() / 1000)) {
+              const { Horizon } = await import("@stellar/stellar-sdk");
+              const current = await new Horizon.Server(manifest.horizonUrl).loadAccount(w.address);
+              const latest = await q.refetch();
+              if (latest.error) throw latest.error;
+              if (!sequenceConsumed(current.sequence, signed.sequence) && !latest.data?.hasTrustline) {
+                clearTrustlineIntent();
+                setError(new Error("The signed trustline expired without using its account sequence. Its hash was not found; review current terms and sign a fresh transaction."));
+                return;
+              }
+            }
+          } catch {
+            // Keep the original hash locked if expiry, account sequence, or status cannot be verified.
+          }
+        }
         setNotFound(true);
-        setError(new Error("The signed transaction is not yet in Horizon. You can resubmit the identical saved envelope; this will not create a new intent."));
+        setError(new Error(stage === "SIGNED"
+          ? "This signed trustline hash is not in Horizon. Its envelope remains saved. Submit it only while its time limit and account sequence are valid; if those checks fail, keep the hash for reconciliation."
+          : "The signed transaction is not yet in Horizon. You can resubmit the identical saved envelope; this will not create a new intent."));
       } else setError(e);
     } finally {
       setBusy("");
     }
   }
   async function resubmitTrustline() {
-    if (!signedXdr || !notFound) return;
+    if (!signedXdr || (stage !== "SIGNED" && !notFound)) return;
     setBusy("resubmit");
     setError(null);
     try {
@@ -200,6 +218,16 @@ function Funding() {
       if (signer.publicKey !== w.address)
         throw new Error("Reconnect the original Testnet wallet before recovery.");
       const signed = verifiedTrustlineEnvelope(signedXdr, hash, w.address);
+      if (stage === "SIGNED") {
+        const latest = await q.refetch();
+        if (latest.error) throw latest.error;
+        if (!latest.data?.exists || latest.data.hasTrustline)
+          throw new Error("The official USDC trustline state changed. Check the saved transaction hash before making a new request.");
+        if (!latest.data.reserve?.canCreateTrustline)
+          throw new Error("Not enough spendable XLM to submit this signed trustline. Add Testnet XLM and retry the same envelope.");
+        if (!signed.timeBounds?.maxTime || Number(signed.timeBounds.maxTime) <= Math.floor(Date.now() / 1000))
+          throw new Error("The signed trustline has expired. Keep its hash and reconcile before signing a new transaction.");
+      }
       const { Horizon } = await import("@stellar/stellar-sdk");
       const h = new Horizon.Server(manifest.horizonUrl);
       try {
@@ -215,6 +243,14 @@ function Funding() {
       } catch (e) {
         if (!isHorizonNotFound(e)) throw e;
       }
+      if (stage === "SIGNED") {
+        const current = await h.loadAccount(w.address);
+        if (sequenceConsumed(current.sequence, signed.sequence))
+          throw new Error("The signed trustline account sequence has already been used while its hash is unresolved. Keep this hash and reconcile before signing again.");
+      }
+      localStorage.setItem(trustlineKey, JSON.stringify({hash, signedXdr, stage: "PENDING"}));
+      setStage("PENDING");
+      setNotFound(false);
       await h.submitTransaction(signed);
       await q.refetch();
       clearTrustlineIntent();
@@ -229,6 +265,7 @@ function Funding() {
     const saved = savedTrustline(localStorage.getItem(`bs-trustline:${w.address}`));
     setHash(saved?.hash ?? "");
     setSignedXdr(saved?.signedXdr ?? null);
+    setStage(saved?.stage ?? "PENDING");
     setNotFound(false);
   }, [w.address]);
   if (q.isPending) return <Skeleton />;
@@ -281,6 +318,7 @@ function Funding() {
           </Button>
           {hash && (
             <>
+              {stage === "SIGNED" && <p className="notice" role="status">Your wallet returned a signature. BlindSignal has not submitted this trustline. Submitting will reserve XLM for the official Circle Testnet USDC asset. Review your wallet address, issuer and network below, then choose Submit.</p>}
               <p>
                 <a
                   className="text-link"
@@ -299,14 +337,14 @@ function Funding() {
               >
                 Reconcile transaction
               </Button>
-              {notFound && signedXdr && (
+              {(stage === "SIGNED" || notFound) && signedXdr && (
                 <Button
                   className="secondary"
                   busy={busy === "resubmit"}
                   disabled={!!busy}
                   onClick={() => void resubmitTrustline()}
                 >
-                  Resubmit identical signed transaction
+                  {stage === "SIGNED" ? "Submit signed trustline on Testnet" : "Resubmit identical signed transaction"}
                 </Button>
               )}
               {notFound && !signedXdr && <p className="notice">This older pending record has no saved envelope. Keep its hash and check again before signing anything new.</p>}

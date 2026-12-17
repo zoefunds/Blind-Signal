@@ -58,6 +58,8 @@ try{
  if(!after.trustline){
   await expect(page.getByText('Trustline required')).toBeVisible();
   await page.getByRole('button',{name:'Review & sign trustline'}).click();
+  await expect(page.getByRole('button',{name:'Submit signed trustline on Testnet'})).toBeVisible({timeout:30000});
+  await page.getByRole('button',{name:'Submit signed trustline on Testnet'}).click();
   await expect(page.getByText('Trustline confirmed',{exact:true})).toBeVisible({timeout:90000});
  }
  await expect(page.getByText('USDC trustline ready')).toBeVisible();
