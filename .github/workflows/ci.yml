@@ -68,7 +68,7 @@ jobs:
           pnpm lint
           pnpm typecheck
       - name: Test zero-knowledge circuits
-        run: pnpm zk:test
+        run: pnpm zk:test && pnpm zk:checked-artifacts
       - name: Build contracts and compare generated bindings
         run: |
           pnpm contracts:build

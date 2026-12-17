@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-17",
+  "scope": "Browser prover artifact-use regression; local synthetic witness only; no Testnet transaction or installed wallet",
+  "finding": "The browser worker previously hashed downloaded WASM and zkey bytes, then passed their URLs to snarkjs.fullProve, which fetched the files a second time. The checked bytes were not the bytes consumed by proving.",
+  "fix": "Pass the exact hash-checked Uint8Array WASM and zkey to snarkjs.fullProve; continue using the checked verification-key bytes for local proof verification.",
+  "checks": {
+    "pinnedWasmSha256": "af6fa09edaf89457184b28f1b14415ed3fd0ccff55d7aecab8bea1d7020c47ce",
+    "pinnedZkeySha256": "3ccc2d33915a9bfbfa527bf82cfb4f480320d008b67e73dc218249691f5621b7",
+    "pinnedVkSha256": "7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a",
+    "freshInMemoryProofVerified": true,
+    "artifactRefetchesDuringFullProve": 0,
+    "artifactsVerify": "PASS: 6 pinned hashes",
+    "zkTest": "PASS: 38 actual proof and negative witness checks",
+    "nativeTests": "PASS: 7 protocol and 1 verifier host tests",
+    "snapshotRotation": "PASS: 12 isolated checks",
+    "rotatedWitness": "PASS: real local Groth16 proof",
+    "webTypecheck": "PASS",
+    "lint": "PASS; existing unused-variable baseline unchanged",
+    "webProductionBuild": "PASS: 25 application routes",
+    "actionlint": "PASS"
+  },
+  "limits": "The in-memory regression runs snarkjs under Node with browser-published artifacts. The browser bundle built successfully, but this check alone does not prove a hosted browser settlement or installed-extension approval after deployment.",
+  "passed": true
+}

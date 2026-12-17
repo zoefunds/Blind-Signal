@@ -50,13 +50,13 @@ async function prove({backup:raw,password,job}:Message){
  let computed=hash([1n,scope,template,version,privateSalt]);for(let i=0;i<16;i++)computed=hash([2n,computed,BigInt(i),values[i]]);
  if(computed!==root)fail('SNAPSHOT_COMMITMENT_MISMATCH');
  report('Checking pinned proving artifacts');
- const [, ,vkBytes]=await Promise.all([
+ const [wasmBytes,zkeyBytes,vkBytes]=await Promise.all([
   pinned('threshold_sum_v1.wasm',artifacts.files['threshold_sum_v1_js/threshold_sum_v1.wasm']),
   pinned('threshold.zkey',artifacts.files['threshold.zkey']),
   pinned('verification_key.json',artifacts.files['verification_key.json']),
  ]);
  report('Generating proof locally');
- const bundle=await groth16.fullProve({values:snapshot.values,salt:snapshot.salt,scope_tag:snapshot.scope_tag,snapshot_version:snapshot.snapshot_version,template_id:snapshot.template_id,root:snapshot.root,threshold:job.threshold,job_context:BigInt(`0x${job.contextHex}`).toString()},'/prover/v1/threshold_sum_v1.wasm','/prover/v1/threshold.zkey');
+ const bundle=await groth16.fullProve({values:snapshot.values,salt:snapshot.salt,scope_tag:snapshot.scope_tag,snapshot_version:snapshot.snapshot_version,template_id:snapshot.template_id,root:snapshot.root,threshold:job.threshold,job_context:BigInt(`0x${job.contextHex}`).toString()},wasmBytes,zkeyBytes);
   if(bundle.publicSignals.length!==8)fail('PUBLIC_SIGNAL_COUNT_MISMATCH');
   const expected=[root,scope,version,template,BigInt(job.threshold),BigInt(`0x${job.contextHex}`)];
   if(bundle.publicSignals[0]!=='0'&&bundle.publicSignals[0]!=='1')fail('PROOF_ANSWER_INVALID');
