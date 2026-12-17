@@ -3,6 +3,12 @@ import manifest from "../../../deployments/testnet.json";
 
 export type SavedTrustline = { hash: string; signedXdr: string | null };
 
+export function isHorizonNotFound(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const value = error as {name?: unknown; response?: {status?: unknown}};
+  return value.name === "NotFoundError" || value.response?.status === 404;
+}
+
 export function savedTrustline(raw: string | null): SavedTrustline | null {
   if (!raw) return null;
   if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, signedXdr: null };

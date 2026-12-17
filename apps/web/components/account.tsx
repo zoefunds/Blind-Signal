@@ -16,7 +16,7 @@ import {
   Skeleton,
 } from "./ui";
 import { api, useApi, short, explorer, download } from "@/lib/api";
-import { savedTrustline, verifiedTrustlineEnvelope } from "@/lib/trustline-intent";
+import { isHorizonNotFound, savedTrustline, verifiedTrustlineEnvelope } from "@/lib/trustline-intent";
 import manifest from "../../../deployments/testnet.json";
 type WalletStatus = {
   exists: boolean;
@@ -136,7 +136,7 @@ function Funding() {
       clearTrustlineIntent();
       w.notify("Prior trustline transaction confirmed on Testnet");
     } catch (e) {
-      if ((e as {response?: {status?: number}})?.response?.status === 404) {
+      if (isHorizonNotFound(e)) {
         setNotFound(true);
         setError(new Error("The signed transaction is not yet in Horizon. You can resubmit the identical saved envelope; this will not create a new intent."));
       } else setError(e);
@@ -166,7 +166,7 @@ function Funding() {
         w.notify("Original trustline transaction already confirmed");
         return;
       } catch (e) {
-        if ((e as {response?: {status?: number}})?.response?.status !== 404) throw e;
+        if (!isHorizonNotFound(e)) throw e;
       }
       await h.submitTransaction(signed);
       await q.refetch();
