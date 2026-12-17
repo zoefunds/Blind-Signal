@@ -5,9 +5,10 @@
   "checks": {
     "quoteAfterSigning": "14 passed; changed, expired and unavailable quotes each saved the exact signed hash and XDR before rejection; zero send calls for those cases",
     "recoverSigned": "7 passed; isolated RPC stub; no network broadcast",
+    "hostedSignedGate": "https://blind-signal.vercel.app passed: one isolated wallet signature, zero sends before separate Submit, wrong-network and early-discard checks blocked, exact saved envelope survived reload, explicit send was intercepted, original hash remained NOT_FOUND on public Testnet RPC",
     "typecheck": "passed",
     "lint": "passed; existing unused-variable baseline unchanged",
     "webBuild": "passed; pinned browser proving artifacts verified"
   },
-  "limits": "This is not an installed Varial test and does not explain the historical job #52 prompt discrepancy. No Testnet transaction was created by these tests."
+  "limits": "This is not an installed Varial test and does not explain the historical job #52 prompt discrepancy. No Testnet transaction was created by these tests. The hosted browser gate exercised the normal quote path; the quote rejection path was isolated in the SDK test."
 }
