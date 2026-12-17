@@ -12,7 +12,6 @@ const fixtures=JSON.parse(readFileSync('fixtures/services.json','utf8')) as {id:
 const provider=identity('provider').publicKey();
 const snapshots:Record<string,Record<string,unknown>>={};
 for(const item of plan.services){
- if(item.key==='timeout')continue;
  const fixture=fixtures.find(f=>f.id===item.id&&f.key===item.key);if(!fixture||fixture.provider!==provider)throw new Error('PROVIDER_FIXTURE_MISMATCH');
  snapshots[item.key]={};
  for(let version=1;version<=Number(item.targetVersion);version++){
@@ -25,4 +24,4 @@ const child=spawn('vercel',['env','add','BLINDSIGNAL_PROVIDER_SNAPSHOTS','produc
 child.stdin.end(JSON.stringify(snapshots));
 const code=await new Promise<number>((resolve,reject)=>{child.on('error',reject);child.on('close',code=>resolve(code??1));});
 if(code!==0)throw new Error(`PROVIDER_ENV_UPDATE_FAILED:${code}`);
-console.log(JSON.stringify({stage:'PROVIDER_SNAPSHOT_ENV_UPDATED',serviceVersions:Object.fromEntries(plan.services.filter(s=>s.key!=='timeout').map(s=>[s.id,s.targetVersion])),privateValuesLogged:false}));
+console.log(JSON.stringify({stage:'PROVIDER_SNAPSHOT_ENV_UPDATED',serviceVersions:Object.fromEntries(plan.services.map(s=>[s.id,s.targetVersion])),privateValuesLogged:false}));

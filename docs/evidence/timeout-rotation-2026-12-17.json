@@ -1,0 +1,38 @@
+{
+  "observedAtUtc": "2026-12-17T08:59:49.317Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "serviceId": "3",
+  "snapshotVersion": "5",
+  "refreshHash": "f85e7d07c15247922ef9936335a878787570ac10115835b62c1e63463182ade5",
+  "refreshLedger": 6294830,
+  "refreshAttempts": 1,
+  "rootMatchesPrivateReconstruction": true,
+  "quoteUsesVersion5": true,
+  "remainingFreshSeconds": "86230",
+  "jobId": "44",
+  "jobStatus": "REFUNDED",
+  "proofDigest": null,
+  "providerTelemetry": null,
+  "priceAtomic": "5000000",
+  "fundHash": "173e4ecd1a8a7ba06caffc1f3c3a053ffb028595df6b75c928aa64586108c8a2",
+  "fundLedger": 6294845,
+  "refundHash": "069f6e022b885e758b5065e175e33adaf960c042e25520ba8bfc9172ca49cc49",
+  "refundLedger": 6294855,
+  "originalBuyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "buyerUsdcAfterRefund": "25.0000000",
+  "protocolPendingAtomic": "0",
+  "asOfLedger": 6294863,
+  "allTransactionsHorizonConfirmed": true,
+  "passed": true,
+  "limitations": [
+    "The buyer used an ignored local Testnet CLI identity, not an installed browser wallet.",
+    "The temporary early-refresh setting was used to exercise publication immediately; the normal six-hour setting was restored for the final deployment."
+  ]
+}

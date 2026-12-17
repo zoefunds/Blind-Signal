@@ -92,6 +92,14 @@ async function refreshSyntheticSnapshot(id:bigint){
  if(service.provider!==key.publicKey()||!service.active||service.latest===0n)throw new Error('REFRESH_SERVICE_MISMATCH');
  if(service.terms.max_age<=refreshLead+3600n)throw new Error('REFRESH_AGE_WINDOW_INVALID');
  const current=await client.getSnapshot(id,service.latest);
+ const [unreconciled]=await sql`SELECT root,tx_hash,status FROM provider_snapshot_submissions WHERE deployment_id=${manifest.deploymentId} AND service_id=${String(id)} AND snapshot_version=${String(service.latest)} AND status<>'CONFIRMED'`;
+ if(unreconciled){
+  const transaction=await client.server.getTransaction(unreconciled.tx_hash);
+  if(transaction.status==='SUCCESS'){
+   if(unreconciled.root!==BigInt('0x'+Buffer.from(current.data.root).toString('hex')).toString())throw new Error('REFRESH_TX_ROOT_MISMATCH');
+   await sql`UPDATE provider_snapshot_submissions SET status='CONFIRMED',updated_at=now() WHERE deployment_id=${manifest.deploymentId} AND service_id=${String(id)} AND snapshot_version=${String(service.latest)}`;
+  }else if(transaction.status==='FAILED')throw new Error('REFRESH_CURRENT_TX_FAILED');
+ }
  const ledger=await client.ledger();
  // Default: refresh before the last six hours of the observation window.
  if(current.data.observed_at+service.terms.max_age>ledger.timestamp+refreshLead)return;
