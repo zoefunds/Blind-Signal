@@ -1,0 +1,36 @@
+{
+  "observedAtUtc": "2026-12-17T20:49:14Z",
+  "network": "Stellar Testnet",
+  "origin": "https://blind-signal.vercel.app",
+  "latestDeploymentId": "dpl_5niq1JEdCerqv5mprBjwtL7HkYFY",
+  "commits": ["52e2e53", "cd78514"],
+  "trustline": {
+    "command": "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/trustline-sign-submit-gate.mjs",
+    "mode": "Isolated Node signer; Horizon POST intercepted before network",
+    "signatureRequests": 1,
+    "postsBeforeExplicitSubmit": 0,
+    "wrongNetworkBlocked": true,
+    "identicalEnvelopeSubmittedOnExplicitClick": true,
+    "expiredUnsubmittedEnvelopeReleasedAfterAbsentHashAndUnusedSequence": true,
+    "interceptedPosts": 1,
+    "pageErrors": 0,
+    "passed": true
+  },
+  "sorobanAction": {
+    "command": "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/signed-submit-gate.mjs",
+    "mode": "Isolated Node signer; Soroban sendTransaction blocked before network",
+    "signatureRequests": 1,
+    "earlyDiscardBlocked": true,
+    "expiredEnvelopeReleasedAfterRpcAndHorizonMissingHashAndUnusedSequence": true,
+    "sendRequestsBeforeExplicitSubmit": 0,
+    "interceptedSendRequestsAfterExplicitSubmit": 1,
+    "unbroadcastHashRpcStatus": "NOT_FOUND",
+    "passed": true
+  },
+  "fullHostedUiSuiteOnPreviousDeployment": {
+    "deploymentId": "dpl_BhFXHMuY8X7nzi9c1guMSJBKr43M",
+    "command": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+    "exitCode": 0
+  },
+  "limitations": ["Browser fixtures do not prove installed Varial behavior", "No live financial transaction was made by these checks", "Job #52 prompt disappearance and signature mechanism remain unresolved"]
+}
