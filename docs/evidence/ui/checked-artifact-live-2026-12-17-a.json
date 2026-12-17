@@ -1,0 +1,69 @@
+{
+  "network": "Stellar Testnet",
+  "frontendDeployment": "dpl_F5Bjw2zDhRfu2gRQD43ojSgo982N",
+  "runId": "2026-12-17-a",
+  "serviceId": "7",
+  "snapshotVersion": "2",
+  "jobId": "49",
+  "snapshotHash": "24c2a7da7dc49e8b035e3cbd6a100209575b0034beab6d07840da2578edd4013",
+  "snapshotLedger": 6298671,
+  "activationHash": "9caeebaec72459d35e1f95499687b309dd0cdc4a0f46b2b8604770caeb56d180",
+  "fundingHash": "3ea7aa4a4246f164a9b76c7f8c7c19870d2aba7240331f2cda8d4fb7b094c2e5",
+  "fundingLedger": 6298678,
+  "settlementHash": "e23801265b26fbac8adf076bff92076d7f5add8ad72279eea00e15539e259803",
+  "settlementLedger": 6298684,
+  "deactivationHash": "c15a57b5fbbdfe0a6280c39ecdb006605d0e18d759f2ca7ca30b77d4766265f7",
+  "answer": true,
+  "proofDigest": "778ec66a98d1e9699a0e48d5e99f79bfb3c5cd7baec504f053a3f4e40b0fdc23",
+  "balancesBefore": {
+    "buyer": "235000000",
+    "provider": "4800000",
+    "treasury": "3000000",
+    "escrow": "20000000"
+  },
+  "balancesAfter": {
+    "buyer": "230000000",
+    "provider": "9700000",
+    "treasury": "3100000",
+    "escrow": "20000000"
+  },
+  "artifactRequests": {
+    "wasm": 1,
+    "zkey": 1,
+    "vk": 1
+  },
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_FREIGHTER",
+  "walletRequestTypes": [
+    "REQUEST_PUBLIC_KEY",
+    "REQUEST_NETWORK_DETAILS",
+    "SUBMIT_TRANSACTION"
+  ],
+  "pageErrors": [],
+  "sourceData": "SYNTHETIC_PROVIDER_SELF_ATTESTED",
+  "serviceActiveAfter": false,
+  "publicProofBundleVerified": true,
+  "proofVerifiedOnChain": true,
+  "horizon": {
+    "snapshot": {
+      "ledger": 6298671,
+      "sourceAccount": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W"
+    },
+    "activation": {
+      "ledger": 6298673,
+      "sourceAccount": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W"
+    },
+    "funding": {
+      "ledger": 6298678,
+      "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+    },
+    "settlement": {
+      "ledger": 6298684,
+      "sourceAccount": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W"
+    },
+    "deactivation": {
+      "ledger": 6298686,
+      "sourceAccount": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W"
+    }
+  },
+  "passed": true
+}

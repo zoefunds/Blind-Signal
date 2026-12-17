@@ -98,6 +98,7 @@
     "ui:trustline-bad-sequence-live": "node --import=tsx tests/ui/trustline-bad-sequence-live.mjs",
     "ui:provider-live": "node --import=tsx tests/ui/live-provider-bridge.mjs",
     "provider:browser-smoke": "tsx scripts/test-browser-provider-settlement.ts",
-    "ui:browser-proof-live": "node --import=tsx tests/ui/live-browser-proof.mjs"
+    "ui:browser-proof-live": "node --import=tsx tests/ui/live-browser-proof.mjs",
+    "ui:checked-artifact-live": "node --import=tsx tests/ui/checked-artifact-live.mjs"
   }
 }

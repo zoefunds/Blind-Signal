@@ -28,6 +28,15 @@
     "aliasHomeHttp": 200,
     "aliasJob48Http": 200
   },
-  "limits": "The in-memory regression runs snarkjs under Node with browser-published artifacts. The browser bundle built successfully, but this check alone does not prove a hosted browser settlement or installed-extension approval after deployment.",
+  "hostedBrowserFollowup": {
+    "evidence": "ui/checked-artifact-live-2026-12-17-a.json",
+    "jobId": "49",
+    "browserArtifactRequests": {"wasm": 1, "zkey": 1, "vk": 1},
+    "fundingLedger": 6298678,
+    "settlementLedger": 6298684,
+    "publicBundleVerified": true,
+    "receiptEvidence": "ui/continuity-job-49-receipt.json"
+  },
+  "limits": "The in-memory regression runs snarkjs under Node. The deployed browser then generated a real proof and settled job #49 through an isolated Node-held wallet signer bridge; this does not prove installed Freighter approval. The provider's synthetic data is self-attested.",
   "passed": true
 }
