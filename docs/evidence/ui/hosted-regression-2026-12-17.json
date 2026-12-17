@@ -1,0 +1,31 @@
+{
+  "observedAtUtc": "2026-12-17T20:19:27Z",
+  "origin": "https://blind-signal.vercel.app",
+  "deploymentId": "dpl_D6hFped5XMTgRAqBD89TqhRmHYUW",
+  "commit": "df07fdd",
+  "uiTest": {
+    "command": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+    "exitCode": 0,
+    "smokeRouteViewports": 33,
+    "extremeRoutes": 25,
+    "extremeViewportsPx": [320, 3440],
+    "walletGuardCases": 9,
+    "pendingRecoveryCases": 7,
+    "trustlineRecoveryCases": 4,
+    "providerMonitoringSuites": 2
+  },
+  "accessibility": {
+    "command": "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y",
+    "exitCode": 0,
+    "routes": 25,
+    "viewportPx": 360,
+    "automatedWcagViolations": 0,
+    "keyboardChecksPassed": 5
+  },
+  "scope": "Hosted UI against actual public Testnet data; wallet signing, pending states, and trustline POST cases use isolated fixtures or intercepted network calls. No installed-wallet financial approval or new transaction is claimed.",
+  "outstanding": [
+    "Installed Varial job #52 signature mechanism unresolved",
+    "Seven acceptance rows remain NOT RUN",
+    "GitHub-hosted CI blocked by repository owner billing lock"
+  ]
+}
