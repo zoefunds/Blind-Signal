@@ -188,12 +188,14 @@ export function Jobs({ provider = false }: { provider?: boolean }) {
 export function JobDetail({
   id,
   receipt = false,
+  initialJob,
 }: {
   id: string;
   receipt?: boolean;
+  initialJob?: Envelope<Job> | null;
 }) {
   const wallet=useWallet();
-  const q = useApi<Envelope<Job>>(`/v1/jobs/${id}`, 5000),
+  const q = useApi<Envelope<Job>>(`/v1/jobs/${id}`, 5000, initialJob ?? undefined),
     telemetry = useApi<{
       source: "PROVIDER_REPORTED";
       stage: string | null;
@@ -397,7 +399,7 @@ export function JobDetail({
                       </Pill>
                       {report?.updatedAt && (
                         <small>
-                          Provider-reported at {new Date(report.updatedAt).toLocaleString()}
+                          Provider-reported at {new Date(report.updatedAt).toISOString().replace("T", " ").replace(/\.\d{3}Z$/, " UTC")}
                           {!report.fresh && " · report may be stale"}
                         </small>
                       )}

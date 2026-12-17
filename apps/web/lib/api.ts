@@ -33,7 +33,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   return body;
 }
-export function useApi<T>(path: string | null, interval?: number) {
+export function useApi<T>(path: string | null, interval?: number, initialData?: T) {
   return useQuery({
     queryKey: [path],
     queryFn: () => api<T>(path!),
@@ -41,6 +41,7 @@ export function useApi<T>(path: string | null, interval?: number) {
     refetchInterval: interval,
     retry: 1,
     staleTime: 10000,
+    initialData,
   });
 }
 export const short = (s: string, n = 7) =>
@@ -50,7 +51,7 @@ export const money = (s: string | bigint) => {
   return `${n / 10000000n}.${(n % 10000000n).toString().padStart(7, "0").replace(/0+$/, "") || "00"}`;
 };
 export const time = (s: string | number) =>
-  new Date(Number(s) * 1000).toLocaleString();
+  `${new Date(Number(s) * 1000).toISOString().replace("T", " ").replace(/\.\d{3}Z$/, " UTC")}`;
 export const explorer = (id: string, kind = "tx") =>
   `https://stellar.expert/explorer/testnet/${kind}/${id}`;
 export type Bytes = { $bytes: string };

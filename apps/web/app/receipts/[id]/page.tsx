@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { JobDetail } from "@/components/jobs";
+import { publicJob } from "@/lib/public-job";
 export default async function Page({
   params,
 }: {
@@ -7,5 +8,5 @@ export default async function Page({
 }) {
   const { id } = await params;
   if (!/^[1-9][0-9]{0,19}$/.test(id)) notFound();
-  return <JobDetail id={id} receipt />;
+  return <JobDetail id={id} receipt initialJob={await publicJob(id)} />;
 }

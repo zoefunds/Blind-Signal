@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-17",
+  "url": "https://blind-signal.vercel.app/receipts/40",
+  "environment": "Production Vercel frontend and live Testnet API, public job #40",
+  "method": "Lighthouse 13.7.0 CLI, default mobile emulation, headless Playwright Chromium; before and after are independent runs",
+  "before": {
+    "performance": 0.87,
+    "accessibility": 1,
+    "bestPractices": 1,
+    "seo": 1,
+    "fcpMs": 1599,
+    "lcpMs": 3663,
+    "tbtMs": 137,
+    "cls": 0,
+    "consoleErrors": 0
+  },
+  "after": {
+    "performance": 0.97,
+    "accessibility": 1,
+    "bestPractices": 1,
+    "seo": 1,
+    "fcpMs": 1701,
+    "lcpMs": 1701,
+    "tbtMs": 139,
+    "cls": 0,
+    "consoleErrors": 0
+  },
+  "deployment": "dpl_6nKZ3dsg2TSKmUz7M8xL7Z6cccWo",
+  "change": "Server fetched authoritative public job with no-store and seeded TanStack Query; UTC formatting prevented server/browser hydration mismatch. Browser refresh remains enabled.",
+  "otherChecks": {
+    "hostedPlaywrightInteractions": 25,
+    "pageErrors": 0,
+    "responsiveWidths": [
+      360,
+      1024,
+      1920
+    ],
+    "independentPublicProofVerification": "passed on live job #1"
+  },
+  "limitations": [
+    "Synthetic Lighthouse runs vary with network and CPU conditions.",
+    "No installed wallet purchase was attempted."
+  ]
+}
