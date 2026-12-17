@@ -339,6 +339,7 @@ export function JobDetail({
         PROVIDER_ERROR: "Provider reported an issue",
       } as Record<string, string>)[report.stage] ?? "Provider update received"
     : null;
+  const provingReported = !!report?.fresh && (report.stage === "PROVING_LOCAL" || report.stage === "PROOF_VERIFIED_LOCAL");
   return (
     <>
       <Link className="text-link" href="/jobs">
@@ -387,13 +388,17 @@ export function JobDetail({
                   true,
                 ],
                 [
-                  demoTimeout && j.status !== 2 ? "Demo timeout" : "Provider proving",
+                  demoTimeout && j.status !== 2 ? "Demo timeout" : j.status === 2 ? "Provider proof accepted" : j.status === 3 ? "Proof window ended" : provingReported ? "Provider proving" : "Awaiting provider proof",
                   j.status === 2
                     ? "A valid provider proof was submitted and accepted on-chain."
+                    : j.status === 3 && !demoTimeout
+                      ? "No proof settled before the deadline. The escrow was returned."
                     : demoTimeout
                       ? "This explicit demo service does not run a provider proof. Its funded escrow remains recoverable after the deadline."
-                    : "Private computation runs on the provider’s device. Progress below is provider-reported, not a payment guarantee.",
-                  j.status === 2 || (demoTimeout && j.status === 3),
+                    : provingReported
+                      ? "The provider reports private computation on its device. This is not a payment guarantee."
+                      : "Private computation may run on the provider’s device. No progress is inferred until a provider report arrives.",
+                  j.status !== 1,
                 ],
                 [
                   j.status === 3 ? "Refund confirmed" : demoTimeout ? "Refund availability" : "Verification & settlement",

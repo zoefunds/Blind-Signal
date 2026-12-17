@@ -18,6 +18,8 @@ try{
  await page.route(`**/api/v1/jobs/${jobId}/telemetry`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({source:'PROVIDER_REPORTED',stage:null,txHash:null,updatedAt:null,fresh:false})}));
  await page.route('**/api/v1/providers/**/presence',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({source:'PROVIDER_REPORTED',online:false,lastSeen:null})}));
  await page.goto(`${origin}/jobs/${jobId}`,{waitUntil:'networkidle',timeout:90000});
+ await expect(page.getByRole('heading',{name:'Awaiting provider proof'})).toBeVisible();
+ await expect(page.getByText('Private computation may run on the provider’s device. No progress is inferred until a provider report arrives.')).toBeVisible();
  await expect(page.getByText('Waiting for a provider progress report')).toBeVisible();
  await expect(page.getByText('No recent provider heartbeat · settlement unconfirmed')).toBeVisible();
  await expect(page.getByText('The provider may be offline. The full escrow remains refundable after the on-chain deadline.')).toBeVisible();
@@ -25,6 +27,11 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.equal(await page.evaluate(()=>{const badge=[...document.querySelectorAll('.job-provider-status .pill')].find(node=>node.textContent?.includes('No recent provider heartbeat'));const panel=badge?.closest('.panel');return !!badge&&!!panel&&badge.getBoundingClientRect().right<=panel.getBoundingClientRect().right-8;}),true,'provider heartbeat badge stays inside its panel');
  await page.screenshot({path:'docs/evidence/ui/provider-heartbeat-390.png',fullPage:true});
+ await page.setViewportSize({width:320,height:740});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.equal(await page.evaluate(()=>{const badge=[...document.querySelectorAll('.job-provider-status .pill')].find(node=>node.textContent?.includes('No recent provider heartbeat'));const panel=badge?.closest('.panel');return !!badge&&!!panel&&badge.getBoundingClientRect().right<=panel.getBoundingClientRect().right-8;}),true,'320px heartbeat badge stays inside its panel');
+ await page.screenshot({path:'docs/evidence/ui/provider-heartbeat-320.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
  await page.unroute('**/api/v1/providers/**/presence');
  await page.route('**/api/v1/providers/**/presence',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({source:'PROVIDER_REPORTED',online:true,lastSeen:new Date().toISOString()})}));
  await page.reload({waitUntil:'networkidle'});
@@ -32,6 +39,6 @@ try{
  await expect(page.getByText('Waiting for a provider progress report')).toBeVisible();
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}
-const evidence={origin,jobId,mode:'ISOLATED_PENDING_AND_HEARTBEAT_RESPONSES_FROM_REAL_SETTLED_TESTNET_JOB',offlineRecoveryVisible:true,onlineHeartbeatExplicitlyNotSettlement:true,ledgerBasedRefundHintVisible:true,mobileOverflow:false,pageErrors:errors,screenshot:'docs/evidence/ui/provider-heartbeat-390.png',passed:true};
+const evidence={origin,jobId,mode:'ISOLATED_PENDING_AND_HEARTBEAT_RESPONSES_FROM_REAL_SETTLED_TESTNET_JOB',offlineRecoveryVisible:true,onlineHeartbeatExplicitlyNotSettlement:true,ledgerBasedRefundHintVisible:true,viewports:[320,390],mobileOverflow:false,pageErrors:errors,screenshots:['docs/evidence/ui/provider-heartbeat-320.png','docs/evidence/ui/provider-heartbeat-390.png'],passed:true};
 writeFileSync('docs/evidence/ui/provider-heartbeat-monitor.json',JSON.stringify(evidence,null,2)+'\n');
 console.log(JSON.stringify(evidence));
