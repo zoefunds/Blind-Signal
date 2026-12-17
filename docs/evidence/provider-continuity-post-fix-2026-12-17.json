@@ -1,0 +1,41 @@
+{
+  "observedAtUtc": "2026-12-17T13:16:01.984Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "jobId": "46",
+  "serviceId": "1",
+  "snapshotVersion": "4",
+  "priceAtomic": "5000000",
+  "providerPayoutAtomic": "4900000",
+  "protocolFeeAtomic": "100000",
+  "answer": true,
+  "proofDigest": "1d9421537be66bad6fd7317f1517b7da4d95087077b141ccb61489dbaa141e4d",
+  "funding": {
+    "hash": "dbfcfa8c66c7190ffbf9e9f3c46e45611ed5ac27efcf8709cb5d6cad37d69507",
+    "ledger": 6297932,
+    "createdAt": "2026-12-17T13:15:14Z",
+    "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+    "feeChargedStroops": "711755"
+  },
+  "settlement": {
+    "hash": "fefeff89bb24cbaa53f0fd23aa1ce097b0f9314413fdef4f000d51d672c19204",
+    "ledger": 6297934,
+    "createdAt": "2026-12-17T13:15:24Z",
+    "sourceAccount": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "feeChargedStroops": "71342"
+  },
+  "chainTerminal": true,
+  "publicBundleVerified": true,
+  "proofVerifiedOnChain": true,
+  "limitations": [
+    "The purchase was signed by an ignored local Testnet CLI identity, not an installed browser wallet.",
+    "The provider uses synthetic, self-attested records."
+  ],
+  "passed": true
+}

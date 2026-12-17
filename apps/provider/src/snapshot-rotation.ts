@@ -3,6 +3,11 @@ import {FIELD,commitment,fieldBytes} from '../../../packages/zk/encoding.mjs';
 
 export type PrivateSnapshot={values:string[];salt:string;scope_tag:string;snapshot_version:string;template_id:string;root:string;rotation_base_version?:string};
 
+// Keep provider bookkeeping out of Circom's strict input namespace.
+export function thresholdWitness(snapshot:PrivateSnapshot,threshold:string,jobContext:string){
+ return {values:snapshot.values,salt:snapshot.salt,scope_tag:snapshot.scope_tag,snapshot_version:snapshot.snapshot_version,template_id:snapshot.template_id,root:snapshot.root,threshold,job_context:jobContext};
+}
+
 // The base salt is local to the synthetic provider. Derivation lets a restarted
 // daemon reconstruct a later commitment without writing private slots to the
 // public API database or relying on ephemeral container storage.

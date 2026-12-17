@@ -8,7 +8,7 @@ import {commitment,encodeProof,fieldBytes,hash} from '../../../packages/zk/encod
 import type {Job} from '../../../packages/contracts/src/types.ts';
 import manifest from '../../../deployments/testnet.json' with {type:'json'};
 import fixtures from '../../../fixtures/services.json' with {type:'json'};
-import {snapshotForVersion,type PrivateSnapshot} from './snapshot-rotation.ts';
+import {snapshotForVersion,thresholdWitness,type PrivateSnapshot} from './snapshot-rotation.ts';
 const secret=process.env.BLINDSIGNAL_PROVIDER_SECRET;
 const snapshotsRaw=process.env.BLINDSIGNAL_PROVIDER_SNAPSHOTS;
 const databaseUrl=process.env.DATABASE_URL;
@@ -63,7 +63,8 @@ async function processJob(id:bigint){
  if(snapshot.root!==BigInt('0x'+Buffer.from(job.terms.snapshot.data.root).toString('hex')).toString()||snapshot.root!==await commitment(snapshot))throw new Error('PRIVATE_SNAPSHOT_MISMATCH');
  await report(id,'PROVING_LOCAL');
  console.log(JSON.stringify({stage:'PROVING_LOCAL',jobId:String(id),snapshotVersion:version}));
- const bundle=await groth16.fullProve({...snapshot,threshold:job.terms.threshold.toString(),job_context:BigInt('0x'+Buffer.from(job.context).toString('hex')).toString()},'circuits/build/threshold_sum_v1_js/threshold_sum_v1.wasm','circuits/build/threshold.zkey');
+ const witness=thresholdWitness(snapshot,job.terms.threshold.toString(),BigInt('0x'+Buffer.from(job.context).toString('hex')).toString());
+ const bundle=await groth16.fullProve(witness,'circuits/build/threshold_sum_v1_js/threshold_sum_v1.wasm','circuits/build/threshold.zkey');
  if(!await groth16.verify(vk,bundle.publicSignals,bundle.proof))throw new Error('PROOF_REJECTED_LOCALLY');
  await report(id,'PROOF_VERIFIED_LOCAL');
  const fresh=await client.getJob(id);if(fresh.status!==1||(await client.ledger()).timestamp>=fresh.terms.expires_at)return;

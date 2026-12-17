@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {groth16,wtns} from 'snarkjs';
+import {commitment} from '../../packages/zk/encoding.mjs';
+import {rotatedSnapshot,thresholdWitness} from '../../apps/provider/src/snapshot-rotation.ts';
+import manifest from '../../deployments/testnet.json' with {type:'json'};
+
+const base={values:Array(16).fill('50'),salt:'123',scope_tag:'456',snapshot_version:'3',template_id:'1',root:''};
+base.root=await commitment(base);
+const rotated=await rotatedSnapshot(base,4n,manifest.deploymentId,1n);
+assert.equal(rotated.rotation_base_version,'3');
+const witness=thresholdWitness(rotated,'500','789');
+assert.equal(Object.hasOwn(witness,'rotation_base_version'),false);
+assert.equal(witness.root,await commitment(rotated));
+const wasm='circuits/build/threshold_sum_v1_js/threshold_sum_v1.wasm';
+const zkey='circuits/build/threshold.zkey';
+await assert.rejects(()=>wtns.calculate({...witness,rotation_base_version:rotated.rotation_base_version},wasm,{type:'mem'}),/rotation_base_version/);
+const started=performance.now();
+const bundle=await groth16.fullProve(witness,wasm,zkey);
+const provingMs=Math.round(performance.now()-started);
+assert.equal(bundle.publicSignals.length,8);
+assert.equal(bundle.publicSignals[0],'1');
+assert.equal(await groth16.verify(JSON.parse(readFileSync('circuits/build/verification_key.json','utf8')),bundle.publicSignals,bundle.proof),true);
+const evidence={network:'Stellar Testnet',case:'synthetic rotated inventory snapshot version 4',extraMetadataRejectedByCircom:true,whitelistedWitnessProofGenerated:true,localGroth16Verification:true,provingMs,passed:true};
+writeFileSync('docs/evidence/provider-rotated-witness-regression.json',JSON.stringify(evidence,null,2)+'\n');
+console.log(JSON.stringify(evidence));
+process.exit(0);

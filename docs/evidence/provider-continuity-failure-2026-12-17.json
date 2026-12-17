@@ -1,0 +1,34 @@
+{
+  "observedAtUtc": "2026-12-17T13:17:48.894Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "jobId": "45",
+  "serviceId": "1",
+  "snapshotVersion": "4",
+  "terminalStatus": "REFUNDED",
+  "priceAtomic": "5000000",
+  "originalBuyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "funding": {
+    "hash": "5fc431a3ce93e395517c90f1f1742af00479d375c85753f7e25c87ce30ceba7f",
+    "ledger": 6297789,
+    "createdAt": "2026-12-17T13:03:19Z",
+    "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+    "feeChargedStroops": "710177"
+  },
+  "refund": {
+    "hash": "76acc6ec1e9a4093290ba6473e6234682f9da092f5f16761ee02f086ac542c44",
+    "ledger": 6297919,
+    "createdAt": "2026-12-17T13:14:09Z",
+    "sourceAccount": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+    "feeChargedStroops": "14485"
+  },
+  "providerTelemetryStage": "PROVIDER_ERROR",
+  "providerTelemetrySource": "PROVIDER_REPORTED",
+  "diagnosedCause": "Rotation metadata was passed as an undeclared Circom input signal; the regression test reproduces the rejection with synthetic data.",
+  "failedProviderDeployment": "dpl_Ck1wi1ov18bgR6MB6UPVbB9CdPME",
+  "limitations": [
+    "The local Testnet buyer signed both funding and refund; no installed browser wallet approved either transaction.",
+    "Provider telemetry is self-reported; the funded and refunded contract states and both transactions were independently checked."
+  ],
+  "passed": true
+}

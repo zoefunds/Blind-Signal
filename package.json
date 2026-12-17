@@ -64,7 +64,7 @@
     "testnet:health": "tsx scripts/testnet-health.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",
     "lint": "node scripts/lint.mjs",
-    "test": "pnpm artifacts:verify && pnpm zk:test && pnpm contracts:test && node --import=tsx tests/provider/snapshot-rotation.mjs",
+    "test": "pnpm artifacts:verify && pnpm zk:test && pnpm contracts:test && node --import=tsx tests/provider/snapshot-rotation.mjs && node --import=tsx tests/provider/rotated-witness.mjs",
     "test:e2e": "pnpm ui:test && pnpm ui:a11y",
     "build": "pnpm contracts:build && pnpm web:build",
     "seed:testnet": "tsx scripts/seed-testnet.ts",

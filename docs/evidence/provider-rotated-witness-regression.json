@@ -1,0 +1,9 @@
+{
+  "network": "Stellar Testnet",
+  "case": "synthetic rotated inventory snapshot version 4",
+  "extraMetadataRejectedByCircom": true,
+  "whitelistedWitnessProofGenerated": true,
+  "localGroth16Verification": true,
+  "provingMs": 743,
+  "passed": true
+}
