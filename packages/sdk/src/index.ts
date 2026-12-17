@@ -256,11 +256,7 @@ export class BlindSignalClient {
     if (current.valid_until - 120n + 20n >= original.valid_until)
       throw new Error(expired);
   }
-  async mutate<T>(
-    method: Mutation,
-    args: object,
-    onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>,
-  ): Promise<TxResult<T>> {
+  async signMutation(method: Mutation, args: object): Promise<{ hash: string; signedXdr: string }> {
     if (!this.signer) throw new Error("SIGNER_REQUIRED");
     const { transaction } = await this.buildMutation(
       method,
@@ -279,8 +275,16 @@ export class BlindSignalClient {
         throw new Error("QUOTE_INVALID");
       await this.assertFreshPurchaseQuote(original, false);
     }
-    const hash = hex(signed.hash());
-    await onSubmitted?.(hash, signed.toXDR());
+    return { hash: hex(signed.hash()), signedXdr: signed.toXDR() };
+  }
+  async mutate<T>(
+    method: Mutation,
+    args: object,
+    onSubmitted?: (hash: string, signedXdr: string) => void | Promise<void>,
+  ): Promise<TxResult<T>> {
+    const { hash, signedXdr } = await this.signMutation(method, args);
+    await onSubmitted?.(hash, signedXdr);
+    const signed = TransactionBuilder.fromXDR(signedXdr, NETWORK) as Transaction;
     const sent = await this.server.sendTransaction(signed);
     if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
     for (let i = 0; i < 45; i++) {

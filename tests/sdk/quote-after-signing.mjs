@@ -17,6 +17,19 @@ const original = {
 };
 let checks = 0;
 
+const signOnly = new BlindSignalClient(manifest, {
+  publicKey: keypair.publicKey(), networkPassphrase: manifest.networkPassphrase,
+  signTransaction: async () => tx.toXDR(),
+});
+signOnly.buildMutation = async () => ({ transaction: tx, resourceFee: '0' });
+let signOnlySends = 0;
+signOnly.server.sendTransaction = async () => { signOnlySends++; throw new Error('UNEXPECTED_SEND'); };
+const signedOnly = await signOnly.signMutation('refund_job', { id: 1n });
+assert.equal(signedOnly.hash, Buffer.from(tx.hash()).toString('hex'));
+assert.equal(signedOnly.signedXdr, tx.toXDR());
+assert.equal(signOnlySends, 0);
+checks++;
+
 async function run(method, quote, fresh, expected, allowSend = false) {
   const client = new BlindSignalClient(manifest, {
     publicKey: keypair.publicKey(), networkPassphrase: manifest.networkPassphrase,

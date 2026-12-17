@@ -416,26 +416,13 @@ export function TransactionAction({
       const { BlindSignalClient } =
         await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest, await wallet.signer());
-      const r = await c.mutate(method, intent, (h, signedXdr) => {
-        setHash(h);
-        setSavedScope(scope);
-        localStorage.setItem(key, JSON.stringify({ hash: h, scope, signedXdr, stage: "SIGNED" }));
-        setStatus("SIGNED");
-        setCanRetry(false);
-        throw new Error("SIGNED_AWAITING_EXPLICIT_SUBMIT");
-      });
-      setStatus(r.status);
-      if (r.status === "SUCCESS") {
-        localStorage.removeItem(key);
-        wallet.notify("Transaction confirmed on Stellar Testnet");
-        void api("/v1/transactions/observe", {
-          method: "POST",
-          body: JSON.stringify({ hash: r.hash }),
-        }).catch(() => {});
-        onSuccess?.(r.result);
-      }
+      const { hash: signedHash, signedXdr } = await c.signMutation(method, intent);
+      localStorage.setItem(key, JSON.stringify({ hash: signedHash, scope, signedXdr, stage: "SIGNED" }));
+      setHash(signedHash);
+      setSavedScope(scope);
+      setStatus("SIGNED");
+      setCanRetry(false);
     } catch (e) {
-      if (e instanceof Error && e.message === "SIGNED_AWAITING_EXPLICIT_SUBMIT") return;
       if (
         e instanceof Error &&
         (e.message === "QUOTE_EXPIRED_AFTER_SIGNING" ||
