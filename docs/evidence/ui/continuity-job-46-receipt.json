@@ -1,0 +1,13 @@
+{
+  "observedAtUtc": "2026-12-17T13:20:58.052Z",
+  "origin": "https://blind-signal.vercel.app",
+  "jobId": "46",
+  "network": "Stellar Testnet",
+  "checks": [
+    "Fresh job #46 receipt independently verifies its public proof and confirmed on-chain settlement",
+    "390px receipt has no document overflow",
+    "1440px receipt has no document overflow"
+  ],
+  "pageErrors": [],
+  "passed": true
+}

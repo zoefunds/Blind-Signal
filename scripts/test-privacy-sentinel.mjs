@@ -13,10 +13,10 @@ const privateKeySentinels=['buyer','provider','provider-browser','treasury','dep
 const privateTotals=snapshots.map(s=>s.values.reduce((sum,value)=>sum+BigInt(value),0n).toString()).filter(value=>value.length>=5);
 sentinels.push(...privateKeySentinels);
 const apiBase='https://blind-signal-api.vercel.app';
-const paths=['/v1/config','/v1/services?limit=100','/v1/services/1','/v1/services/1/snapshots','/v1/services/2','/v1/services/2/snapshots','/v1/services/3','/v1/services/3/snapshots','/v1/jobs?limit=100','/v1/jobs/10','/v1/jobs/10/receipt','/v1/jobs/10/proof','/v1/jobs/34','/v1/jobs/34/receipt','/v1/jobs/34/proof','/v1/jobs/39','/v1/jobs/39/receipt','/v1/jobs/39/proof','/v1/jobs/42','/v1/jobs/42/receipt','/v1/jobs/42/proof','/v1/jobs/43','/v1/jobs/43/receipt','/v1/jobs/43/proof','/v1/jobs/44','/v1/jobs/44/receipt','/v1/explorer/events?limit=100','/v1/explorer/stats'];
+const paths=['/v1/config','/v1/services?limit=100','/v1/services/1','/v1/services/1/snapshots','/v1/services/2','/v1/services/2/snapshots','/v1/services/3','/v1/services/3/snapshots','/v1/jobs?limit=100','/v1/jobs/10','/v1/jobs/10/receipt','/v1/jobs/10/proof','/v1/jobs/34','/v1/jobs/34/receipt','/v1/jobs/34/proof','/v1/jobs/39','/v1/jobs/39/receipt','/v1/jobs/39/proof','/v1/jobs/42','/v1/jobs/42/receipt','/v1/jobs/42/proof','/v1/jobs/43','/v1/jobs/43/receipt','/v1/jobs/43/proof','/v1/jobs/44','/v1/jobs/44/receipt','/v1/jobs/45','/v1/jobs/45/receipt','/v1/jobs/46','/v1/jobs/46/receipt','/v1/jobs/46/proof','/v1/jobs/47','/v1/jobs/47/receipt','/v1/jobs/47/proof','/v1/explorer/events?limit=100','/v1/explorer/stats'];
 const payloads=[];
 for(const path of paths){const response=await fetch(apiBase+path,{signal:AbortSignal.timeout(30000)});assert.equal(response.status,200,path);payloads.push({source:path,text:await response.text()});}
-for(const [jobId,txHash] of [['10','d504a56c4235d5bfe4754cd190d571b2546a031594f175a870063e2fa9f453ed'],['39','ce167f261cad281219985e211023735a61ea6905e84646ff8194e9cb62b306ea'],['42','70ec1f9f7fe679dcdab6db54fca989b1ebc505659e0cf4e324eed18b3e9f18ae'],['43','6f81c35c35d2612d348e2e26479a1782d6f027eb5918c2507599c759eac160ea'],['44','069f6e022b885e758b5065e175e33adaf960c042e25520ba8bfc9172ca49cc49']]){
+for(const [jobId,txHash] of [['10','d504a56c4235d5bfe4754cd190d571b2546a031594f175a870063e2fa9f453ed'],['39','ce167f261cad281219985e211023735a61ea6905e84646ff8194e9cb62b306ea'],['42','70ec1f9f7fe679dcdab6db54fca989b1ebc505659e0cf4e324eed18b3e9f18ae'],['43','6f81c35c35d2612d348e2e26479a1782d6f027eb5918c2507599c759eac160ea'],['44','069f6e022b885e758b5065e175e33adaf960c042e25520ba8bfc9172ca49cc49'],['45','76acc6ec1e9a4093290ba6473e6234682f9da092f5f16761ee02f086ac542c44'],['46','fefeff89bb24cbaa53f0fd23aa1ce097b0f9314413fdef4f000d51d672c19204'],['47','51bb7932b26a01eed46d525dceb56e98c68c26274b812d180f00acf458b11868']]){
   const rpc=await fetch('https://soroban-testnet.stellar.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash:txHash}}),signal:AbortSignal.timeout(30000)});
   assert.equal(rpc.status,200);payloads.push({source:`Stellar RPC settled job ${jobId} transaction`,text:await rpc.text()});
 }
@@ -24,7 +24,7 @@ const browser=await chromium.launch({headless:true});
 try{
   const page=await browser.newPage();const responses=[];
   page.on('response',r=>{if(r.url().includes('/api/'))responses.push(r.text().then(text=>payloads.push({source:'browser API response',text})).catch(()=>{}));});
-  const navigation=await page.goto('https://blind-signal.vercel.app/receipts/39',{waitUntil:'networkidle',timeout:90000});
+  const navigation=await page.goto('https://blind-signal.vercel.app/receipts/47',{waitUntil:'networkidle',timeout:90000});
   assert.equal(navigation.status(),200);await Promise.all(responses);
   payloads.push({source:'browser receipt DOM',text:await page.content()});
 }finally{await browser.close();}
@@ -90,6 +90,6 @@ assert.equal(databaseMatches,0);assert.equal(databasePrivateFieldKeys,0);assert.
 assert.equal(databasePrivateTotalMatches,0);
 assert.equal(apiLogMatches,0);
 assert.equal(hostedLogSchemaViolations,0);assert.equal(longSlotValueMatches,0);assert.equal(privateTotalMatches,0);
-const result={date:new Date().toISOString(),network:'Stellar Testnet',receiptJobsChecked:['10','34','39','42','43','44'],privateSnapshotsChecked:snapshots.length,highEntropyAndWholeWitnessSentinels:sentinels.length,privateKeySentinels:privateKeySentinels.length,privateTotalsChecked:privateTotals.length,publicPayloadsChecked:payloads.length,trackedFilesChecked:tracked.length,databaseRowsChecked,hostedLogRows,apiLogRows,publicPayloadMatches,trackedFileMatches,privateFieldKeys,databaseMatches,databasePrivateFieldKeys,databasePrivateTotalMatches,hostedLogMatches,apiLogMatches,hostedLogSchemaViolations,longSlotValueMatches,privateTotalMatches,hostedLogsAvailable:hostedLogRows>0,partialPass:hostedLogRows===0};
+const result={date:new Date().toISOString(),network:'Stellar Testnet',receiptJobsChecked:['10','34','39','42','43','44','45','46','47'],privateSnapshotsChecked:snapshots.length,highEntropyAndWholeWitnessSentinels:sentinels.length,privateKeySentinels:privateKeySentinels.length,privateTotalsChecked:privateTotals.length,publicPayloadsChecked:payloads.length,trackedFilesChecked:tracked.length,databaseRowsChecked,hostedLogRows,apiLogRows,publicPayloadMatches,trackedFileMatches,privateFieldKeys,databaseMatches,databasePrivateFieldKeys,databasePrivateTotalMatches,hostedLogMatches,apiLogMatches,hostedLogSchemaViolations,longSlotValueMatches,privateTotalMatches,hostedLogsAvailable:hostedLogRows>0,partialPass:hostedLogRows===0};
 json('docs/evidence/privacy-sentinel.json',result);
 console.log(JSON.stringify(result,null,2));
