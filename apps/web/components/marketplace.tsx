@@ -40,6 +40,12 @@ function usdcAtomic(balance: string) {
   const [whole, fraction = ""] = balance.split(".");
   return BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"));
 }
+function priceFilterAtomic(value: string) {
+  if (!/^(0|[1-9][0-9]{0,8})(?:\.[0-9]{1,7})?$/.test(value))
+    throw new Error("Enter a maximum price in test USDC with up to seven decimal places.");
+  const [whole, fraction = ""] = value.split(".");
+  return (BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"))).toString();
+}
 export function ServiceCard({ service: s }: { service: Service }) {
   const observedAt = s.snapshot?.data.observed_at;
   const stale = !observedAt ||
@@ -107,9 +113,18 @@ export function Marketplace() {
   const params = useSearchParams(),
     router = useRouter();
   const [search, setSearch] = useState(params.get("search") ?? "");
+  const [provider, setProvider] = useState(params.get("provider") ?? "");
+  const [maxPrice, setMaxPrice] = useState(params.get("maxPrice") ?? "");
+  const [filterError, setFilterError] = useState("");
   const template = params.get("template") ?? "",
     sort = params.get("sort") ?? "newest",
-    cursor = params.get("cursor") ?? "0";
+    cursor = params.get("cursor") ?? "0",
+    freshness = params.get("freshness") ?? "",
+    appliedProvider = params.get("provider") ?? "",
+    appliedMaxPrice = params.get("maxPrice") ?? "",
+    invalidPrice = !!appliedMaxPrice && !/^(0|[1-9][0-9]{0,8})(?:\.[0-9]{1,7})?$/.test(appliedMaxPrice);
+  useEffect(() => setProvider(appliedProvider), [appliedProvider]);
+  useEffect(() => setMaxPrice(appliedMaxPrice), [appliedMaxPrice]);
   function update(k: string, v: string) {
     const q = new URLSearchParams(params.toString());
     if (v) q.set(k, v);
@@ -129,10 +144,12 @@ export function Marketplace() {
     cursor,
     limit: "12",
     ...(template ? { template } : {}),
-    ...(params.get("provider") ? { provider: params.get("provider")! } : {}),
+    ...(appliedProvider ? { provider: appliedProvider } : {}),
     ...(params.get("search") ? { search: params.get("search")! } : {}),
+    ...(freshness ? { freshness } : {}),
+    ...(appliedMaxPrice && !invalidPrice ? { maxPriceAtomic: priceFilterAtomic(appliedMaxPrice) } : {}),
   });
-  const q = useApi<Envelope<Service[]>>(`/v1/services?${query}`, 30000);
+  const q = useApi<Envelope<Service[]>>(invalidPrice ? null : `/v1/services?${query}`, 30000);
   return (
     <>
       <PageTitle
@@ -155,7 +172,7 @@ export function Marketplace() {
           </p>
         </div>
       </div>
-      <div className="toolbar">
+      <div className="toolbar marketplace-toolbar">
         <div className="search">
           <Search size={17} />
           <input
@@ -179,11 +196,47 @@ export function Marketplace() {
           value={sort}
           onChange={(e) => update("sort", e.target.value)}
         >
-          <option value="newest">Recently registered</option>
+          <option value="newest">Newest first</option>
           <option value="price">Price: low to high</option>
         </select>
+        <select
+          aria-label="Snapshot freshness"
+          value={freshness}
+          onChange={(e) => update("freshness", e.target.value)}
+        >
+          <option value="">Any snapshot age</option>
+          <option value="fresh">Fresh snapshots</option>
+          <option value="stale">Stale snapshots</option>
+        </select>
       </div>
-      {q.isPending ? (
+      <form className="marketplace-filters" onSubmit={(event) => {
+        event.preventDefault();
+        try {
+          if (provider && !/^G[A-Z2-7]{55}$/.test(provider)) throw new Error("Enter a complete Stellar provider address.");
+          if (maxPrice) priceFilterAtomic(maxPrice);
+          const next = new URLSearchParams(params.toString());
+          if (provider) next.set("provider", provider); else next.delete("provider");
+          if (maxPrice) next.set("maxPrice", maxPrice); else next.delete("maxPrice");
+          next.delete("cursor");
+          setFilterError("");
+          router.replace(`/marketplace?${next}`, { scroll: false });
+        } catch (error) {
+          setFilterError(error instanceof Error ? error.message : "Check the filter values.");
+        }
+      }}>
+        <Field label="Provider address" hint="Exact public Stellar address">
+          <input value={provider} onChange={(event) => setProvider(event.target.value.trim().toUpperCase())} maxLength={56} placeholder="G…" />
+        </Field>
+        <Field label="Maximum price" hint="Test USDC per query">
+          <input value={maxPrice} onChange={(event) => setMaxPrice(event.target.value.trim())} inputMode="decimal" placeholder="Any price" />
+        </Field>
+        <Button type="submit" className="secondary">Apply filters</Button>
+        <Link href="/marketplace" className="text-link">Clear filters</Link>
+        {filterError && <p className="error-text" role="alert">{filterError}</p>}
+      </form>
+      {invalidPrice ? (
+        <ErrorBox error={new Error("The maximum price in this URL is invalid. Clear filters and try again.")} />
+      ) : q.isPending ? (
         <Skeleton rows={6} />
       ) : q.error ? (
         <ErrorBox error={q.error} retry={() => void q.refetch()} />

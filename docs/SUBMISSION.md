@@ -1,6 +1,6 @@
 # Full Orbit submission handoff
 
-**Status:** Prepared draft; **not submitted**. The official [Detail](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [Rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) and [Ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas) pages could not be read here on 2026-12-16 because the site returned a CAPTCHA/WAF response. Category, eligibility, required form fields and final deadline must be checked in the organizer's own interface before submission. No prize or category claim is made from an inaccessible page.
+**Status:** Prepared draft; **not submitted**. The organizer's [Details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), [Rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) and [Ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas) were read directly on December 17, 2026. Full Orbit has no required category. The deadline shown was December 29, 2026 at 20:00 UTC; DoraHacks' live countdown is authoritative. See [RESEARCH.md](RESEARCH.md) for the recorded requirements. The owner must personally review eligibility and any later account or prize verification.
 
 ## Project copy
 
@@ -19,7 +19,7 @@
 
 ## Before submitting
 
-1. Open the organizer's actual form and verify category, rules, eligibility, deadline, media requirements and submission fields. Record the confirmed page links and date in [RESEARCH.md](RESEARCH.md). The current source text treats “Spicy and Wild” as provisional.
+1. Check the live DoraHacks countdown and submission form fields when ready to submit. The official rules, open theme, minimum repository/deployment/run requirements and optional video status were verified on December 17; the account-specific form and owner eligibility have not been completed. The owner's final submission action agrees to the organizer's rules.
 2. Complete the remaining installed-Freighter wallet acceptance journeys in [ACCEPTANCE.md](ACCEPTANCE.md), or disclose each precise gap in the submission. The sampled [provider/API privacy log check](evidence/privacy-sentinel.json) passed for its observed retention window. The local release gate passed; GitHub-hosted CI is unavailable because of the documented billing lock.
 3. Record and review the full wallet-signed demo from [DEMO.md](DEMO.md). The existing public walkthrough documents historical Testnet results, but it does not satisfy this live wallet journey. Add the full demo's public link only after verifying it.
 4. Check every public link in an unauthenticated browser, confirm Testnet transactions still resolve after any reset, and replace outdated screenshots or hashes if deployment changes.

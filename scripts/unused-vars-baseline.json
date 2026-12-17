@@ -21,7 +21,6 @@
   "apps/web/components/account.tsx|eslint(no-unused-vars)|Identifier 'Wallet' is imported but never used.",
   "apps/web/components/explorer.tsx|eslint(no-unused-vars)|Identifier 'Link' is imported but never used.",
   "apps/web/components/jobs.tsx|eslint(no-unused-vars)|Identifier 'Wallet' is imported but never used.",
-  "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Identifier 'Field' is imported but never used.",
   "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'asOfLedger' is declared but never used. Unused variables should start with a '_'.",
   "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'expiresAt' is declared but never used. Unused variables should start with a '_'.",
   "apps/web/components/marketplace.tsx|eslint(no-unused-vars)|Variable 'fee' is declared but never used. Unused variables should start with a '_'.",

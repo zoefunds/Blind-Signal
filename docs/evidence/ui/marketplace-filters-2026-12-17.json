@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/marketplace",
+  "api": "https://blind-signal-api.vercel.app/v1/services",
+  "deployments": {
+    "frontend": "dpl_AE6iHiwnJhTFiAc4WDWECkMRLjqH",
+    "api": "dpl_3ZsQz8G6Aqm8cCDc87sZxQ89XQv6"
+  },
+  "apiResults": [
+    {
+      "query": "active=true",
+      "status": 200,
+      "serviceIds": [
+        "3",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "query": "active=true&maxPriceAtomic=5000000",
+      "status": 200,
+      "serviceIds": [
+        "3",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "query": "active=true&maxPriceAtomic=0",
+      "status": 200,
+      "serviceIds": []
+    },
+    {
+      "query": "active=true&freshness=fresh",
+      "status": 200,
+      "serviceIds": [
+        "3",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "query": "active=true&freshness=stale",
+      "status": 200,
+      "serviceIds": []
+    },
+    {
+      "query": "active=true&maxPriceAtomic=bad",
+      "status": 400,
+      "error": "VALIDATION_ERROR"
+    },
+    {
+      "query": "active=true&limit=2&cursor=2",
+      "status": 200,
+      "resultCount": 1,
+      "nextCursor": null
+    }
+  ],
+  "hostedBrowser": {
+    "initialServiceCards": 3,
+    "staleFilterEmpty": true,
+    "freshFilterServiceCards": 3,
+    "zeroPriceFilterEmpty": true,
+    "exactPriceFilterServiceCards": 3,
+    "invalidProviderRejectedInline": true,
+    "exactProviderApplied": true,
+    "clearFiltersRestoredCards": true,
+    "invalidPriceUrlHandled": true,
+    "responsiveNoOverflow": [
+      390,
+      1024,
+      1440
+    ],
+    "pageErrors": 0,
+    "existingInteractionsPassed": 25,
+    "accessibilityRoutesPassed": 25,
+    "automatedAccessibilityViolations": 0,
+    "unsavedProviderDraftSurvivesSearchChange": true
+  },
+  "screenshot": "marketplace-filters-mobile-2026-12-17.png",
+  "scope": "Public read-only filtering and hosted UI. No wallet signature or money transaction was attempted. Current demo services share the same 0.50 test USDC price; the maximum-price checks distinguish inclusive boundary from below-boundary only."
+}
