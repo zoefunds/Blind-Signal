@@ -509,6 +509,15 @@ export function TransactionAction({
         onSuccess?.(r.result);
       }
     } catch (e) {
+      if (e instanceof Error && /^SAVED_(?:PURCHASE_EXPIRED|TRANSACTION_EXPIRED|TRANSACTION_UNBOUNDED|TRANSACTION_INVALID|TRANSACTION_MISMATCH|TRANSACTION_OPERATION_MISMATCH)$/.test(e.message)) {
+        localStorage.removeItem(key);
+        setHash("");
+        setSavedScope(null);
+        setIntent(null);
+        setStatus("FAILED");
+        setError(new Error("This signed transaction expired or failed validation before BlindSignal submitted it. Review current terms and sign a fresh transaction."));
+        return;
+      }
       const resolution = classifyTransactionError(e, hash);
       if (resolution === "FAILED") localStorage.removeItem(key);
       setStatus(resolution);
