@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-12-17T06:13:31Z",
+  "network": "Stellar Testnet",
+  "source": "https://horizon-testnet.stellar.org/accounts/GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "account": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "sequence": "26923277372883008",
+  "officialCircleUsdcBalance": "26.0000000",
+  "latestAccountTransaction": {
+    "hash": "9ea8b75759e24d22852201b9dc9207d5a4c19a89a8c95190c6a86a79c962827d",
+    "createdAt": "2026-12-16T23:53:04Z",
+    "ledger": 6288306,
+    "successful": true
+  },
+  "expiredWalletPromptFirstObservedAt": "2026-12-17T02:09:56Z",
+  "conclusion": "The public account history shows no account transaction after the installed Varial purchase prompt was first observed. Its USDC balance remains 26.0000000. The old purchase is not claimed as submitted or settled.",
+  "limitations": "Browser control was unavailable for this reconciliation, so the extension prompt was not visually dismissed and no fresh installed-wallet approval was attempted. This is read-only chain evidence, not a signature or settlement test."
+}
