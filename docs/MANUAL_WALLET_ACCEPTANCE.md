@@ -27,3 +27,7 @@ The [installed Varial buyer purchase for job #51](evidence/ui/installed-varial-p
 Add a public-only JSON report under `docs/evidence/ui/` with UTC observation time, network, wallet type, public address, service/job IDs, hashes, ledgers, chain status, official USDC balances, proof verification result, and exact limitations. Check each successful hash against Testnet RPC and public Horizon. Update only the acceptance rows whose entire scenario passed. A wallet prompt, a success toast, an isolated signer bridge, or a chain simulation is not a confirmed installed-wallet transaction.
 
 The GitHub Actions owner billing lock is a separate release gate. Local tests and Vercel builds must continue to be reported as such until a hosted runner actually executes the workflow.
+
+## Reconciled installed-wallet observations
+
+The [job #51 purchase](evidence/ui/installed-varial-purchase-job-51-2026-12-17.json) has user-confirmed Varial approval, confirmed Testnet funding, provider proof settlement, and independent receipt verification. A later intended rejection check produced [settled job #52](evidence/ui/installed-varial-prompt-disappearance-job-52-2026-12-17.json) even though the user explicitly reports that the second prompt disappeared without their approval. The signature mechanism is unknown. It does not count as rejection evidence, and U02 stays NOT RUN. Stop further wallet transaction tests until investigated.

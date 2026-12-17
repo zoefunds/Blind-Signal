@@ -1,0 +1,56 @@
+{
+  "observedAtUtc": "2026-12-17T19:13:00Z",
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/",
+  "wallet": "Installed Varial extension in the user's Chrome",
+  "buyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "intent": "Attempted wallet rejection check for a fresh service #1, threshold 1000, 0.50 test USDC purchase",
+  "userReportedPromptOutcome": "The prompt expired or disappeared",
+  "userApprovalForThisSecondPrompt": "USER_EXPLICITLY_DENIED_APPROVAL",
+  "rejectionAcceptanceResult": "NOT_PASSED",
+  "funding": {
+    "hash": "139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693",
+    "ledger": 6302182,
+    "createdAtUtc": "2026-12-17T19:09:24Z",
+    "sourceMatchesBuyer": true,
+    "horizonSuccessful": true,
+    "officialCircleUsdcBuyerDebit": "0.5000000",
+    "officialCircleUsdcContractCredit": "0.5000000",
+    "buyerBalanceBefore": "22.0000000",
+    "buyerBalanceAfter": "21.5000000"
+  },
+  "job": {
+    "id": "52",
+    "status": "SETTLED",
+    "answer": false,
+    "serviceId": "1",
+    "snapshotVersion": "4",
+    "threshold": "1000",
+    "priceAtomic": "5000000",
+    "payoutAtomic": "4900000",
+    "feeAtomic": "100000",
+    "proofDigest": "c19c46af3e255dba37c249fe7508e7964e0ec0c18159e1d7af04da550d69adc8"
+  },
+  "settlement": {
+    "hash": "9de973b1d3f6c9bb546377f1b763c7dfd4a78442ea585dce3d7032d8c2a96ad7",
+    "ledger": 6302185,
+    "createdAtUtc": "2026-12-17T19:09:39Z",
+    "sourceMatchesProvider": true,
+    "horizonSuccessful": true,
+    "officialCircleUsdcProviderCredit": "0.4900000",
+    "officialCircleUsdcTreasuryCredit": "0.0100000"
+  },
+  "verification": {
+    "readOnlyObserverPassed": true,
+    "proofVerifiedOnChain": true,
+    "publicBundleVerifiedBySdk": true,
+    "installedBrowserNavigatedToJob52": true,
+    "readOnlyCommand": "pnpm provider:observe-live --job 52 --funding 139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693 --settlement 9de973b1d3f6c9bb546377f1b763c7dfd4a78442ea585dce3d7032d8c2a96ad7 --before-buyer 22.0000000"
+  },
+  "limitations": [
+    "The user explicitly reported that the Varial prompt disappeared without their approval. This conflicts with the confirmed signed purchase. The mechanism that produced the signature is unknown; no approval is claimed.",
+    "This was intended as a rejection test but produced a real Testnet job. U02 rejection remains unverified.",
+    "The signing flow was inspected: BlindSignal requests a signature through the Varial-compatible API and broadcasts only after a signed transaction is returned. The evidence does not independently establish Varial's internal prompt behavior.",
+    "Testnet assets have no monetary value. The hosted provider settlement was valid under the job terms and is terminal."
+  ]
+}

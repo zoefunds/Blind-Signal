@@ -14,15 +14,16 @@ import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 import { classifyTransactionError } from "@/lib/transaction-state";
 const NETWORK = "Test SDF Network ; September 2015";
-function savedTransaction(raw: string | null): { hash: string; scope: string | null; signedXdr: string | null } | null {
+function savedTransaction(raw: string | null): { hash: string; scope: string | null; signedXdr: string | null; stage: "SIGNED" | "PENDING" } | null {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as { hash?: unknown; scope?: unknown; signedXdr?: unknown };
+    const parsed = JSON.parse(raw) as { hash?: unknown; scope?: unknown; signedXdr?: unknown; stage?: unknown };
     if (typeof parsed.hash === "string" && /^[a-f0-9]{64}$/.test(parsed.hash))
       return { hash: parsed.hash, scope: typeof parsed.scope === "string" ? parsed.scope : null,
-        signedXdr: typeof parsed.signedXdr === "string" && parsed.signedXdr.length <= 65536 ? parsed.signedXdr : null };
+        signedXdr: typeof parsed.signedXdr === "string" && parsed.signedXdr.length <= 65536 ? parsed.signedXdr : null,
+        stage: parsed.stage === "SIGNED" ? "SIGNED" : "PENDING" };
   } catch {
-    if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, scope: null, signedXdr: null };
+    if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, scope: null, signedXdr: null, stage: "PENDING" };
   }
   return null;
 }
@@ -369,7 +370,7 @@ export function TransactionAction({
     if (prior) {
       setHash(prior.hash);
       setSavedScope(prior.scope);
-      setStatus("PENDING");
+      setStatus(prior.stage);
       setCanRetry(false);
     } else {
       setHash("");
@@ -389,7 +390,7 @@ export function TransactionAction({
     setError(null);
     setBusy(true);
     try {
-      if (hash && status === "PENDING") return;
+      if (hash && (status === "PENDING" || status === "SIGNED")) return;
       if (status === "FAILED") setHash("");
       const signer = await wallet.signer();
       const value = await args();
@@ -418,9 +419,10 @@ export function TransactionAction({
       const r = await c.mutate(method, intent, (h, signedXdr) => {
         setHash(h);
         setSavedScope(scope);
-        localStorage.setItem(key, JSON.stringify({ hash: h, scope, signedXdr }));
-        setStatus("PENDING");
+        localStorage.setItem(key, JSON.stringify({ hash: h, scope, signedXdr, stage: "SIGNED" }));
+        setStatus("SIGNED");
         setCanRetry(false);
+        throw new Error("SIGNED_AWAITING_EXPLICIT_SUBMIT");
       });
       setStatus(r.status);
       if (r.status === "SUCCESS") {
@@ -433,6 +435,7 @@ export function TransactionAction({
         onSuccess?.(r.result);
       }
     } catch (e) {
+      if (e instanceof Error && e.message === "SIGNED_AWAITING_EXPLICIT_SUBMIT") return;
       if (
         e instanceof Error &&
         (e.message === "QUOTE_EXPIRED_AFTER_SIGNING" ||
@@ -493,6 +496,8 @@ export function TransactionAction({
     setError(null);
     setCanRetry(false);
     try {
+      localStorage.setItem(key, JSON.stringify({ hash, scope, signedXdr: saved.signedXdr, stage: "PENDING" }));
+      setStatus("PENDING");
       const { BlindSignalClient } = await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest);
       const r = await c.recoverSigned<unknown>(method, hash, saved.signedXdr, wallet.address);
@@ -514,11 +519,11 @@ export function TransactionAction({
     <>
       <Button
         className={danger ? "danger-button" : ""}
-        disabled={disabled && !(hash && status === "PENDING")}
+        disabled={disabled && !(hash && (status === "PENDING" || status === "SIGNED"))}
         onClick={() => void review()}
       >
-        {hash && status === "PENDING"
-          ? ownsPending ? "Resume transaction" : "Reconcile pending transaction"
+        {hash && (status === "PENDING" || status === "SIGNED")
+          ? ownsPending ? status === "SIGNED" ? "Review signed transaction" : "Resume transaction" : "Reconcile pending transaction"
           : label}
       </Button>
       <Modal
@@ -539,6 +544,8 @@ export function TransactionAction({
               fee ? `${fee} XLM` : "Preparing simulation…",
             ],
             ["Deployment", short(manifest.deploymentId)],
+            ["Contract", manifest.protocolId],
+            ["Action", method],
           ]}
         />
         {hash && (
@@ -551,7 +558,22 @@ export function TransactionAction({
             Inspect transaction {short(hash)} ↗
           </a>
         )}
-        {status === "PENDING" ? (
+        {status === "SIGNED" ? (
+          <>
+            <p className="notice" role="status">Your wallet returned a signature. No transaction has been submitted by BlindSignal. Review the amount, signer and contract above, then submit explicitly. A wallet can return a signature even if its prompt closes unexpectedly.</p>
+            <Button busy={busy} disabled={!ownsPending} onClick={() => void rebroadcast()}>
+              Submit signed transaction on Testnet
+            </Button>
+            <Button className="secondary" disabled={busy} onClick={() => {
+              localStorage.removeItem(key);
+              setHash("");
+              setSavedScope(null);
+              setIntent(null);
+              setStatus("");
+              setOpen(false);
+            }}>Discard without submitting</Button>
+          </>
+        ) : status === "PENDING" ? (
           <>
             <p>
               This saved transaction hash is unresolved. Check its status before
