@@ -1,0 +1,321 @@
+{
+  "observedAtUtc": "2026-12-17T07:12:22.205Z",
+  "origin": "https://blind-signal.vercel.app",
+  "viewports": [
+    320,
+    3440
+  ],
+  "routeCount": 25,
+  "checks": [
+    {
+      "width": 320,
+      "route": "/",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/marketplace",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/marketplace/1",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/jobs",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/jobs/40",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/receipts/40",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/agents",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/agents/new",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/agents/2",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/provider",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/provider/inbox",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/provider/earnings",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/provider/services/new",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/provider/services/1",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/providers",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/explorer",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/docs",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/docs/api",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/docs/privacy",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/demo",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/onboarding",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/profile",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/settings",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/notifications",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/support",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "pageErrors": []
+    },
+    {
+      "width": 3440,
+      "route": "/",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/marketplace",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/marketplace/1",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/jobs",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/jobs/40",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/receipts/40",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/agents",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/agents/new",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/agents/2",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/provider",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/provider/inbox",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/provider/earnings",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/provider/services/new",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/provider/services/1",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/providers",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/explorer",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/docs",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/docs/api",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/docs/privacy",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/demo",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/onboarding",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/profile",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/settings",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/notifications",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "route": "/support",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "width": 3440,
+      "pageErrors": []
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

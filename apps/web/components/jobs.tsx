@@ -138,7 +138,7 @@ export function Jobs({ provider = false }: { provider?: boolean }) {
       />
       <div className="toolbar">
         {!provider && (
-          <div className="tabs" style={{ marginBottom: 0, flex: 1 }}>
+          <div className="tabs jobs-view-tabs">
             <button
               className={view === "all" ? "active" : ""}
               onClick={() => {
@@ -180,7 +180,7 @@ export function Jobs({ provider = false }: { provider?: boolean }) {
           <option value="3">Refunded</option>
         </select>
         <select aria-label="Funding source" value={funding} onChange={(event) => {setFunding(event.target.value);setCursor(0);}}>
-          <option value="">All funding sources</option>
+          <option value="">All funding</option>
           <option value="Direct">Direct wallet</option>
           <option value="Vault">Agent vault</option>
         </select>
