@@ -50,4 +50,26 @@ await run('create_agent_job', original, { ...original, root: new Uint8Array(32).
 await run('create_direct_job', original, new Error('RPC_UNAVAILABLE'), /QUOTE_RECHECK_UNAVAILABLE/);
 await run('create_direct_job', original, { ...original, valid_until: 1_050n }, /TX_REJECTED/, true);
 await run('refund_job', undefined, undefined, /TX_REJECTED/, true);
+
+const bounded = new BlindSignalClient(manifest);
+bounded.assertNetwork = async () => {};
+bounded.server.getAccount = async () => new Account(keypair.publicKey(), '2');
+const purchase = await bounded.transaction('create_direct_job', {
+  buyer: keypair.publicKey(), quote: original,
+}, keypair.publicKey());
+assert.equal(purchase.timeBounds?.maxTime, original.valid_until.toString());
+assert.equal(purchase.timeBounds?.minTime, '0');
+checks++;
+purchase.sign(keypair);
+bounded.verifyDeployment = async () => {};
+bounded.server.getTransaction = async () => ({ status: 'NOT_FOUND' });
+bounded.ledger = async () => ({ sequence: 42, timestamp: 1_000n });
+let recoverySends = 0;
+bounded.server.sendTransaction = async () => { recoverySends++; return { status: 'PENDING' }; };
+await assert.rejects(
+  () => bounded.recoverSigned('create_direct_job', Buffer.from(purchase.hash()).toString('hex'), purchase.toXDR(), keypair.publicKey()),
+  /SAVED_PURCHASE_EXPIRED/,
+);
+assert.equal(recoverySends, 0);
+checks++;
 console.log(JSON.stringify({ mode: 'isolated wallet/RPC; no network broadcast', checks, passed: true }));

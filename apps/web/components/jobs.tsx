@@ -239,72 +239,36 @@ export function JobDetail({
     setError(null);
     setVerify([]);
     try {
-      const { BlindSignalClient, hex } =
+      const { BlindSignalClient } =
         await import("../../../packages/sdk/src/index");
-      const {
-        Contract,
-        TransactionBuilder,
-        rpc,
-        nativeToScVal,
-        scValToNative,
-      } = await import("@stellar/stellar-sdk");
       const c = new BlindSignalClient(manifest);
-      await c.verifyDeployment();
-      setVerify(["Deployment and immutable verification key match"]);
-      const job = await c.getJob(BigInt(id));
-      if (job.status !== 2)
-        throw new Error("This job has no confirmed proof settlement.");
       const b = await api<
         Envelope<{
           bundle: { proofHex: string; signalsHex: string[]; vkHash: string };
         }>
       >(`/v1/jobs/${id}/proof`);
-      const bundle = b.data.bundle;
-      const bytes = (s: string) =>
-        Uint8Array.from(s.match(/../g) ?? [], (x) => parseInt(x, 16));
-      if (bundle.vkHash !== manifest.vkHash)
-        throw new Error("Verification key mismatch");
-      const proof = bytes(bundle.proofHex),
-        signals = bundle.signalsHex.map(bytes);
-      const digestInput = new Uint8Array([
-        ...new TextEncoder().encode("BlindSignal/proof/v1"),
-        ...proof,
-        ...signals.flatMap((b) => Array.from(b)),
-      ]);
-      const digest = hex(
-        new Uint8Array(await crypto.subtle.digest("SHA-256", digestInput)),
-      );
-      if (digest !== hex(job.proof_digest!))
-        throw new Error("Proof bundle does not match the confirmed receipt");
-      setVerify((v) => [...v, "Public proof digest matches the on-chain job"]);
-      const tx = new TransactionBuilder(
-        await c.server.getAccount(manifest.readSource),
-        { networkPassphrase: manifest.networkPassphrase, fee: "1000" },
-      )
-        .addOperation(
-          new Contract(manifest.verifierId).call(
-            "verify",
-            nativeToScVal(proof, { type: "bytes" }),
-            nativeToScVal(
-              signals.map((s) => nativeToScVal(s, { type: "bytes" })),
-            ),
-          ),
-        )
-        .setTimeout(60)
-        .build();
-      const result = await c.server.simulateTransaction(tx);
-      if (
-        !rpc.Api.isSimulationSuccess(result) ||
-        scValToNative(result.result!.retval) !== true
-      )
-        throw new Error("Public proof verification failed");
-      setVerify((v) => [
-        ...v,
+      const result = await c.verifyReceipt(BigInt(id), b.data.bundle);
+      if (!result.publicBundleVerified) throw new Error("Public proof verification failed");
+      setVerify([
+        "Deployment and immutable verification key match",
+        "Public proof signals match the immutable job",
+        "Public proof digest matches the on-chain job",
         "Native BN254 verifier accepted the public proof (read-only RPC simulation)",
         "Confirmed job state records atomic settlement",
       ]);
     } catch (e) {
-      setError(e);
+      const messages: Record<string, string> = {
+        JOB_NOT_SETTLED: "This job has no confirmed proof settlement.",
+        PROOF_VK_MISMATCH: "The public bundle uses a different verification key.",
+        PROOF_BUNDLE_FORMAT: "The public proof bundle has invalid bytes.",
+        PROOF_SIGNAL_COUNT: "The public proof bundle has the wrong number of signals.",
+        PROOF_SIGNAL_NONCANONICAL: "The public proof bundle contains a noncanonical signal.",
+        PROOF_SIGNALS_JOB_MISMATCH: "Public proof signals do not match this immutable job.",
+        PROOF_DIGEST_MISMATCH: "Public proof bytes do not match the on-chain receipt.",
+        PROOF_VERIFIER_MISMATCH: "This job points to a different verifier contract.",
+        PROOF_VERIFIER_REJECTED: "The deployed native verifier rejected this public proof.",
+      };
+      setError(e instanceof Error && messages[e.message] ? new Error(messages[e.message]) : e);
     } finally {
       setVerifying(false);
     }

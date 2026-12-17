@@ -54,6 +54,7 @@
     "indexer:watch": "tsx apps/indexer/src/index.ts --watch",
     "indexer:rebuild": "tsx scripts/indexer-rebuild.ts",
     "verify:deployment": "tsx scripts/verify-deployment.ts",
+    "sdk:receipt-live": "node --import=tsx tests/sdk/verify-receipt-live.mjs",
     "deploy:testnet": "node scripts/deploy-testnet.mjs",
     "testnet:health": "tsx scripts/testnet-health.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",

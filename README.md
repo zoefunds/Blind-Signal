@@ -61,6 +61,7 @@ Useful read-only and test commands:
 
 ```sh
 pnpm verify:deployment
+pnpm sdk:receipt-live    # read-only public proof verification against historical Testnet jobs
 pnpm testnet:health
 pnpm indexer:rebuild
 pnpm bindings:check       # after pnpm contracts:build; compares deployed-WASM ABI bindings

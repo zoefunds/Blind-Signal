@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "source": "Historical public proof bundle for confirmed job #39 from the hosted API; authoritative job/config and verifier from the deployed RPC",
+  "mode": "Read-only API/RPC and native verifier simulation; no transaction submitted",
+  "checks": {
+    "correctBundle": "PASS: job terminal and settled, exact eight signals bound to immutable job, digest matched, deployed BN254 verifier returned true",
+    "chainOnlyReceipt": "PASS: public bundle verification explicitly null",
+    "wrongVerificationKey": "REJECTED",
+    "changedRootSignal": "REJECTED",
+    "changedProofByte": "REJECTED",
+    "crossJobBundle": "REJECTED against job #38",
+    "refundedReceipt": "PASS: job #36 terminal, no proof settlement claim",
+    "total": 7
+  },
+  "frontendDeployment": {
+    "id": "dpl_Cv3YwdzL8RS5fMcbNjwxGFGRzUmz",
+    "url": "https://blind-signal.vercel.app/",
+    "state": "READY"
+  },
+  "hostedBrowser": {
+    "interactions": 25,
+    "receiptButton": "PASS: public proof independently verified on receipt #1",
+    "pageErrors": 0
+  },
+  "localGates": {
+    "lint": "PASS, unused baseline reduced from 155 to 153",
+    "rootAndWebTypeScript": "PASS",
+    "productionWebBuild": "PASS",
+    "purchaseEnvelopeAndRecovery": "PASS: nine isolated cases, no network broadcast"
+  },
+  "limits": [
+    "Historical proof verification used public data and read-only simulation, not a new settlement.",
+    "SDK chain-only receipts do not claim that a public bundle was independently verified; callers must supply the bundle to verifyReceipt for that check.",
+    "Installed wallet purchase and GitHub-hosted CI remain open."
+  ]
+}

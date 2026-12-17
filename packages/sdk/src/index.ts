@@ -33,6 +33,11 @@ export type Signer = {
 export type TxResult<T> =
   | { hash: string; status: "SUCCESS"; ledger: number; result: T }
   | { hash: string; status: "PENDING" };
+export type PublicProofBundle = {
+  proofHex: string;
+  signalsHex: string[];
+  vkHash: string;
+};
 export const MUTATIONS = [
   "register_provider",
   "update_provider",
@@ -79,7 +84,11 @@ export class BlindSignalClient {
     source = this.signer?.publicKey ?? this.deployment.readSource,
   ) {
     await this.assertNetwork();
-    return new TransactionBuilder(await this.server.getAccount(source), {
+    const purchase = method === "create_direct_job" || method === "create_agent_job";
+    const deadline = purchase ? (args as { quote?: Quote }).quote?.valid_until : undefined;
+    if (purchase && (typeof deadline !== "bigint" || deadline <= 0n || deadline > BigInt(Number.MAX_SAFE_INTEGER)))
+      throw new Error("QUOTE_INVALID");
+    const builder = new TransactionBuilder(await this.server.getAccount(source), {
       fee: "1000",
       networkPassphrase: NETWORK,
     })
@@ -88,9 +97,8 @@ export class BlindSignalClient {
           method,
           ...this.abi.spec.funcArgsToScVals(method, args),
         ),
-      )
-      .setTimeout(180)
-      .build();
+      );
+    return (purchase ? builder.setTimebounds(0, Number(deadline)) : builder.setTimeout(180)).build();
   }
   async read<T>(method: string, args: object = {}): Promise<T> {
     if (!method.startsWith("get_")) throw new Error("READ_ONLY_METHOD");
@@ -284,6 +292,11 @@ export class BlindSignalClient {
     let result = await this.server.getTransaction(hash);
     if (result.status === "FAILED") throw new Error(`TX_FAILED:${hash}`);
     if (result.status === "NOT_FOUND") {
+      if (method === "create_direct_job" || method === "create_agent_job") {
+        const maxTime = signed.timeBounds?.maxTime;
+        if (!maxTime || BigInt(maxTime) === 0n || (await this.ledger()).timestamp + 20n >= BigInt(maxTime))
+          throw new Error("SAVED_PURCHASE_EXPIRED");
+      }
       const sent = await this.server.sendTransaction(signed);
       if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
     }
@@ -334,13 +347,67 @@ export class BlindSignalClient {
   settleJob(id: bigint, proof: Uint8Array, signals: Uint8Array[], onSubmitted?: (hash: string) => void | Promise<void>) {
     return this.mutate<void>("settle_job", { id, proof, signals }, onSubmitted);
   }
-  async verifyReceipt(id: bigint) {
+  async verifyReceipt(id: bigint, bundle?: PublicProofBundle) {
     await this.verifyDeployment();
     const job = await this.getJob(id);
+    const chainTerminal = job.status === 2 || job.status === 3;
+    let publicBundleVerified: boolean | null = null;
+    if (bundle) {
+      if (job.status !== 2 || !job.proof_digest || !job.job_tag || job.answer === null)
+        throw new Error("JOB_NOT_SETTLED");
+      if (bundle.vkHash !== this.deployment.vkHash)
+        throw new Error("PROOF_VK_MISMATCH");
+      const decode = (value: string, length: number) => {
+        if (!new RegExp(`^[a-f0-9]{${length * 2}}$`).test(value))
+          throw new Error("PROOF_BUNDLE_FORMAT");
+        return Uint8Array.from(value.match(/../g)!, (part) => parseInt(part, 16));
+      };
+      const proof = decode(bundle.proofHex, 256);
+      if (bundle.signalsHex.length !== 8) throw new Error("PROOF_SIGNAL_COUNT");
+      const signals = bundle.signalsHex.map((s) => decode(s, 32));
+      const field = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+      if (signals.some((s) => BigInt(`0x${hex(s)}`) >= field))
+        throw new Error("PROOF_SIGNAL_NONCANONICAL");
+      const numberBytes = (n: bigint) => {
+        if (n < 0n || n >= field) throw new Error("PROOF_SIGNAL_NONCANONICAL");
+        return n.toString(16).padStart(64, "0");
+      };
+      const expected = [
+        numberBytes(job.answer ? 1n : 0n),
+        hex(job.job_tag),
+        hex(job.terms.snapshot.data.root),
+        hex(job.terms.scope_tag),
+        numberBytes(job.terms.snapshot.data.version),
+        numberBytes(BigInt(job.terms.template_id)),
+        numberBytes(job.terms.threshold),
+        hex(job.context),
+      ];
+      if (signals.some((s, i) => hex(s) !== expected[i]))
+        throw new Error("PROOF_SIGNALS_JOB_MISMATCH");
+      const digestBytes = new Uint8Array(20 + proof.length + signals.length * 32);
+      digestBytes.set(new TextEncoder().encode("BlindSignal/proof/v1"), 0);
+      digestBytes.set(proof, 20);
+      signals.forEach((s, i) => digestBytes.set(s, 20 + proof.length + i * 32));
+      const digest = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", digestBytes)));
+      if (digest !== hex(job.proof_digest)) throw new Error("PROOF_DIGEST_MISMATCH");
+      if (job.terms.verifier !== this.deployment.verifierId)
+        throw new Error("PROOF_VERIFIER_MISMATCH");
+      const tx = new TransactionBuilder(await this.server.getAccount(this.deployment.readSource), {
+        fee: "1000", networkPassphrase: NETWORK,
+      }).addOperation(new Contract(this.deployment.verifierId).call(
+        "verify", nativeToScVal(proof, { type: "bytes" }),
+        nativeToScVal(signals.map((s) => nativeToScVal(s, { type: "bytes" }))),
+      )).setTimeout(60).build();
+      const simulation = await this.server.simulateTransaction(tx);
+      if (!rpc.Api.isSimulationSuccess(simulation) || scValToNative(simulation.result!.retval) !== true)
+        throw new Error("PROOF_VERIFIER_REJECTED");
+      publicBundleVerified = true;
+    }
     return {
       deployment: true,
-      chainTerminal: job.status === 2 || job.status === 3,
+      chainTerminal,
       proofVerifiedOnChain: job.status === 2,
+      publicBundleVerified,
       job,
       limitations: [
         "Provider self-attested data",
@@ -348,6 +415,9 @@ export class BlindSignalClient {
         "Testnet single-operator ceremony",
       ],
     };
+  }
+  getReceipt(id: bigint) {
+    return this.verifyReceipt(id);
   }
 }
 export function hex(b: Uint8Array) {
