@@ -1,4 +1,5 @@
 import {preferenceRoutes} from './preferences.js';
+import {agentRunRoutes} from './agent-runs.js';
 import {randomUUID} from 'node:crypto';
 import Fastify from 'fastify';
 import {z} from 'zod';
@@ -139,5 +140,6 @@ export function createApp(sql:Database=database()){
     if(!lease.length)return {status:'INDEXER_ALREADY_RUNNING'};
     try{return await indexOnce(sql);}finally{await sql`DELETE FROM worker_leases WHERE deployment_id=${deployment.deploymentId} AND operation='index' AND worker=${worker}`;}
   });
+  agentRunRoutes(app,sql);
   app.addHook('onClose',()=>sql.end());return app;
 }

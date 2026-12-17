@@ -366,6 +366,14 @@ function DocContent({ topic }: { topic: string }) {
         broadcast. Reusing that ID reconciles the same intent. An unresolved
         transaction never starts a replacement purchase.
       </p>
+      <p>
+        To run from the web app, start the listener on the device holding the
+        dedicated agent identity. Sign in as the vault owner, open the vault,
+        choose an objective and queue a run. The page shows the agent-reported
+        steps, on-chain job links and a stop control. An already submitted
+        transaction still needs reconciliation after a stop request.
+      </p>
+      <pre className="code">pnpm agent:listen --vault &lt;id&gt;</pre>
       <pre className="code">{`pnpm cli agent demo --vault <vault-id> \\
   --objective inventory --run-id <stable-run-id> --yes
 pnpm cli receipt verify --job <confirmed-job-id>`}</pre>
@@ -376,9 +384,7 @@ pnpm cli receipt verify --job <confirmed-job-id>`}</pre>
         available funds after revocation. Refunds never reset lifetime gross
         allocation.
       </p>
-      <pre className="code">
-        pnpm agent:run --vault &lt;id&gt; --objective inventory
-      </pre>
+      <pre className="code">pnpm agent:run --vault &lt;id&gt; --objective inventory --run-id &lt;stable-id&gt;</pre>
       <Link className="button" href="/agents/new">
         Create a constrained vault →
       </Link>

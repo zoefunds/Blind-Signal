@@ -81,6 +81,7 @@
     "provider:run": "tsx apps/provider/src/worker.ts",
     "provider:observe-live": "tsx scripts/observe-hosted-provider.ts",
     "agent:run": "tsx apps/agent/src/runner.ts",
+    "agent:listen": "tsx apps/agent/src/listener.ts",
     "testnet:refresh-snapshots": "tsx scripts/refresh-snapshots.ts",
     "testnet:sync-rotated-snapshots": "tsx scripts/sync-provider-rotated-snapshots.ts",
     "testnet:upload-current-provider-snapshots": "tsx scripts/upload-current-provider-snapshots-env.ts",
