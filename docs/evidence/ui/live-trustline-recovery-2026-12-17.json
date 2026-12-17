@@ -1,0 +1,30 @@
+{
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "address": "GBBXXLJC4KEX7B2JITYZAQYGICDF3CXPWFXGMQSFUHOVZHHFTKGJH6ET",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "initialHashStatus": "NOT_FOUND",
+  "friendbotHash": "cd2959a6837dbed0692f1e3adda8482471e303a504340181ecb472de5fdff960",
+  "trustlineHash": "21d139a817e99bb211e4cbc80398837f5c57356ca8e3189108897081eae11df7",
+  "trustlineLedger": 6289678,
+  "trustlineSuccessful": true,
+  "officialUsdcBalance": "0.0000000",
+  "independentHorizonRecheck": {
+    "transactionSuccessful": true,
+    "ledger": 6289678,
+    "sourceAccountMatched": true,
+    "officialCircleTrustlineBalance": "0.0000000"
+  },
+  "hostedBrowserHashLookups": 2,
+  "hostedBrowserRealPosts": 1,
+  "identicalSavedSignedEnvelopeSubmitted": true,
+  "installedWallet": false,
+  "walletHarness": "isolated test-only Freighter address harness; no new signature during recovery",
+  "pageErrors": [],
+  "harnessCorrection": "An earlier fresh-account attempt signed before Friendbot set the account sequence. Horizon returned 400 tx_bad_seq, the transaction hash remained NOT_FOUND, and no trustline was created. The successful run signed only after loading the funded account sequence.",
+  "passed": true
+}
