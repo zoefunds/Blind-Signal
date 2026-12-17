@@ -1,0 +1,60 @@
+{
+  "observedAtUtc": "2026-12-17T07:23:38Z",
+  "sourceCommitBeforeChanges": "fdc31f4",
+  "network": "Stellar Testnet",
+  "hostedFrontend": "https://blind-signal.vercel.app",
+  "commands": {
+    "pnpm test": {
+      "passed": true,
+      "pinnedArtifactHashes": 6,
+      "freshCircuitAndProofChecks": 38,
+      "nativeContractTests": 8
+    },
+    "pnpm typecheck": { "passed": true },
+    "pnpm lint": {
+      "passed": true,
+      "reviewedUnusedVariableBaseline": 146
+    },
+    "pnpm audit --prod --audit-level high": {
+      "passed": true,
+      "high": 0,
+      "critical": 0,
+      "low": 1
+    },
+    "pnpm verify:deployment": {
+      "passed": true,
+      "ledger": 6293608,
+      "jobs": "41",
+      "services": "7",
+      "vaults": "10",
+      "availableAtomicUsdc": "20000000",
+      "pendingAtomicUsdc": "0"
+    },
+    "WEB_ORIGIN=https://blind-signal.vercel.app API_ORIGIN=https://blind-signal-api.vercel.app pnpm ui:test": {
+      "passed": true,
+      "routeViewportChecks": 33,
+      "interactiveChecks": 25,
+      "extremeRouteViewportChecks": 50,
+      "isolatedWalletGuardChecks": 7,
+      "isolatedPendingRecoveryChecks": 7,
+      "isolatedTrustlineRecoveryChecks": 4
+    },
+    "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y": {
+      "passed": true,
+      "routes": 25,
+      "automatedViolations": 0,
+      "keyboardChecks": 5
+    },
+    "gitleaks git --redact --no-banner --exit-code 1": {
+      "passed": true,
+      "commitsScanned": 152,
+      "leaks": 0,
+      "newExactPublicDeploymentIdExclusions": 3
+    }
+  },
+  "limitations": [
+    "Browser wallet and transaction-recovery guards used isolated harnesses, not installed extension approval.",
+    "GitHub Actions did not run because the repository owner account is locked for billing.",
+    "The initial accessibility invocation used WEB_ORIGIN, while this script requires TEST_WEB_ORIGIN; the corrected hosted invocation passed."
+  ]
+}

@@ -8,3 +8,7 @@ e347c381f33c037f2141f7d2d3aad6fbc9ca040f:deployments/testnet.json:generic-api-ke
 1b58cebe7af8f5242d04510bea1e4ac1db6bc760:docs/evidence/ui/marketplace-freshness-2026-12-17.json:generic-api-key:5
 # Public Vercel API deployment ID in the dated local gate, not an API credential.
 dab48ac041d5481e6ebbf770e43ceb9c809bca61:docs/evidence/local-gate-2026-12-17.json:generic-api-key:5
+# Public Vercel deployment IDs in dated UI evidence, not credentials.
+67a70bf16a12a6619632d1d009e0b2f4448ecd09:docs/evidence/ui/job-history-2026-12-17.json:generic-api-key:5
+f911040c63f9ee75a0359dd02ea881ff3e2a3ef2:docs/evidence/ui/explorer-search-2026-12-17.json:generic-api-key:8
+2d6cbaa60f663f96b4d6eed21fc29a9421b4001e:docs/evidence/ui/marketplace-filters-2026-12-17.json:generic-api-key:8
