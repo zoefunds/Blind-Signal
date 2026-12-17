@@ -13,9 +13,9 @@ const futurenet='Test SDF Future Network ; October 2022';
 const browser=await chromium.launch({headless:true});
 const checks=[];
 try{
-  async function pageWithWallet({rejectAccess=false,network=mainnet,address=buyer}={}){
+  async function pageWithWallet({rejectAccess=false,rejectTransaction=false,network=mainnet,address=buyer}={}){
     const context=await browser.newContext();
-    await context.addInitScript(({address,reject,passphrase})=>{
+    await context.addInitScript(({address,reject,rejectSign,passphrase})=>{
       window.freighter=true;
       window.__walletHarness={requests:[],network:passphrase};
       window.addEventListener('message',event=>{
@@ -26,9 +26,10 @@ try{
         if(request.type==='REQUEST_ACCESS')response=reject?{apiError:{code:-1,message:'Wallet access declined'}}:{publicKey:address};
         else if(request.type==='REQUEST_PUBLIC_KEY')response={publicKey:address};
         else if(request.type==='REQUEST_NETWORK_DETAILS')response={networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:window.__walletHarness.network}};
+        else if(request.type==='SUBMIT_TRANSACTION'&&rejectSign)response={apiError:{code:-1,message:'Signature declined by user'}};
         window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,...response},window.location.origin);
       });
-    },{address,reject:rejectAccess,passphrase:network});
+    },{address,reject:rejectAccess,rejectSign:rejectTransaction,passphrase:network});
     return {context,page:await context.newPage()};
   }
 
@@ -91,6 +92,23 @@ try{
     await context.close();
   }
   {
+    const {context,page}=await pageWithWallet({network:testnet,rejectTransaction:true});
+    await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+    await page.getByRole('button',{name:'Connect wallet',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toBeHidden();
+    await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+    await page.getByRole('button',{name:'Review & purchase'}).click();
+    const dialog=page.getByRole('dialog',{name:'Review & purchase'});
+    await expect(dialog.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});
+    await dialog.getByRole('button',{name:'Review in wallet & sign'}).click();
+    await expect(dialog).toContainText('Signature declined by user');
+    assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('bs-pending:')).length),0);
+    const requests=await page.evaluate(()=>window.__walletHarness.requests);
+    assert.equal(requests.filter(type=>type==='SUBMIT_TRANSACTION').length,1);
+    checks.push('Declined Testnet signature leaves no saved transaction hash or broadcast');
+    await context.close();
+  }
+  {
     const {context,page}=await pageWithWallet({network:testnet});
     await page.goto(origin+'/settings',{waitUntil:'networkidle'});
     await page.locator('#main-content').getByRole('button',{name:'Connect wallet',exact:true}).click();
@@ -103,5 +121,5 @@ try{
     checks.push('Network switch after connection blocks message signing before challenge');
     await context.close();
   }
-  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',checks,passed:checks.length===6},null,2));
+  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',checks,passed:checks.length===7},null,2));
 }finally{await browser.close();}

@@ -10,11 +10,14 @@
     "Futurenet wallet can inspect service but cannot prepare or sign a purchase",
     "Real zero-USDC Testnet wallet with official trustline sees actionable balance error before signing",
     "Real funded Testnet wallet reaches purchase review without automatic signing",
+    "Declined Testnet signature leaves no saved transaction hash or broadcast",
     "Network switch after connection blocks message signing before challenge"
   ],
   "zeroUsdcWalletSource": "docs/evidence/ui/live-onboarding-bridge.json",
   "zeroUsdcBalance": "0.0000000",
   "transactionSigningRequestsInBalanceChecks": 0,
+  "declinedSignatureRequests": 1,
+  "pendingHashesAfterDecline": 0,
   "testnetUsdcTransferredByChecks": "0",
   "installedFreighterApprovalVerified": false,
   "passed": true
