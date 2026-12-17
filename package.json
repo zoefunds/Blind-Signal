@@ -43,6 +43,8 @@
     "web:prover:stage": "node scripts/stage-web-prover.mjs",
     "contracts:build": "cd contracts && ../.tools/stellar contract build",
     "contracts:test": "cargo test --manifest-path contracts/Cargo.toml --locked",
+    "bindings:generate": "node scripts/generate-bindings.mjs",
+    "bindings:check": "node scripts/generate-bindings.mjs --check",
     "testnet:accounts": "node scripts/testnet-accounts.mjs",
     "testnet:verifier": "node scripts/verify-testnet.mjs",
     "spike:testnet": "node scripts/spike.mjs",

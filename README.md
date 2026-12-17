@@ -61,6 +61,7 @@ Useful read-only and test commands:
 pnpm verify:deployment
 pnpm testnet:health
 pnpm indexer:rebuild
+pnpm bindings:check       # after pnpm contracts:build; compares deployed-WASM ABI bindings
 pnpm lint
 pnpm typecheck
 pnpm test
