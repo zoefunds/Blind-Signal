@@ -1,0 +1,70 @@
+{
+  "observedAtUtc": "2026-12-17T19:04:23Z",
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/",
+  "wallet": "Installed Varial extension in the user's Chrome; final Confirm was performed by the user",
+  "walletNetworkShown": "Test Net",
+  "buyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "contractId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+  "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "walletReview": {
+    "method": "create_direct_job",
+    "serviceId": "1",
+    "templateId": "1",
+    "threshold": "1000",
+    "snapshotVersion": "4",
+    "priceAtomic": "5000000",
+    "estimatedFeeXlm": "0.0894927",
+    "userConfirmed": true
+  },
+  "funding": {
+    "hash": "1e6b7dcf975eabadfd1adb899caab38957d9e6c921d82fdfe0922c4f1816842c",
+    "ledger": 6302083,
+    "horizonSuccessful": true,
+    "sourceMatchesBuyer": true,
+    "officialUsdcAccountDebit": "0.5000000",
+    "officialUsdcContractCredit": "0.5000000",
+    "buyerBalanceBefore": "22.5000000",
+    "buyerBalanceAfter": "22.0000000"
+  },
+  "job": {
+    "id": "51",
+    "status": "SETTLED",
+    "answer": false,
+    "proofDigest": "0fd23e565d531b11a9773499020b263bfe11bab29a4ec0826e6c5e7ef56d4a24"
+  },
+  "settlement": {
+    "hash": "5a0bbdbf81fea16d2bbab75aa58b0eed04f94565b619ca993c64a6e59b6400e6",
+    "ledger": 6302086,
+    "horizonSuccessful": true,
+    "sourceMatchesProvider": true,
+    "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "providerCreditOfficialUsdc": "0.4900000",
+    "treasury": "GBZAC5O7YOF345TCOYGAIPIG2K4TPCFDGATVMEI6N5OXSD64ZLOQOD6D",
+    "treasuryCreditOfficialUsdc": "0.0100000"
+  },
+  "verification": {
+    "readOnlyObserver": "pnpm provider:observe-live --job 51 --funding 1e6b7dcf975eabadfd1adb899caab38957d9e6c921d82fdfe0922c4f1816842c --settlement 5a0bbdbf81fea16d2bbab75aa58b0eed04f94565b619ca993c64a6e59b6400e6 --before-buyer 22.5000000",
+    "proofVerifiedOnChain": true,
+    "publicBundleVerifiedBySdk": true,
+    "browserJobProofCheckPassed": true,
+    "browserReceiptProofCheckPassed": true,
+    "mobileReceiptHttpStatus": 200,
+    "mobileOverflow": false,
+    "pageErrors": [],
+    "mobileScreenshot": "docs/evidence/ui/installed-varial-job-51-receipt-390.png",
+    "mobileProofScreenshot": "docs/evidence/ui/installed-varial-job-51-proof-390.png"
+  },
+  "limitations": [
+    "Installed Varial approval covered the buyer purchase only; provider settlement used the unattended hosted provider signer.",
+    "Installed-wallet rejection, wrong-network, trustline and reconnect cases remain unverified.",
+    "The provider's synthetic source records are self-attested; the proof verifies computation against the registered commitment."
+  ],
+  "passed": true
+}

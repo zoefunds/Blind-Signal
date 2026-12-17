@@ -2,6 +2,8 @@
 
 This checklist closes only the cases actually completed with an installed wallet. The [acceptance matrix](ACCEPTANCE.md) remains authoritative. Never paste a seed phrase, secret key, encrypted snapshot, or signed envelope into an issue, chat, browser form, or public evidence file.
 
+The [installed Varial buyer purchase for job #51](evidence/ui/installed-varial-purchase-job-51-2026-12-17.json) completed the Testnet buyer signing, hosted provider settlement, and independent receipt portion of U03. The remaining U03 provider-wallet approval and N02/N04/U02/U05 manual cases below are still open.
+
 ## Preparation
 
 1. Use the deployed [BlindSignal app](https://blind-signal.vercel.app/) in Chrome with the official [Varial wallet](https://varialwallet.com/) (formerly Freighter). Select **Stellar Testnet** inside Varial. Record only the public G-address. The legacy `@stellar/freighter-api` transport remains compatible with Varial; the installed Varial journey is the wallet acceptance target.

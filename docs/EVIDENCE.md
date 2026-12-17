@@ -63,7 +63,7 @@ On 2026-12-17, seeded snapshots reached the contract's 86,400-second age limit a
 
 The [live privacy sentinel](evidence/privacy-sentinel.json) used Vercel CLI 69.4.0 to retrieve actual daemon runtime logs after final helper deployment and job #47. It checked six locally held secret keys, 20 encrypted snapshots, five long private totals, 47 public API/RPC/browser payloads through job #47, 443 hosted database rows, 532 tracked files, 79 daemon log entries, and one API log entry. No secret sentinel or private field name appeared. Daemon application log keys matched the public stage schema and no long individual private slot value appeared. This is an observed deployment and retention-window check, not a claim about logs outside the sampled window.
 
-The [hosted wallet balance guard](evidence/ui/wallet-balance-guards-2026-12-17.json) read live Horizon-backed status for an account with an official Circle Testnet USDC trustline and zero USDC, then showed an actionable funding error before a signing request. A separate funded Testnet account reached purchase review with no automatic signature or transfer. An isolated wallet refusal after valid review left no pending hash or broadcast. Rejected access and wrong-network guards still passed. This used a Freighter message harness; installed extension approvals remain unverified.
+The [hosted wallet balance guard](evidence/ui/wallet-balance-guards-2026-12-17.json) read live Horizon-backed status for an account with an official Circle Testnet USDC trustline and zero USDC, then showed an actionable funding error before a signing request. A separate funded Testnet account reached purchase review with no automatic signature or transfer. An isolated wallet refusal after valid review left no pending hash or broadcast. Rejected access and wrong-network guards still passed. This used a legacy Freighter message harness; installed extension rejection and wrong-network cases remain unverified.
 
 The [marketplace freshness check](evidence/ui/marketplace-freshness-2026-12-17.json) found a missing latest snapshot in the indexed service list, added the indexed snapshot join, and verified that all three deployed Testnet service cards display their actual snapshot version, observation time, freshness, and 16-slot coverage at 390px with no page errors. Purchase quotes still read authoritative RPC state.
 
@@ -77,6 +77,17 @@ The [2026-12-17 local release gate](evidence/local-gate-2026-12-17.json) reran p
 | --- | --- | ---: | --- |
 | Frontend funds timeout job #36 | [e2b997a3…c460c8](https://stellar.expert/explorer/testnet/tx/e2b997a3f0131b8d143b0bd5c101ce6421926cca73abc0caf46b0ec2e4c460c8) | 6284332 | 0.50 official Testnet USDC escrow |
 | Frontend refunds job #36 | [1a619373…86a6d9](https://stellar.expert/explorer/testnet/tx/1a619373b5b385f2cd817545e85471a285625de5ffd562d63f28b46c9f86a6d9) | 6284341 | Full escrow to original buyer |
+
+## Installed Varial buyer purchase — December 17, 2026
+
+The user personally approved job #51 through the installed Varial extension in Chrome after reviewing the exact Test Net, buyer, `create_direct_job` contract call, service #1, threshold 1,000, snapshot v4 and 0.50 official Testnet USDC price. An earlier quote expired while the wallet was being unlocked; the frontend refused to submit that stale transaction and required a fresh review. Public [purchase evidence](evidence/ui/installed-varial-purchase-job-51-2026-12-17.json) separates this installed-wallet transaction from prior isolated signer bridges.
+
+| Action | Transaction | Ledger | Public result |
+| --- | --- | ---: | --- |
+| Varial-approved buyer funding | [1e6b7dcf…816842c](https://stellar.expert/explorer/testnet/tx/1e6b7dcf975eabadfd1adb899caab38957d9e6c921d82fdfe0922c4f1816842c) | 6302083 | Buyer debited 0.50 official Testnet USDC; contract escrow credited 0.50 |
+| Hosted provider NO-proof settlement | [5a0bbdbf…b6400e6](https://stellar.expert/explorer/testnet/tx/5a0bbdbf81fea16d2bbab75aa58b0eed04f94565b619ca993c64a6e59b6400e6) | 6302086 | Contract credited 0.49 official Testnet USDC to provider and 0.01 to treasury |
+
+The deployed core's job #51 status is settled with answer NO. `pnpm provider:observe-live` checked both Horizon transaction sources and indexed event bindings, then independently verified the public Groth16 bundle against the pinned verification key and deployed native verifier. The installed browser's [public receipt #51](https://blind-signal.vercel.app/receipts/51) also passed its independent verification action; the [390px capture](evidence/ui/installed-varial-job-51-receipt-390.png) had no overflow or page errors. The hosted provider used its own daemon signer, so provider-side installed-wallet approval remains a separate acceptance gap.
 
 ## Build and UI verification
 
