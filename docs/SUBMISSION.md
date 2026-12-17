@@ -14,6 +14,7 @@
 - Contract and verifier: [deployment manifest](../deployments/testnet.json)
 - Actual Testnet money/proof evidence: [evidence ledger](EVIDENCE.md)
 - Current live app screenshots: [desktop](evidence/ui/judge-home-1440.png), [mobile](evidence/ui/judge-home-390.png) and [capture checks](evidence/ui/judge-screenshots-2026-12-17.json)
+- New live Testnet journey: [three-minute WebM](evidence/media/live-testnet-journey-2026-12-17.webm) and [transaction/video evidence](evidence/live-testnet-demo-2026-12-17.json). New job #48 used a dedicated local CLI signer, with confirmed funding and proof-conditioned official test USDC settlement. Historical negative simulation, refund and agent scenes are separately labeled. This is not installed-wallet approval.
 - Public historical verification walkthrough: [WebM video](evidence/media/public-verification-2026-12-17.webm) and [capture evidence](evidence/public-walkthrough-2026-12-17.json). This does not show a new wallet signature or settlement.
 - Demo recording plan: [DEMO.md](DEMO.md)
 - Security and limitations: [SECURITY.md](SECURITY.md), [LIMITATIONS.md](LIMITATIONS.md), [acceptance matrix](ACCEPTANCE.md), [PROGRESS.md](../PROGRESS.md)
@@ -22,6 +23,6 @@
 
 1. Check the live DoraHacks countdown and submission form fields when ready to submit. The official rules, open theme, minimum repository/deployment/run requirements and optional video status were verified on December 17; the account-specific form and owner eligibility have not been completed. The owner's final submission action agrees to the organizer's rules.
 2. Complete the remaining installed-Freighter wallet acceptance journeys in [ACCEPTANCE.md](ACCEPTANCE.md), or disclose each precise gap in the submission. The sampled [provider/API privacy log check](evidence/privacy-sentinel.json) passed for its observed retention window. The local release gate passed; GitHub-hosted CI is unavailable because of the documented billing lock.
-3. Record and review the full wallet-signed demo from [DEMO.md](DEMO.md). The existing public walkthrough documents historical Testnet results, but it does not satisfy this live wallet journey. Add the full demo's public link only after verifying it.
+3. Review the new CLI-signed live Testnet video and its exact scope in [DEMO.md](DEMO.md). Record the separate installed-wallet approval journey if that gate is required for submission; the CLI-signed video does not satisfy that manual check.
 4. Check every public link in an unauthenticated browser, confirm Testnet transactions still resolve after any reset, and replace outdated screenshots or hashes if deployment changes.
 5. Submit from the authorized organizer account. Save the actual submission confirmation and timestamp here without private account data. No submission confirmation exists yet.

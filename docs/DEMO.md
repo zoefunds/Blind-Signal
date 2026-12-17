@@ -1,8 +1,10 @@
 # Three-minute Testnet demonstration runbook
 
+The [182.4-second live Testnet journey](evidence/media/live-testnet-journey-2026-12-17.webm) records new job #48 from service selection through a real 0.50 official test USDC purchase, provider proof, confirmed settlement and independent receipt verification. [Public evidence](evidence/live-testnet-demo-2026-12-17.json) supplies both confirmed transaction hashes, ledgers, exact balance deltas, file hash and edit intervals. The on-screen overlay says **edited for time**; cuts remove provider waiting and repeated static screens from one continuous job. The buyer signed with a dedicated local CLI identity, so this is **not** an installed-wallet approval. The invalid-proof simulation, refund #45 and agent job #10 are clearly labeled as separate historical examples. Source data is synthetic and self-attested.
+
 The [105.92-second public verification walkthrough](evidence/media/public-verification-2026-12-17.webm) was recorded from the live app on 2026-12-17. It shows historical confirmed job #39, its public proof reverified by a read-only RPC simulation, historical refund #36, agent policy, and the explorer. It is unauthenticated and contains no new wallet signature or transaction. Its [recording evidence](evidence/public-walkthrough-2026-12-17.json) includes the exact scope and file hash.
 
-The table below is the remaining three-minute wallet-signed recording plan. Use [the live demo preflight](https://blind-signal.vercel.app/demo) and a funded Stellar Testnet wallet. Its API/index and service checks are live, while the provider heartbeat is self-reported and cannot guarantee settlement. Record actual pending time or label edited time compression. Test assets have no monetary value. The provider's demo records are synthetic and self-attested.
+The table below is the remaining **installed-wallet** recording plan. Use [the live demo preflight](https://blind-signal.vercel.app/demo) and a funded Stellar Testnet wallet. Its API/index and service checks are live, while the provider heartbeat is self-reported and cannot guarantee settlement. Record actual pending time or label edited time compression. Test assets have no monetary value. The provider's demo records are synthetic and self-attested.
 
 | Time | Screen and action | Exact claim to show |
 | --- | --- | --- |

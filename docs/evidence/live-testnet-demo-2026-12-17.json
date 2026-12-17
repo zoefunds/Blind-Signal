@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "network": "Stellar Testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "asset": {"code": "USDC", "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5", "decimals": 7},
+  "recordedAt": "2026-12-17",
+  "jobId": "48",
+  "serviceId": "1",
+  "threshold": "500",
+  "funding": {"hash": "b8ea828a33697b8ce32373e97fb3e9c937c2cbf1be2536dc55aeeec05ef7f0e2", "ledger": 6298400, "createdAt": "2026-12-17T13:54:14Z", "horizonSuccessful": true},
+  "settlement": {"hash": "1d8f14154f9f488561c9bbe13f7ceab8b1dec1fdbca5a66de02cf9278964377d", "ledger": 6298403, "createdAt": "2026-12-17T13:54:29Z", "horizonSuccessful": true, "publicProofBundleVerified": true, "proofVerifiedOnChain": true},
+  "usdcBalanceDeltaAtomic": {"buyer": "-5000000", "provider": "4900000", "treasury": "100000", "escrow": "0"},
+  "video": {
+    "path": "media/live-testnet-journey-2026-12-17.webm",
+    "sha256": "f2ab75daac1c9a00eeb001a5ee907edcc04e44ae78da30419bb8118f0126eb10",
+    "durationSeconds": 182.4,
+    "resolution": "1280x720",
+    "audio": false,
+    "rawUnpublishedSha256": "d64dc05777d25120f046f147bd10754c956449432b48b6bc43dcd0c39ede77fb",
+    "rawDurationSeconds": 247.4,
+    "sourceIntervalsSeconds": [[0, 32], [41, 54], [60, 78], [128, 247.4]],
+    "editDisclosure": "Continuous new job #48; provider wait and redundant static screen time removed. On-screen overlay says edited for time. No transaction or proof state was fabricated."
+  },
+  "poster": {"path": "media/live-testnet-journey-poster-2026-12-17.png", "sha256": "9e894df73777aaafb9e4ef5ebab4f35e37d92598444934011da6b06ec45f6eea"},
+  "scope": {
+    "newPurchase": "Dedicated local CLI signer; not installed-wallet approval",
+    "newSettlement": "Hosted provider generated a real proof and contract settled official Testnet USDC",
+    "invalidProof": "Separate historical altered-proof read-only simulation, explicitly labeled in video",
+    "refund": "Separate historical confirmed job #45, explicitly labeled in video",
+    "agent": "Separate historical confirmed agent job #10, explicitly labeled in video",
+    "sourceData": "Synthetic and provider self-attested"
+  },
+  "browser": {"visitedScenes": 11, "allHttp200": true, "pageErrors": []},
+  "passed": true
+}
