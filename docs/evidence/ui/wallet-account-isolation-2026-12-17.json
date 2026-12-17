@@ -1,0 +1,26 @@
+{
+  "observedAtUtc": "2026-12-17T15:13:12.832Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "walletBridge": "ISOLATED_NODE_MESSAGE_SIGNERS_NOT_INSTALLED_EXTENSION",
+  "buyerAddress": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "providerAddress": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "checks": [
+    "Buyer profile loaded through actual hosted API session",
+    "Account switch detected before transaction signing",
+    "Stored CSRF cleared and authenticated view gated",
+    "Prior profile cache absent while second account fetch pending",
+    "Second exported profile belongs to second authenticated address",
+    "Server session revoked on logout"
+  ],
+  "walletRequestTypes": [
+    "REQUEST_ACCESS",
+    "REQUEST_NETWORK_DETAILS",
+    "REQUEST_PUBLIC_KEY",
+    "REQUEST_ALLOWED_STATUS",
+    "SUBMIT_BLOB"
+  ],
+  "transactionSigningRequests": 0,
+  "pageErrors": [],
+  "passed": true
+}

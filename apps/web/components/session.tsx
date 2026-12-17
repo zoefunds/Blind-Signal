@@ -68,6 +68,16 @@ export function Providers({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => notify(""), 6000);
     return () => clearTimeout(timer);
   }, [message]);
+  function adoptAddress(next: string) {
+    if (address && next !== address) {
+      client.clear();
+      setAuth(false);
+      setCsrf("");
+      sessionStorage.removeItem("bs-csrf");
+    }
+    setAddress(next);
+    sessionStorage.setItem("bs-wallet", next);
+  }
   async function signer(): Promise<Signer> {
     const w = await import("@stellar/freighter-api");
     const a = await w.getAddress(),
@@ -80,8 +90,7 @@ export function Providers({ children }: { children: ReactNode }) {
         "Select Stellar Testnet in your wallet. Signing is disabled on other networks.",
       );
     if (address && a.address !== address) {
-      setAddress(a.address);
-      setAuth(false);
+      adoptAddress(a.address);
       throw new Error("Your wallet account changed. Review the action again.");
     }
     return {
@@ -118,9 +127,8 @@ export function Providers({ children }: { children: ReactNode }) {
       if (a.error || !a.address)
         throw new Error(a.error?.message ?? "Wallet access declined");
       const n = await w.getNetworkDetails();
-      setAddress(a.address);
+      adoptAddress(a.address);
       setNetwork(n.networkPassphrase);
-      sessionStorage.setItem("bs-wallet", a.address);
       if (n.networkPassphrase !== NETWORK)
         throw new Error(
           "Connected in read-only mode. Select Stellar Testnet in your wallet before signing.",
