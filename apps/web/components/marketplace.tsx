@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
+  api,
   useApi,
   type Envelope,
   type Service,
@@ -33,6 +34,12 @@ import {
 } from "./ui";
 import { TransactionAction } from "./session";
 import manifest from "../../../deployments/testnet.json";
+function usdcAtomic(balance: string) {
+  if (!/^\d+(?:\.\d{1,7})?$/.test(balance))
+    throw new Error("Wallet returned an invalid USDC balance. Refresh and try again.");
+  const [whole, fraction = ""] = balance.split(".");
+  return BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"));
+}
 export function ServiceCard({ service: s }: { service: Service }) {
   return (
     <Link href={`/marketplace/${s.id}`} className="panel service-card">
@@ -418,6 +425,19 @@ export function ServiceDetail({ id }: { id: string }) {
                 );
               const w = await import("@stellar/freighter-api");
               const a = await w.getAddress();
+              if (a.error || !a.address)
+                throw new Error("Reconnect your Testnet wallet to continue.");
+              const walletStatus = await api<{
+                exists: boolean;
+                hasTrustline: boolean;
+                usdcBalance: string;
+              }>(`/v1/wallets/${a.address}/status`);
+              if (!walletStatus.exists)
+                throw new Error("Your Testnet account needs XLM before it can buy a query. Set up your wallet in onboarding.");
+              if (!walletStatus.hasTrustline)
+                throw new Error("Add the official Circle Testnet USDC trustline in wallet onboarding before buying a query.");
+              if (usdcAtomic(walletStatus.usdcBalance) < fresh.price)
+                throw new Error(`Insufficient official Testnet USDC: ${walletStatus.usdcBalance} available; ${money(fresh.price)} required. Fund your wallet and refresh its balance in onboarding.`);
               const { expiresAt, fee, payout, asOfLedger, ...terms } = fresh;
               return { buyer: a.address, quote: terms };
             }}

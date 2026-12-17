@@ -55,6 +55,8 @@ On 2026-12-17, seeded snapshots reached the contract's 86,400-second age limit a
 
 The [live privacy sentinel](evidence/privacy-sentinel.json) used Vercel CLI 69.4.0 to retrieve actual daemon runtime logs from the job #39 window. It checked six locally held secret keys, 17 encrypted snapshots, four long private totals, 21 public API/RPC/browser payloads, 322 hosted database rows, 448 tracked files, 18 daemon log entries, and two API log entries. No secret sentinel or private field name appeared. Daemon application log keys matched the public stage schema and no long individual private slot value appeared. This is an observed deployment and retention-window check, not a claim about logs outside the sampled window.
 
+The [hosted wallet balance guard](evidence/ui/wallet-balance-guards-2026-12-17.json) read live Horizon-backed status for an account with an official Circle Testnet USDC trustline and zero USDC, then showed an actionable funding error before a signing request. A separate funded Testnet account reached purchase review with no automatic signature or transfer. Rejected access and wrong-network guards still passed. This used an isolated Freighter message harness; installed extension approvals remain unverified.
+
 | Action | Transaction | Ledger | Result |
 | --- | --- | ---: | --- |
 | Frontend funds timeout job #36 | [e2b997a3…c460c8](https://stellar.expert/explorer/testnet/tx/e2b997a3f0131b8d143b0bd5c101ce6421926cca73abc0caf46b0ec2e4c460c8) | 6284332 | 0.50 official Testnet USDC escrow |

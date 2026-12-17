@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {chromium,expect} from '@playwright/test';
 
 // Isolated Freighter message harness. This verifies UI guards; it does not
 // replace the installed-extension acceptance journey or broadcast a transaction.
 const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
 const buyer='GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY';
+const zeroUsdcWallet=JSON.parse(readFileSync('docs/evidence/ui/live-onboarding-bridge.json','utf8')).address;
 const testnet='Test SDF Network ; September 2015';
 const mainnet='Public Global Stellar Network ; September 2015';
 const futurenet='Test SDF Future Network ; October 2022';
 const browser=await chromium.launch({headless:true});
 const checks=[];
 try{
-  async function pageWithWallet({rejectAccess=false,network=mainnet}={}){
+  async function pageWithWallet({rejectAccess=false,network=mainnet,address=buyer}={}){
     const context=await browser.newContext();
     await context.addInitScript(({address,reject,passphrase})=>{
       window.freighter=true;
@@ -26,7 +28,7 @@ try{
         else if(request.type==='REQUEST_NETWORK_DETAILS')response={networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:window.__walletHarness.network}};
         window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,...response},window.location.origin);
       });
-    },{address:buyer,reject:rejectAccess,passphrase:network});
+    },{address,reject:rejectAccess,passphrase:network});
     return {context,page:await context.newPage()};
   }
 
@@ -55,6 +57,40 @@ try{
     await context.close();
   }
   {
+    const response=await fetch(`https://blind-signal-api.vercel.app/v1/wallets/${zeroUsdcWallet}/status`);
+    assert.equal(response.status,200);
+    const actual=await response.json();
+    assert(actual.exists&&actual.hasTrustline&&actual.usdcBalance==='0.0000000','low-balance check requires a real zero-USDC Testnet wallet');
+    const {context,page}=await pageWithWallet({network:testnet,address:zeroUsdcWallet});
+    await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+    await page.getByRole('button',{name:'Connect wallet',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toBeHidden();
+    await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+    await page.getByRole('button',{name:'Review & purchase'}).click();
+    await expect(page.getByRole('dialog',{name:'Review & purchase'})).toContainText('Insufficient official Testnet USDC',{timeout:45000});
+    const requests=await page.evaluate(()=>window.__walletHarness.requests);
+    assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
+    checks.push('Real zero-USDC Testnet wallet sees actionable balance error before signing');
+    await context.close();
+  }
+  {
+    const response=await fetch(`https://blind-signal-api.vercel.app/v1/wallets/${buyer}/status`);
+    assert.equal(response.status,200);
+    const actual=await response.json();
+    assert(actual.exists&&actual.hasTrustline&&Number(actual.usdcBalance)>=0.5,'funded-wallet review requires an actual Testnet balance');
+    const {context,page}=await pageWithWallet({network:testnet});
+    await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+    await page.getByRole('button',{name:'Connect wallet',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toBeHidden();
+    await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+    await page.getByRole('button',{name:'Review & purchase'}).click();
+    await expect(page.getByRole('dialog',{name:'Review & purchase'}).getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});
+    const requests=await page.evaluate(()=>window.__walletHarness.requests);
+    assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
+    checks.push('Real funded Testnet wallet reaches review without automatic signing');
+    await context.close();
+  }
+  {
     const {context,page}=await pageWithWallet({network:testnet});
     await page.goto(origin+'/settings',{waitUntil:'networkidle'});
     await page.locator('#main-content').getByRole('button',{name:'Connect wallet',exact:true}).click();
@@ -67,5 +103,5 @@ try{
     checks.push('Network switch after connection blocks message signing before challenge');
     await context.close();
   }
-  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',checks,passed:checks.length===4},null,2));
+  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',checks,passed:checks.length===6},null,2));
 }finally{await browser.close();}
