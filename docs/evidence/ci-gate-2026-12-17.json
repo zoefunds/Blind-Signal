@@ -1,0 +1,12 @@
+{
+  "dateUtc": "2026-12-17",
+  "repository": "zoefunds/Blind-Signal",
+  "sourceCommit": "08dd3c4",
+  "checkRunId": 153953553830,
+  "checkName": "verify",
+  "status": "completed",
+  "conclusion": "failure",
+  "annotation": "The job was not started because your account is locked due to a billing issue.",
+  "jobStepsExecuted": 0,
+  "interpretation": "Infrastructure gate failure before runner startup; no CI test outcome can be inferred"
+}
