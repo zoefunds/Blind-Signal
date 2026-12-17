@@ -33,7 +33,7 @@ type Wallet = {
   csrf: string;
   connect: () => Promise<void>;
   authenticate: () => Promise<void>;
-  disconnect: () => void;
+  disconnect: () => Promise<void>;
   signer: () => Promise<Signer>;
   notify: (s: string) => void;
 };
@@ -168,12 +168,12 @@ export function Providers({ children }: { children: ReactNode }) {
     setAuth(true);
     notify("Wallet ownership verified");
   }
-  function disconnect() {
+  async function disconnect() {
     if (authenticated)
-      void api("/v1/auth/logout", {
+      await api("/v1/auth/logout", {
         method: "POST",
         headers: { "x-csrf-token": csrf },
-      }).catch(() => {});
+      });
     setAddress("");
     setAuth(false);
     setCsrf("");

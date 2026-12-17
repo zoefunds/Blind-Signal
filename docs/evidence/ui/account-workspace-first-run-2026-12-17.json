@@ -1,0 +1,22 @@
+{
+  "observedAtUtc": "2026-12-17T14:26:51.298Z",
+  "origin": "https://blind-signal.vercel.app",
+  "frontendDeployment": "dpl_2UTASh8QvDj1chCtC9n9WSUfCuNC",
+  "network": "Stellar Testnet",
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_FREIGHTER",
+  "walletRequestTypes": ["REQUEST_ACCESS", "REQUEST_NETWORK_DETAILS", "REQUEST_PUBLIC_KEY", "REQUEST_ALLOWED_STATUS", "SUBMIT_BLOB"],
+  "checks": [
+    "Hosted wallet challenge authenticated the test address with a real signed message",
+    "Authenticated profile mutation without CSRF was denied",
+    "Profile save persists through reload and exports actual saved preferences",
+    "Accessibility settings persist and update rendered document state",
+    "Real buyer job notifications marked read through the latest indexed ledger",
+    "Notification opens its actual Testnet job",
+    "Disconnect removes browser wallet state and invalidates hosted API session"
+  ],
+  "profileRestored": true,
+  "notificationCount": 88,
+  "notificationLatestLedger": 6298684,
+  "pageErrors": [],
+  "passed": true
+}

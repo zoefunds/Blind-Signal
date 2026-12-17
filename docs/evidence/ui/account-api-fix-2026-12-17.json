@@ -1,0 +1,31 @@
+{
+  "network": "Stellar Testnet",
+  "origin": "https://blind-signal.vercel.app",
+  "finding": "The shared browser API helper set application/json Content-Type on empty POST requests. Fastify returned HTTP 400 for mark-notifications-read and logout; logout previously cleared local state while silently ignoring the failed server revocation.",
+  "before": {
+    "markReadHttp": 400,
+    "responseCode": "Body cannot be empty when content-type is set to 'application/json'",
+    "readThroughLedger": 6272658,
+    "latestBuyerNotificationLedger": 6298684
+  },
+  "fix": "Only set JSON Content-Type when a string body exists. Await server logout before clearing local wallet/session state; surface an API failure and keep the session available for retry.",
+  "deployments": {
+    "emptyPostFix": "dpl_2UTASh8QvDj1chCtC9n9WSUfCuNC",
+    "truthfulLogoutFix": "dpl_BmTCQhJtY6g98msz48xzb1jSmNP2",
+    "productionAliasReady": true
+  },
+  "after": {
+    "firstRun": "account-workspace-first-run-2026-12-17.json",
+    "finalRun": "account-workspace-live-2026-12-17.json",
+    "markReadReachedLedger": 6298684,
+    "normalLogoutHttp": 200,
+    "sessionAfterLogoutHttp": 401,
+    "isolatedLogoutOutage": "The live session stayed visible and the UI offered retry; no real API outage was induced.",
+    "profileRestored": true,
+    "hostedUiSuite": "PASS with WEB_ORIGIN=https://blind-signal.vercel.app; isolated transaction/recovery checks, route/interactions, 25 extreme-width routes, wallet guards and provider monitors",
+    "webProductionBuild": "PASS",
+    "lint": "PASS"
+  },
+  "limits": "The browser wallet bridge used a dedicated local Testnet key to sign a real API challenge. It is not installed Freighter. The hosted UI suite contains explicitly isolated wallet and provider-state fixtures; no new financial transaction was sent in this account check.",
+  "passed": true
+}

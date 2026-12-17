@@ -388,6 +388,7 @@ function ProfileForm({ settings }: { settings: boolean }) {
     q = useApi<Profile>("/v1/me");
   const [form, setForm] = useState<Profile | null>(null),
     [busy, setBusy] = useState(false),
+    [signingOut, setSigningOut] = useState(false),
     [error, setError] = useState<unknown>(null);
   useEffect(() => {
     if (q.data) {
@@ -515,7 +516,13 @@ function ProfileForm({ settings }: { settings: boolean }) {
           <Link className="text-link" href="/onboarding">
             Balances & funding →
           </Link>
-          <Button className="secondary" onClick={w.disconnect}>
+          <Button className="secondary" busy={signingOut} onClick={async () => {
+            setSigningOut(true);
+            setError(null);
+            try { await w.disconnect(); }
+            catch (e) { setError(e); w.notify("Sign-out could not reach the API. Your session remains active; try again."); }
+            finally { setSigningOut(false); }
+          }}>
             Disconnect wallet
           </Button>
         </Panel>
