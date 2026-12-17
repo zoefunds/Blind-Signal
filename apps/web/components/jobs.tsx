@@ -50,14 +50,16 @@ export function JobStatus({ status }: { status: number }) {
 }
 export function JobsTable({ jobs }: { jobs: Job[] }) {
   return (
-    <div className="table-wrap" role="region" aria-label="Queries table" tabIndex={0}>
+    <>
+    <div className="table-wrap jobs-desktop-table" role="region" aria-label="Queries table" tabIndex={0}>
       <table>
         <thead>
           <tr>
             <th>Query</th>
             <th>Template / threshold</th>
             <th>Status</th>
-            <th>Escrow</th>
+            <th>Funding</th>
+            <th>Price</th>
             <th>Created</th>
             <th>Result</th>
           </tr>
@@ -75,6 +77,7 @@ export function JobsTable({ jobs }: { jobs: Job[] }) {
               <td>
                 <JobStatus status={j.status} />
               </td>
+              <td>{j.terms.funding.tag === "Vault" ? "Agent vault" : "Direct wallet"}</td>
               <td>{money(j.terms.price)} USDC</td>
               <td>{time(j.terms.created_at)}</td>
               <td>{j.status === 2 ? (j.answer ? "YES" : "NO") : "—"}</td>
@@ -83,15 +86,38 @@ export function JobsTable({ jobs }: { jobs: Job[] }) {
         </tbody>
       </table>
     </div>
+    <div className="jobs-mobile-cards">
+      {jobs.map((j) => (
+        <Link className="panel job-card" href={`/jobs/${j.terms.id}`} key={j.terms.id}>
+          <div className="job-card-head"><span className="mono">Query #{j.terms.id}</span><JobStatus status={j.status} /></div>
+          <strong>{j.terms.template_id === 1 ? "Inventory" : "Revenue"} ≥ {j.terms.threshold}</strong>
+          <div className="job-card-details">
+            <span>Funding</span><span>{j.terms.funding.tag === "Vault" ? "Agent vault" : "Direct wallet"}</span>
+            <span>Price</span><span>{money(j.terms.price)} test USDC</span>
+            <span>Result</span><span>{j.status === 2 ? (j.answer ? "YES" : "NO") : j.status === 3 ? "Refunded" : "Awaiting proof"}</span>
+            <span>Created</span><span>{time(j.terms.created_at)}</span>
+          </div>
+          <span className="text-link">Open query ↗</span>
+        </Link>
+      ))}
+    </div>
+    </>
   );
 }
 export function Jobs({ provider = false }: { provider?: boolean }) {
   const w = useWallet(),
     [view, setView] = useState("all"),
     [status, setStatus] = useState(""),
+    [funding, setFunding] = useState(""),
     [cursor, setCursor] = useState(0);
+  const params = new URLSearchParams({limit:"24",cursor:String(cursor),...(status?{status}:{}),...(funding?{funding}:{})});
+  if (provider && w.address) params.set("provider",w.address);
+  else if (view === "mine" && w.address) params.set("buyer",w.address);
+  else if (view === "agent" && w.address) params.set("agent",w.address);
+  else if (view === "provider" && w.address) params.set("provider",w.address);
+  const disconnectedView = !provider && view !== "all" && !w.address;
   const q = useApi<Envelope<Job[]>>(
-    `/v1/jobs?limit=24&cursor=${cursor}${status ? `&status=${status}` : ""}${provider && w.address ? `&provider=${w.address}` : view === "mine" && w.address ? `&buyer=${w.address}` : ""}`,
+    disconnectedView ? null : `/v1/jobs?${params}`,
     10000,
   );
   return (
@@ -130,7 +156,13 @@ export function Jobs({ provider = false }: { provider?: boolean }) {
                 setCursor(0);
               }}
             >
-              My queries{!w.address ? " · connect wallet" : ""}
+              My purchases{!w.address ? " · connect wallet" : ""}
+            </button>
+            <button disabled={!w.address} className={view === "agent" ? "active" : ""} onClick={() => {setView("agent");setCursor(0);}}>
+              Agent-signed
+            </button>
+            <button disabled={!w.address} className={view === "provider" ? "active" : ""} onClick={() => {setView("provider");setCursor(0);}}>
+              Provider jobs
             </button>
           </div>
         )}
@@ -147,8 +179,17 @@ export function Jobs({ provider = false }: { provider?: boolean }) {
           <option value="2">Settled</option>
           <option value="3">Refunded</option>
         </select>
+        <select aria-label="Funding source" value={funding} onChange={(event) => {setFunding(event.target.value);setCursor(0);}}>
+          <option value="">All funding sources</option>
+          <option value="Direct">Direct wallet</option>
+          <option value="Vault">Agent vault</option>
+        </select>
       </div>
-      {q.isPending ? (
+      {disconnectedView ? (
+        <Empty title="Connect a Testnet wallet to use this view" href="/onboarding" label="Connect wallet">
+          Wallet-specific buyer, agent, and provider filters need a connected public address.
+        </Empty>
+      ) : q.isPending ? (
         <Skeleton />
       ) : q.error ? (
         <ErrorBox error={q.error} retry={() => void q.refetch()} />
@@ -156,11 +197,11 @@ export function Jobs({ provider = false }: { provider?: boolean }) {
         <JobsTable jobs={q.data.data} />
       ) : (
         <Empty
-          title="No queries in this view"
+          title={provider ? "No provider queries" : view === "mine" ? "No purchases from this wallet" : view === "agent" ? "No agent-signed queries" : view === "provider" ? "No jobs for this provider" : "No queries in this view"}
           href="/marketplace"
           label="Explore services"
         >
-          Fund a query to start building your verifiable intelligence history.
+          {provider ? "Funded jobs for this provider appear here with their immutable terms." : view === "agent" ? "Queries signed by this agent appear here after their vault policy permits a purchase." : "Fund a query to start building your verifiable intelligence history."}
         </Empty>
       )}
       <IndexStatus data={q.data} />

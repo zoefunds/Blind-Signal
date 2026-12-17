@@ -1,0 +1,38 @@
+{
+  "dateUtc": "2026-12-17T06:33:40Z",
+  "environment": {
+    "api": "https://blind-signal-api.vercel.app",
+    "apiDeployment": "dpl_DaVn2GnWnvLHuX3rWpAXUqFjZyAs",
+    "frontend": "https://blind-signal.vercel.app",
+    "frontendDeployment": "dpl_G2DgiH2jvS9uLtyJSN3HFNw5F9Na",
+    "network": "Stellar Testnet"
+  },
+  "liveApi": {
+    "allJobs": 41,
+    "newestIds": [41, 40, 39, 38],
+    "directJobs": 33,
+    "vaultJobs": 8,
+    "newestVaultJobId": 34,
+    "agentAddress": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+    "agentSignedJobs": 8,
+    "filterRunsBeforePagination": true
+  },
+  "hostedBrowser": {
+    "mobileWidthPx": 390,
+    "mobileCardsVisible": true,
+    "desktopTableHiddenOnMobile": true,
+    "mobileFirstJobId": 41,
+    "vaultFilterRows": 8,
+    "vaultFirstJobId": 34,
+    "directFirstPageRows": 24,
+    "directSecondPageRows": 9,
+    "directSecondPageFirstJobId": 15,
+    "horizontalOverflow": false,
+    "axeWcag2a2aa21a21aaViolations": 0,
+    "pageErrors": 0,
+    "publicInteractionRegressionChecks": 25,
+    "publicInteractionRegressionPageErrors": 0
+  },
+  "validation": ["pnpm typecheck", "pnpm lint", "pnpm web:build"],
+  "limitations": ["Browser role filters were checked with a public-address session harness, not an installed wallet signature.", "No new money transaction was submitted during these UI checks."]
+}
