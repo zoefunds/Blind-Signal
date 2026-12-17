@@ -4,13 +4,10 @@ import { useState } from "react";
 import {
   ArrowUpRight,
   BookOpen,
-  Check,
   Download,
-  ShieldCheck,
 } from "lucide-react";
 import {
   Button,
-  CopyButton,
   Details,
   ErrorBox,
   Field,
@@ -19,7 +16,7 @@ import {
   Pill,
 } from "./ui";
 import { useWallet } from "./session";
-import { useApi, api, download, explorer, short } from "@/lib/api";
+import { useApi, api, download, explorer, type Envelope, type Service } from "@/lib/api";
 import manifest from "../../../deployments/testnet.json";
 const topics = [
   [
@@ -584,11 +581,7 @@ export function Demo() {
         title="Follow the proof. Follow the payment."
         description="These actions use real Stellar Testnet contracts and official test USDC. Nothing on this page simulates a transaction."
       />
-      <div className="notice warning">
-        The demo provider must be running to settle new queries. If it is
-        unavailable, funded jobs remain refundable after expiry. Provider
-        telemetry is not a settlement guarantee.
-      </div>
+      <DemoReadiness walletReady={!!w.address && w.network === manifest.networkPassphrase} />
       <div className="stack">
         {steps.map(([n, title, desc, href, label]) => (
           <Panel key={n}>
@@ -622,5 +615,30 @@ export function Demo() {
         </a>
       </Panel>
     </>
+  );
+}
+function DemoReadiness({ walletReady }: { walletReady: boolean }) {
+  const network = useApi<{ ready: boolean; network: string; indexLagLedgers: number; coverageGap: boolean; indexStale: boolean }>("/readyz", 15000);
+  const service = useApi<Envelope<Service>>(`/v1/services/${manifest.publicDemoServiceIds[0]}`, 15000);
+  const provider = useApi<{ online: boolean; lastSeen: string | null; source: string }>(service.data ? `/v1/providers/${service.data.data.provider}/presence` : null, 15000);
+  const snapshot = service.data?.data.snapshot;
+  const fresh = !!snapshot && BigInt(snapshot.data.observed_at) + BigInt(service.data!.data.terms.max_age) >= BigInt(Math.floor(Date.now() / 1000));
+  const providerPathAvailable = network.data?.ready === true && service.data?.data.active === true && fresh && provider.data?.online === true;
+  return (
+    <Panel title="Live demo readiness">
+      <p style={{ marginBottom: 16 }}>These are current public checks. Provider presence is self-reported and never guarantees proof or payment; the contract checks a fresh quote when a query is funded.</p>
+      {network.isPending || service.isPending || (service.data && provider.isPending) ? <p className="notice">Checking Testnet, inventory snapshot, and provider heartbeat…</p> : null}
+      {network.error && <ErrorBox error={network.error} retry={() => void network.refetch()} />}
+      {service.error && <ErrorBox error={service.error} retry={() => void service.refetch()} />}
+      {provider.error && <ErrorBox error={provider.error} retry={() => void provider.refetch()} />}
+      <Details rows={[
+        ["Testnet API and index", network.data ? network.data.ready ? `Ready · ${network.data.indexLagLedgers} ledger lag` : "Degraded · do not sign until recovered" : "Checking or unavailable"],
+        ["Inventory snapshot", service.data ? !service.data.data.active ? "Service inactive" : fresh ? `v${service.data.data.latest} within registered max age` : "Snapshot stale or unavailable" : "Checking or unavailable"],
+        ["Demo provider", provider.data ? provider.data.online ? "Heartbeat reported within 90 seconds" : "No recent heartbeat · settlement may be delayed" : "Checking or unavailable"],
+        ["Your wallet", walletReady ? "Connected on Stellar Testnet" : "Connect and verify Stellar Testnet before funding"],
+      ]} />
+      <Pill tone={providerPathAvailable ? "success" : "warning"}>{providerPathAvailable ? "Provider path currently available" : "Check readiness before funding"}</Pill>
+      <p style={{ marginTop: 14, fontSize: 12 }}>If a funded query is not settled, its escrow remains refundable after the on-chain deadline. The timeout scenario intentionally has no automatic proof.</p>
+    </Panel>
   );
 }

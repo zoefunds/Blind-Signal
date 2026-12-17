@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {chromium,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import manifest from '../../deployments/testnet.json' with {type:'json'};
+
+const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage();
+const errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+try{
+  const readyResponse=await page.request.get(`${origin}/api/readyz`);
+  const serviceResponse=await page.request.get(`${origin}/api/v1/services/${manifest.publicDemoServiceIds[0]}`);
+  assert.equal(serviceResponse.status(),200);
+  const ready=await readyResponse.json();
+  const service=(await serviceResponse.json()).data;
+  const presenceResponse=await page.request.get(`${origin}/api/v1/providers/${service.provider}/presence`);
+  assert.equal(presenceResponse.status(),200);
+  const presence=await presenceResponse.json();
+  const fresh=!!service.snapshot && BigInt(service.snapshot.data.observed_at)+BigInt(service.terms.max_age)>=BigInt(Math.floor(Date.now()/1000));
+  const providerPathAvailable=ready.ready===true&&service.active===true&&fresh&&presence.online===true;
+  await page.goto(`${origin}/demo`,{waitUntil:'domcontentloaded',timeout:60000});
+  const panel=page.locator('.panel').filter({hasText:'Live demo readiness'});
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText('Testnet API and index')).toBeVisible();
+  await expect(panel.getByText('Inventory snapshot',{exact:true})).toBeVisible();
+  await expect(panel.getByText('Demo provider',{exact:true})).toBeVisible();
+  await expect(panel.getByText('Your wallet',{exact:true})).toBeVisible();
+  await expect(panel.getByText(providerPathAvailable?'Provider path currently available':'Check readiness before funding')).toBeVisible({timeout:30000});
+  await expect(panel.getByText('Connect and verify Stellar Testnet before funding')).toBeVisible();
+  await expect(panel.getByText(/self-reported and never guarantees proof or payment/)).toBeVisible();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  assert.deepEqual(accessibility.violations.map(v=>v.id),[]);
+  await page.setViewportSize({width:1440,height:900});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.route('**/api/v1/providers/**/presence',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({online:false,lastSeen:null,source:'PROVIDER_REPORTED'})}));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(panel.getByText('No recent heartbeat · settlement may be delayed')).toBeVisible({timeout:30000});
+  await expect(panel.getByText('Check readiness before funding')).toBeVisible();
+  assert.deepEqual(errors,[]);
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId:service.id,provider:service.provider,readyz:{httpStatus:readyResponse.status(),ready:ready.ready,indexLagLedgers:ready.indexLagLedgers},service:{active:service.active,snapshotVersion:service.latest,snapshotWithinRegisteredMaxAge:fresh},presence:{online:presence.online,source:presence.source,lastSeen:presence.lastSeen},uiProviderPathAvailable:providerPathAvailable,uiWalletUnconnected:true,mobileAndDesktopOverflow:false,automatedWcagViolations:0,isolatedOfflinePresenceFixturePassed:true,pageErrors:errors,noWalletSignatureOrMoneyAction:true,passed:true};
+  await writeFile('docs/evidence/ui/demo-readiness-2026-12-17.json',JSON.stringify(evidence,null,2)+'\n');
+  console.log(JSON.stringify(evidence));
+}finally{await browser.close();}

@@ -1,0 +1,30 @@
+{
+  "observedAtUtc": "2026-12-17T07:02:21.679Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "serviceId": "1",
+  "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "readyz": {
+    "httpStatus": 200,
+    "ready": true,
+    "indexLagLedgers": 8
+  },
+  "service": {
+    "active": true,
+    "snapshotVersion": "3",
+    "snapshotWithinRegisteredMaxAge": true
+  },
+  "presence": {
+    "online": true,
+    "source": "PROVIDER_REPORTED",
+    "lastSeen": "2026-12-17T07:02:05.334Z"
+  },
+  "uiProviderPathAvailable": true,
+  "uiWalletUnconnected": true,
+  "mobileAndDesktopOverflow": false,
+  "automatedWcagViolations": 0,
+  "isolatedOfflinePresenceFixturePassed": true,
+  "pageErrors": [],
+  "noWalletSignatureOrMoneyAction": true,
+  "passed": true
+}
