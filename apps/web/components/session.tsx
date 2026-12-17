@@ -531,6 +531,49 @@ export function TransactionAction({
       setError(e);
     } finally {setBusy(false);}
   }
+  async function discardSigned() {
+    const saved = savedTransaction(localStorage.getItem(key));
+    if (!ownsPending || !saved?.signedXdr || saved.stage !== "SIGNED" || saved.hash !== hash) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const signer = await wallet.signer();
+      if (signer.publicKey !== wallet.address) throw new Error("Reconnect the original Testnet wallet before clearing this signature.");
+      const status = await api<{ status: string }>(`/v1/transactions/${hash}`);
+      if (status.status !== "NOT_FOUND") throw new Error("This hash has a network result. Check its transaction status before clearing it.");
+      const { TransactionBuilder, Horizon } = await import("@stellar/stellar-sdk");
+      const signed = TransactionBuilder.fromXDR(saved.signedXdr, manifest.networkPassphrase) as import("@stellar/stellar-sdk").Transaction;
+      const actual = Array.from(signed.hash(), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (actual !== hash || signed.source !== wallet.address || signed.signatures.length === 0)
+        throw new Error("The saved signature does not match this wallet and hash. Keep the hash for reconciliation.");
+      const maxTime = signed.timeBounds?.maxTime;
+      if (!maxTime || BigInt(maxTime) === 0n) throw new Error("This signature has no finite expiry. Keep its hash for reconciliation.");
+      const { BlindSignalClient } = await import("../../../packages/sdk/src/index");
+      const ledger = await new BlindSignalClient(manifest).ledger();
+      if (ledger.timestamp <= BigInt(maxTime) + 20n)
+        throw new Error("This signed transaction can still execute. Keep its hash and wait until its time limit has passed before clearing it.");
+      const horizon = new Horizon.Server(manifest.horizonUrl);
+      try {
+        await horizon.transactions().transaction(hash).call();
+        throw new Error("Horizon has a result for this transaction. Check its status before clearing it.");
+      } catch (lookupError) {
+        const { isHorizonNotFound } = await import("@/lib/trustline-intent");
+        if (!isHorizonNotFound(lookupError)) throw lookupError;
+      }
+      const account = await horizon.loadAccount(wallet.address);
+      if (BigInt(account.sequence) >= BigInt(signed.sequence))
+        throw new Error("This account sequence has been used while the hash is unresolved. Keep the signature and check the ledger before starting another transaction.");
+      localStorage.removeItem(key);
+      setHash("");
+      setSavedScope(null);
+      setIntent(null);
+      setStatus("");
+      setOpen(false);
+      wallet.notify("Expired signature cleared after hash and account-sequence checks.");
+    } catch (e) {
+      setError(e);
+    } finally {setBusy(false);}
+  }
   return (
     <>
       <Button
@@ -580,14 +623,7 @@ export function TransactionAction({
             <Button busy={busy} disabled={!ownsPending} onClick={() => void rebroadcast()}>
               Submit signed transaction on Testnet
             </Button>
-            <Button className="secondary" disabled={busy} onClick={() => {
-              localStorage.removeItem(key);
-              setHash("");
-              setSavedScope(null);
-              setIntent(null);
-              setStatus("");
-              setOpen(false);
-            }}>Discard without submitting</Button>
+            <Button className="secondary" disabled={busy} onClick={() => void discardSigned()}>Check if safe to discard</Button>
           </>
         ) : status === "PENDING" ? (
           <>
