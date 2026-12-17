@@ -1,0 +1,40 @@
+{
+  "observedAtUtc": "2026-12-17T15:07:23.246Z",
+  "origin": "https://blind-signal.vercel.app",
+  "api": "https://blind-signal-api.vercel.app",
+  "source": "Actual indexed Testnet events and authoritative job/receipt; outage state tested with an explicitly isolated HTTP 503",
+  "events": {
+    "settled": {
+      "jobId": "49",
+      "ledger": "6298684",
+      "txHash": "e23801265b26fbac8adf076bff92076d7f5add8ad72279eea00e15539e259803"
+    },
+    "refunded": {
+      "jobId": "45",
+      "ledger": "6297919",
+      "txHash": "76acc6ec1e9a4093290ba6473e6234682f9da092f5f16761ee02f086ac542c44"
+    }
+  },
+  "settledProofVerifiedOnChain": true,
+  "refundStatus": 3,
+  "widths": [
+    {
+      "width": 390,
+      "status": 200,
+      "settledJob": "49",
+      "refundedJob": "45",
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "status": 200,
+      "settledJob": "49",
+      "refundedJob": "45",
+      "noOverflow": true
+    }
+  ],
+  "mobileAccessibilityViolations": [],
+  "isolatedErrorState": true,
+  "pageErrors": [],
+  "passed": true
+}
