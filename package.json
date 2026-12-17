@@ -34,6 +34,7 @@
     "typescript": "7.0.2"
   },
   "scripts": {
+    "evidence:market-economics": "node scripts/measure-demo-economics.mjs",
     "bootstrap": "node scripts/bootstrap.mjs",
     "zk:build": "node scripts/zk-build.mjs",
     "zk:setup": "node scripts/zk-setup.mjs",

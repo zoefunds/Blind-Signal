@@ -1,0 +1,106 @@
+{
+  "observedAtUtc": "2026-12-17T12:56:01.083Z",
+  "network": "Stellar Testnet",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "sourceEvidence": [
+    "docs/evidence/provider-auto-rotation-2026-12-17.json",
+    "docs/evidence/timeout-rotation-2026-12-17.json",
+    "docs/evidence/circuit-tests.json",
+    "docs/evidence/worker-job-8.json"
+  ],
+  "horizon": "https://horizon-testnet.stellar.org",
+  "jobs": [
+    {
+      "jobId": "42",
+      "status": "SETTLED",
+      "priceAtomic": "5000000",
+      "providerPayoutAtomic": "4900000",
+      "protocolFeeAtomic": "100000",
+      "transactions": [
+        {
+          "label": "job-42-fund",
+          "hash": "e3ba506a3e631f56f671cd191d0d2a902b93754915b96516739953da7b5f1774",
+          "ledger": 6293873,
+          "createdAt": "2026-12-17T07:36:59Z",
+          "feeChargedStroops": "678631",
+          "feeChargedXlm": "0.0678631"
+        },
+        {
+          "label": "job-42-settle",
+          "hash": "70ec1f9f7fe679dcdab6db54fca989b1ebc505659e0cf4e324eed18b3e9f18ae",
+          "ledger": 6293877,
+          "createdAt": "2026-12-17T07:37:19Z",
+          "feeChargedStroops": "69283",
+          "feeChargedXlm": "0.0069283"
+        }
+      ]
+    },
+    {
+      "jobId": "43",
+      "status": "SETTLED",
+      "priceAtomic": "5000000",
+      "providerPayoutAtomic": "4900000",
+      "protocolFeeAtomic": "100000",
+      "transactions": [
+        {
+          "label": "job-43-fund",
+          "hash": "6ce6e3a94af5f315667a0562e74d71e85a025ddc137d767c888609ed7c78ffc4",
+          "ledger": 6293913,
+          "createdAt": "2026-12-17T07:40:19Z",
+          "feeChargedStroops": "679025",
+          "feeChargedXlm": "0.0679025"
+        },
+        {
+          "label": "job-43-settle",
+          "hash": "6f81c35c35d2612d348e2e26479a1782d6f027eb5918c2507599c759eac160ea",
+          "ledger": 6293916,
+          "createdAt": "2026-12-17T07:40:34Z",
+          "feeChargedStroops": "69308",
+          "feeChargedXlm": "0.0069308"
+        }
+      ]
+    },
+    {
+      "jobId": "44",
+      "status": "REFUNDED",
+      "priceAtomic": "5000000",
+      "refundAtomic": "5000000",
+      "transactions": [
+        {
+          "label": "job-44-fund",
+          "hash": "173e4ecd1a8a7ba06caffc1f3c3a053ffb028595df6b75c928aa64586108c8a2",
+          "ledger": 6294845,
+          "createdAt": "2026-12-17T08:57:59Z",
+          "feeChargedStroops": "684414",
+          "feeChargedXlm": "0.0684414"
+        },
+        {
+          "label": "job-44-refund",
+          "hash": "069f6e022b885e758b5065e175e33adaf960c042e25520ba8bfc9172ca49cc49",
+          "ledger": 6294855,
+          "createdAt": "2026-12-17T08:58:49Z",
+          "feeChargedStroops": "14334",
+          "feeChargedXlm": "0.0014334"
+        }
+      ]
+    }
+  ],
+  "localCircuitProvingMs": {
+    "sampleCount": 7,
+    "min": 797,
+    "median": 1270,
+    "max": 1819
+  },
+  "workerJob8ProvingMs": 9302,
+  "chargedNetworkFeeTotalStroops": "2194995",
+  "limitations": [
+    "Stroops are XLM network fees charged to the transaction source, not USDC costs or provider compute costs.",
+    "Only six selected confirmed transactions from three synthetic Testnet jobs are measured; no production unit cost or demand inference.",
+    "Testnet USDC has no cash value. No XLM/USD conversion or customer willingness-to-pay estimate is made."
+  ]
+}
