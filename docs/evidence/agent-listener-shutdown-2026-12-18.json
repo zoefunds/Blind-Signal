@@ -1,0 +1,25 @@
+{
+  "observedAtUtc": "2026-12-17T23:06:04Z",
+  "network": "Stellar Testnet",
+  "apiDeployment": "dpl_9sSWoayYCT9RRs9t5uajmd6bi68d",
+  "localTests": {
+    "database": "isolated local PostgreSQL",
+    "vault": "real expired Testnet vault #10",
+    "ownerStopAndConcurrentHeartbeat": "passed; stop flag survived the late agent RUNNING report",
+    "sigtermDuringClaimedRun": "passed; terminal STOPPED, no orphaned runner, zero transaction signing",
+    "expiredPolicyListener": "passed; FAILED with AGENT_POLICY_DENIED before signing"
+  },
+  "hostedChecks": {
+    "apiReady": true,
+    "indexLagLedgers": 7,
+    "coverageGap": false,
+    "ownerExpiredQueueHttp": 409,
+    "ownerExhaustedQueueHttp": 409,
+    "historicalFundedAgentRunVisible": true,
+    "historicalReceiptProofVerifiedInBrowser": true,
+    "browserPageErrors": 0,
+    "browserAutomatedWcagViolations": 0
+  },
+  "scopeLimits": ["Shutdown and API race cases use isolated local API/database fixtures and no financial signing", "The hosted read checks did not create another Testnet job", "Installed Varial transaction approval remains paused after job #52's prompt discrepancy"],
+  "passed": true
+}
