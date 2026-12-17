@@ -1,0 +1,28 @@
+{
+  "observedAt": "2026-12-17T02:09:56Z",
+  "frontend": "https://blind-signal.vercel.app",
+  "browser": "Google Chrome",
+  "installedWalletPrompt": "Varial wallet, Freighter-compatible interface",
+  "networkShownInWallet": "Test Net",
+  "address": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "scope": "Manual installed-wallet UI observation; no automated extension fixture",
+  "results": {
+    "walletConnectedToLiveApp": true,
+    "walletMessagePromptConfirmed": true,
+    "settingsDisplayedWalletOwnershipVerified": true,
+    "verifiedSessionRestoredAfterReload": true,
+    "authenticatedProfileEditorLoaded": true,
+    "onboardingDisplayedExactCircleUsdcTrustline": true,
+    "publicHorizonUsdcBalanceAtObservation": "26.0000000"
+  },
+  "purchaseReview": {
+    "serviceId": 1,
+    "threshold": 500,
+    "priceAtomicUsdc": "5000000",
+    "estimatedNetworkFeeXlm": "0.0764929",
+    "walletPromptMethod": "create_direct_job",
+    "walletPromptContract": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+    "statusAtObservation": "User handoff pending; no wallet transaction approval or ledger result claimed"
+  },
+  "limitations": "The installed provider was Varial, not Freighter. Signing a message authenticated a session; it did not authorize a purchase. The financial transaction remains a user-controlled handoff."
+}

@@ -69,7 +69,7 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 
 ## Manual wallet checkpoint
 
-The live frontend connected the dedicated buyer Testnet address in Chrome and opened a real Freighter-compatible message-sign request. The browser automation security policy forbids control of extension pages. User approval of that popup is required before recording browser message signing, trustline signing, or purchase signing as `PASS`. No seed phrase or private key should be entered into BlindSignal.
+The live frontend connected the dedicated buyer Testnet address through the installed Varial wallet in Chrome. The wallet showed the exact Testnet message-sign request; the signed response authenticated the API session, settings showed “Wallet ownership verified” after reload, and the authenticated profile editor loaded. [Observed scope](evidence/ui/installed-varial-auth-2026-12-17.json) is installed-wallet authentication, not installed Freighter transaction signing. A 0.50 test USDC `create_direct_job` purchase reached the wallet prompt and was handed to the user for the final financial approval. No purchase transaction or ledger confirmation is claimed from that pending prompt. No seed phrase or private key should be entered into BlindSignal.
 
 ## Gate summary
 
