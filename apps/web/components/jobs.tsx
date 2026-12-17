@@ -244,6 +244,11 @@ export function JobDetail({
       updatedAt: string | null;
       fresh: boolean;
     }>(q.data?.data.status === 1 && q.data.data.terms.service_id !== manifest.demoTimeoutServiceId ? `/v1/jobs/${id}/telemetry` : null, 5000),
+    providerPresence = useApi<{
+      source: "PROVIDER_REPORTED";
+      online: boolean;
+      lastSeen: string | null;
+    }>(q.data?.data.status === 1 && q.data.data.terms.service_id !== manifest.demoTimeoutServiceId ? `/v1/providers/${q.data.data.terms.provider}/presence` : null, 15000),
     receiptQuery = useApi<
       Envelope<{
         transactions: {
@@ -438,6 +443,21 @@ export function JobDetail({
                               ? `${report?.fresh ? "Provider reports" : "Last provider report"}: ${reportedStage}`
                               : "Waiting for a provider progress report"}
                       </Pill>
+                      <Pill tone={providerPresence.data && !providerPresence.data.online ? "warning" : "neutral"}>
+                        {providerPresence.isPending
+                          ? "Checking provider heartbeat…"
+                          : providerPresence.error
+                            ? "Provider heartbeat unavailable"
+                            : providerPresence.data?.online
+                              ? "Provider-reported heartbeat recent · proof still required"
+                              : "No recent provider heartbeat · settlement unconfirmed"}
+                      </Pill>
+                      {providerPresence.data && !providerPresence.data.online && (
+                        <small>The provider may be offline. The full escrow remains refundable after the on-chain deadline.</small>
+                      )}
+                      {ledgerTime > 0 && !expired && (
+                        <small>Refund eligibility in {Math.max(0, Number(j.terms.expires_at) - ledgerTime)} seconds, based on the last confirmed ledger.</small>
+                      )}
                       {report?.updatedAt && (
                         <small>
                           Provider-reported at {new Date(report.updatedAt).toISOString().replace("T", " ").replace(/\.\d{3}Z$/, " UTC")}
