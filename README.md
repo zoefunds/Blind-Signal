@@ -71,6 +71,7 @@ pnpm sdk:workspace-live  # local workspace package import and unsigned Testnet s
 pnpm cli help             # read-only commands and local Testnet money workflows
 pnpm cli:read-test        # live reads and no-spend CLI guard
 pnpm testnet:health
+pnpm ui:privacy-egress # hosted browser import/export with an isolated auth fixture; no private key or transaction
 pnpm indexer:rebuild
 pnpm bindings:check       # after pnpm contracts:build; compares deployed-WASM ABI bindings
 pnpm lint

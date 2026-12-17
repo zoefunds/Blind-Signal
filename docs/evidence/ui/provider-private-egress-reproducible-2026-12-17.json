@@ -1,0 +1,18 @@
+{
+  "observedAtUtc": "2026-12-17T18:54:52.421Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "serviceId": "7",
+  "mode": "PUBLIC_SERVICE_WITH_ISOLATED_AUTH_SESSION_FIXTURE",
+  "requestCountAfterImport": 7,
+  "requestMethods": [
+    "GET"
+  ],
+  "privateValueOrPassphraseInOutboundRequest": false,
+  "backupEncrypted": true,
+  "backupDecryptsToOriginalLocalValues": true,
+  "transactionSigningRequests": 0,
+  "pageErrorCount": 0,
+  "limits": "Browser requests observed during one import/export run; not a proof against future compromised trusted scripts or unobserved channels",
+  "passed": true
+}
