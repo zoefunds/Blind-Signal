@@ -12,6 +12,7 @@ import {
 import {
   useApi,
   api,
+  ApiError,
   type Envelope,
   type Job,
   money,
@@ -264,6 +265,7 @@ export function JobDetail({
   const [ledgerTime, setLedgerTime] = useState(0),
     [verify, setVerify] = useState<string[]>([]),
     [verifying, setVerifying] = useState(false),
+    [proofStatus, setProofStatus] = useState(""),
     [error, setError] = useState<unknown>(null);
   useEffect(() => {
     let active = true;
@@ -286,15 +288,29 @@ export function JobDetail({
     setVerifying(true);
     setError(null);
     setVerify([]);
+    setProofStatus("Fetching the public proof bundle…");
     try {
       const { BlindSignalClient } =
         await import("../../../packages/sdk/src/index");
       const c = new BlindSignalClient(manifest);
-      const b = await api<
-        Envelope<{
-          bundle: { proofHex: string; signalsHex: string[]; vkHash: string };
-        }>
-      >(`/v1/jobs/${id}/proof`);
+      let b: Envelope<{
+        bundle: { proofHex: string; signalsHex: string[]; vkHash: string };
+      }> | null = null;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try {
+          b = await api<Envelope<{
+            bundle: { proofHex: string; signalsHex: string[]; vkHash: string };
+          }>>(`/v1/jobs/${id}/proof`);
+          break;
+        } catch (e) {
+          if (!(e instanceof ApiError) || e.code !== "PROOF_BUNDLE_UNAVAILABLE") throw e;
+          if (attempt === 5) throw new Error("The settlement is confirmed, but its public proof has not been indexed yet. Try verification again shortly.");
+          setProofStatus("Settlement confirmed on-chain. Waiting for the public proof to be indexed…");
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+      if (!b) throw new Error("Public proof unavailable");
+      setProofStatus("Checking the proof against the deployed verifier…");
       const result = await c.verifyReceipt(BigInt(id), b.data.bundle);
       if (!result.publicBundleVerified) throw new Error("Public proof verification failed");
       setVerify([
@@ -319,6 +335,7 @@ export function JobDetail({
       setError(e instanceof Error && messages[e.message] ? new Error(messages[e.message]) : e);
     } finally {
       setVerifying(false);
+      setProofStatus("");
     }
   }
   if (q.isPending) return <Skeleton />;
@@ -533,14 +550,14 @@ export function JobDetail({
               ]}
             />
             {j.status === 2 && (
-              <Button
+              <><Button
                 className="secondary"
                 busy={verifying}
                 onClick={() => void verifyProof()}
               >
                 <ShieldCheck size={16} />
                 Independently verify public proof
-              </Button>
+              </Button>{proofStatus && <p className="notice" role="status">{proofStatus}</p>}</>
             )}
             {verify.map((s) => (
               <p key={s} className="notice">

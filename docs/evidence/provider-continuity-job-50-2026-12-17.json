@@ -1,0 +1,55 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "serviceId": "1",
+  "snapshotVersion": "4",
+  "jobId": "50",
+  "buyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "treasury": "GBZAC5O7YOF345TCOYGAIPIG2K4TPCFDGATVMEI6N5OXSD64ZLOQOD6D",
+  "officialAsset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "funding": {
+    "hash": "960afbdb74b91393baea1ee092a42d8425a0292e6002020b65df1dd513c85130",
+    "ledger": 6300201,
+    "horizonSuccessful": true,
+    "sourceMatchesBuyer": true,
+    "atomicEscrow": "5000000"
+  },
+  "hostedProvider": {
+    "initialTelemetryStage": "PROVING_LOCAL",
+    "terminalTelemetryStage": "SETTLEMENT_CONFIRMED",
+    "hash": "660b18cd1b2692408f47ea67d1620fc2840b3d2176b938d4bc918dd3ee3ef6b3",
+    "ledger": 6300204,
+    "horizonSuccessful": true,
+    "sourceMatchesProvider": true
+  },
+  "receipt": {
+    "answer": true,
+    "onChainStatus": 2,
+    "proofDigest": "725d1f22b441069a8ad542807d642fedc03604769e7e1bd88c0189d043b20cde",
+    "proofVerifiedOnChain": true,
+    "publicBundleVerifiedBySdk": true,
+    "initialProofApiRead": "404 before index caught up",
+    "subsequentProofApiRead": "200 with public bundle; CLI verification passed"
+  },
+  "balancesAtomic": {
+    "buyer": {"before": "230000000", "after": "225000000", "delta": "-5000000"},
+    "provider": {"before": "137200000", "after": "142100000", "delta": "4900000"},
+    "treasury": {"before": "3100000", "after": "3200000", "delta": "100000"}
+  },
+  "reconciliation": {
+    "cliIntent": "continuity-2026-12-17-final (ignored local file)",
+    "rerunReturnedOriginalFundingHash": true,
+    "newTransactionsOnRerun": 0,
+    "readOnlyObserverPassed": true,
+    "swappedHashObserverRejected": true
+  },
+  "limitations": [
+    "The provider's source dataset and provenance are self-attested and synthetic.",
+    "The buyer transaction was signed by a local encrypted Testnet identity through the CLI, not installed Freighter."
+  ]
+}

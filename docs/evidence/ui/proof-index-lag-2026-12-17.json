@@ -1,0 +1,24 @@
+{
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/",
+  "deploymentId": "dpl_6AZHqn6weYKY1PKGn4JFaEDTZjan",
+  "jobId": "50",
+  "testMode": "Two isolated API 404 responses followed by the real indexed public proof bundle; separate persistent 404 fixture",
+  "transientCase": {
+    "viewport": 390,
+    "proofRequests": 3,
+    "pendingIndexMessageVisible": true,
+    "realNativeVerifierAccepted": true,
+    "pageErrors": 0,
+    "overflow": false
+  },
+  "persistentCase": {
+    "viewport": 1440,
+    "proofRequests": 6,
+    "retryMessageVisible": true,
+    "falseVerificationClaims": 0,
+    "pageErrors": 0
+  },
+  "transactionsSubmitted": 0,
+  "passed": true
+}
