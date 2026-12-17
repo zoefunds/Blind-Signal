@@ -336,10 +336,12 @@ export function JobDetail({
         SETTLEMENT_UNRESOLVED: "Settlement status unresolved",
         SETTLEMENT_CONFIRMED: "Settlement reported; checking chain",
         SETTLEMENT_FAILED: "Settlement transaction failed",
-        PROVIDER_ERROR: "Provider reported an issue",
+        PROVIDER_ERROR: "Processing issue",
       } as Record<string, string>)[report.stage] ?? "Provider update received"
     : null;
   const provingReported = !!report?.fresh && (report.stage === "PROVING_LOCAL" || report.stage === "PROOF_VERIFIED_LOCAL");
+  const providerIssueReported = !!report?.fresh && (report.stage === "PROVIDER_ERROR" || report.stage === "SETTLEMENT_FAILED");
+  const settlementUnresolvedReported = !!report?.fresh && report.stage === "SETTLEMENT_UNRESOLVED";
   return (
     <>
       <Link className="text-link" href="/jobs">
@@ -388,13 +390,19 @@ export function JobDetail({
                   true,
                 ],
                 [
-                  demoTimeout && j.status !== 2 ? "Demo timeout" : j.status === 2 ? "Provider proof accepted" : j.status === 3 ? "Proof window ended" : provingReported ? "Provider proving" : "Awaiting provider proof",
+                  demoTimeout && j.status !== 2 ? "Demo timeout" : j.status === 2 ? "Provider proof accepted" : j.status === 3 ? "Proof window ended" : providerIssueReported ? "Provider issue reported" : settlementUnresolvedReported ? "Settlement outcome unresolved" : provingReported ? "Provider proving" : "Awaiting provider proof",
                   j.status === 2
                     ? "A valid provider proof was submitted and accepted on-chain."
                     : j.status === 3 && !demoTimeout
                       ? "No proof settled before the deadline. The escrow was returned."
                     : demoTimeout
                       ? "This explicit demo service does not run a provider proof. Its funded escrow remains recoverable after the deadline."
+                    : providerIssueReported
+                      ? expired
+                        ? "The provider reported a failed attempt. No proof settled before the on-chain deadline; full escrow can now be refunded."
+                        : "The provider reported a failed attempt. This job remains funded; a valid proof may still settle before the deadline. Otherwise, full escrow can be refunded."
+                    : settlementUnresolvedReported
+                      ? "The provider reports a submitted settlement transaction without a confirmed outcome. Inspect its hash; the on-chain job state remains authoritative."
                     : provingReported
                       ? "The provider reports private computation on its device. This is not a payment guarantee."
                       : "Private computation may run on the provider’s device. No progress is inferred until a provider report arrives.",
@@ -439,7 +447,7 @@ export function JobDetail({
                   )}
                   {i === 1 && j.status === 1 && !demoTimeout && (
                     <div className="stack job-provider-status" role="status" aria-live="polite">
-                      <Pill tone={report?.stage === "PROVIDER_ERROR" || report?.stage === "SETTLEMENT_FAILED" ? "warning" : "neutral"}>
+                      <Pill tone={providerIssueReported || settlementUnresolvedReported ? "warning" : "neutral"}>
                         {telemetry.isPending
                           ? "Checking provider report…"
                           : telemetry.error
@@ -459,6 +467,12 @@ export function JobDetail({
                       </Pill>
                       {providerPresence.data && !providerPresence.data.online && (
                         <small>The provider may be offline. The full escrow remains refundable after the on-chain deadline.</small>
+                      )}
+                      {providerIssueReported && (
+                        <small>Provider telemetry reports a failed attempt, not a terminal ledger result. Keep this query open for a valid proof or refund after the on-chain deadline.</small>
+                      )}
+                      {settlementUnresolvedReported && (
+                        <small>The provider-reported transaction has no confirmed result here. Inspect its hash and this job’s on-chain status before taking another action.</small>
                       )}
                       {ledgerTime > 0 && !expired && (
                         <small>Refund eligibility in {Math.max(0, Number(j.terms.expires_at) - ledgerTime)} seconds, based on the last confirmed ledger.</small>

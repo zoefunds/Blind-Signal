@@ -1,0 +1,23 @@
+{
+  "observedAtUtc": "2026-12-17T13:44:49.877Z",
+  "origin": "https://blind-signal.vercel.app",
+  "jobId": "45",
+  "mode": "ISOLATED_PENDING_AND_TELEMETRY_RESPONSES_FROM_REAL_REFUNDED_TESTNET_JOB",
+  "freshProviderErrorVisible": true,
+  "failedSettlementVisible": true,
+  "staleErrorNotPresentedAsCurrent": true,
+  "unresolvedSettlementRequiresChainCheck": true,
+  "refundDisabledBeforeLedgerDeadline": true,
+  "viewports": [
+    320,
+    390
+  ],
+  "mobileOverflow": false,
+  "automatedWcagViolations": 0,
+  "pageErrors": [],
+  "screenshots": [
+    "docs/evidence/ui/provider-issue-320.png",
+    "docs/evidence/ui/provider-issue-390.png"
+  ],
+  "passed": true
+}
