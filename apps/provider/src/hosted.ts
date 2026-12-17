@@ -20,8 +20,9 @@ const refreshLead=BigInt(refreshLeadRaw);
 if(!['https://blind-signal-api.vercel.app','http://api:3001'].includes(indexOrigin))throw new Error('UNTRUSTED_INDEX_ORIGIN');
 if(!secret||!snapshotsRaw||!databaseUrl||!indexToken)throw new Error('DEMO_PROVIDER_CONFIGURATION_REQUIRED');
 const key=Keypair.fromSecret(secret);
-const known=fixtures.filter(s=>s.key!=='timeout');
-if(!known.every(s=>s.provider===key.publicKey()))throw new Error('PROVIDER_IDENTITY_MISMATCH');
+const refreshServices=fixtures;
+const settlementServices=fixtures.filter(s=>s.key!=='timeout');
+if(!refreshServices.every(s=>s.provider===key.publicKey()))throw new Error('PROVIDER_IDENTITY_MISMATCH');
 const snapshots=JSON.parse(snapshotsRaw) as Record<string,Record<string,PrivateSnapshot>>;
 const artifacts=JSON.parse(readFileSync('circuits/artifacts.manifest.json','utf8')) as {files:Record<string,string>};
 for(const path of ['threshold_sum_v1_js/threshold_sum_v1.wasm','threshold.zkey','verification_key.json'])if(hash(readFileSync(`circuits/build/${path}`))!==artifacts.files[path])throw new Error('ARTIFACT_HASH_MISMATCH');
@@ -37,7 +38,7 @@ async function report(id:bigint,stage:Stage,txHash:string|null=null){
 async function processJob(id:bigint){
  if(terminalJobs.has(String(id)))return;
  const job=await client.getJob(id);if(job.status!==1){terminalJobs.add(String(id));return;}if(job.terms.provider!==key.publicKey())return;
- const selected=known.find(s=>s.id===job.terms.service_id.toString());if(!selected)return;
+ const selected=settlementServices.find(s=>s.id===job.terms.service_id.toString());if(!selected)return;
  const ledger=await client.ledger();if(job.terms.expires_at<=ledger.timestamp)return;
  const prior=await sql`SELECT tx_hash,status FROM provider_submissions WHERE deployment_id=${manifest.deploymentId} AND job_id=${String(id)}`;
  if(prior.length&&prior[0].status!=='FAILED'){
@@ -83,7 +84,7 @@ async function processJob(id:bigint){
  }
 }
 async function refreshSyntheticSnapshot(id:bigint){
- const fixture=known.find(s=>s.id===String(id));
+ const fixture=refreshServices.find(s=>s.id===String(id));
  if(!fixture)return;
  const versions=snapshots[fixture.key];
  if(!versions)throw new Error('SNAPSHOT_BASE_UNAVAILABLE');
@@ -143,7 +144,7 @@ async function refreshSyntheticSnapshot(id:bigint){
   await sql`DELETE FROM worker_leases WHERE deployment_id=${manifest.deploymentId} AND operation=${operation} AND worker=${worker}`;
  }
 }
-await client.verifyDeployment();console.log(JSON.stringify({stage:'DEMO_PROVIDER_READY',deploymentId:manifest.deploymentId,provider:key.publicKey(),knownServices:known.map(s=>s.id),refreshLeadSeconds:String(refreshLead)}));
+await client.verifyDeployment();console.log(JSON.stringify({stage:'DEMO_PROVIDER_READY',deploymentId:manifest.deploymentId,provider:key.publicKey(),knownServices:settlementServices.map(s=>s.id),refreshServices:refreshServices.map(s=>s.id),refreshLeadSeconds:String(refreshLead)}));
 let lastIndex=0,lastRefreshCheck=0;
 while(!stopping){
  if(Date.now()-lastIndex>=60000){
@@ -154,7 +155,7 @@ while(!stopping){
  }
  try{
  await sql`INSERT INTO provider_presence(deployment_id,address) VALUES(${manifest.deploymentId},${key.publicKey()}) ON CONFLICT(deployment_id,address) DO UPDATE SET last_seen=now()`;
- if(Date.now()-lastRefreshCheck>=300000){for(const service of known)try{await refreshSyntheticSnapshot(BigInt(service.id));}catch{console.error(JSON.stringify({stage:'SNAPSHOT_REFRESH_FAILED_CLOSED',serviceId:service.id}));}lastRefreshCheck=Date.now();}
+ if(Date.now()-lastRefreshCheck>=300000){for(const service of refreshServices)try{await refreshSyntheticSnapshot(BigInt(service.id));}catch{console.error(JSON.stringify({stage:'SNAPSHOT_REFRESH_FAILED_CLOSED',serviceId:service.id}));}lastRefreshCheck=Date.now();}
  const counters=await client.getCounters();if(counters.jobs>10000n)throw new Error('JOB_SCAN_BOUND_EXCEEDED');
  for(let id=counters.jobs>100n?counters.jobs-99n:1n;id<=counters.jobs&&!stopping;id++)try{await processJob(id);}catch{await report(id,'PROVIDER_ERROR');console.error(JSON.stringify({stage:'JOB_FAILED_CLOSED',jobId:String(id)}));}
  }catch{console.error(JSON.stringify({stage:'POLL_FAILED'}));}await new Promise(r=>setTimeout(r,15000));}

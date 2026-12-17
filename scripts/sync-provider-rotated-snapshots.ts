@@ -11,7 +11,7 @@ const client=new BlindSignalClient(manifest);
 await client.verifyDeployment();
 const provider=identity('provider').publicKey();
 const results=[];
-for(const fixture of fixtures.filter(item=>item.key!=='timeout')){
+for(const fixture of fixtures){
  assert.equal(fixture.provider,provider);
  const id=BigInt(fixture.id),service=await client.getService(id);
  assert.equal(service.provider,provider);
