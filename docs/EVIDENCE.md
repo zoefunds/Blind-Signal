@@ -95,6 +95,18 @@ During an intended rejection test, the user reported that a second Varial prompt
 
 Frontend deployment `dpl_J7bCTqyTS5CFuQ7g7uqACuhQueQ2` holds any returned wallet signature until a separate site-level Submit click. The [deployed isolated-browser test](evidence/ui/signed-submit-gate-2026-12-17.json) signed a transaction, blocked submission after a wallet network switch, reloaded and discarded it with no send RPC; a second signed transaction made exactly one send attempt only after the explicit click. The harness blocked that attempt and Testnet RPC returned `NOT_FOUND`. The SDK [rechecks signed purchase terms](evidence/ui/saved-purchase-quote-recheck-2026-12-17.json) immediately before a saved transaction is sent. These tests do not explain Varial's prompt behavior or claim a new on-chain transaction.
 
+## Browser-queued agent proof settlement — December 17, 2026
+
+The owner used the deployed [vault #11 control page](https://blind-signal.vercel.app/agents/11) with a valid isolated signed-message wallet bridge to queue run `50cd2da0-8453-4e2e-8d43-2e046a90df7c`. The dedicated local agent key claimed that request, persisted its transaction hash before broadcast, and funded job #53. The hosted provider proved and settled it. [Independent public evidence](evidence/agent-browser-funded-2026-12-17.json) checks the exact Testnet transactions, event kinds, on-chain job and vault state, public Groth16 bundle, and official Circle test USDC credits.
+
+| Step | Testnet transaction | Ledger | Verified result |
+|---|---|---:|---|
+| Owner vault deposit | [302e2638…d46dedb](https://stellar.expert/explorer/testnet/tx/302e26380b978274fcdcc464f6f6dc2fe5215dc109565bfe3d25c6764d46dedb) | 6303857 | Exactly 0.50 official test USDC moved into the policy vault |
+| Dedicated agent funding | [ba7456c4…04fc73](https://stellar.expert/explorer/testnet/tx/ba7456c40fe0660ad0847b5cc31dfef770b3cbbcacc739d6cc78006d1e04fc73) | 6303871 | Job #53 funded from vault #11; browser signed no transaction |
+| Provider proof settlement | [c0f60360…858ad](https://stellar.expert/explorer/testnet/tx/c0f60360e9a3b3626c1fb8f1c7a0348fb3269df182458c35f35c32b6024858ad) | 6303874 | YES answer; 0.49 test USDC to provider, 0.01 to treasury, public proof verified |
+
+The [hosted browser check](evidence/agent-browser-funded-ui-2026-12-17.json) followed the completed run through [job #53](https://blind-signal.vercel.app/jobs/53) to its [public receipt](https://blind-signal.vercel.app/receipts/53) and ran independent verification. The 390px [run card capture](evidence/ui/agent-run-53-390-2026-12-17.png) had no overflow or automated WCAG A/AA violations. An extra unclaimed request was stopped before agent execution; the job counter remained 53. The browser owner signer was an isolated valid message bridge; installed Varial approval remains a separate gap.
+
 ## Build and UI verification
 
 The [local release gate](evidence/local-gate-2026-12-16.json) records six verified artifact hashes, 38 circuit/proof checks, eight native Rust tests, zero high/critical production dependency findings, TypeScript and production build passes, 33 deployed route/viewport checks, 25 browser interactions, isolated wallet/recovery guards and accessibility scans on 25 routes. [Indexer catch-up](evidence/indexer-catchup-2026-12-16.json) and [paginated replay](evidence/indexer-replay-pagination.json) used a disposable PostgreSQL database and actual Testnet events; 115 events and 18 public proof bundles were recovered without a coverage gap.
