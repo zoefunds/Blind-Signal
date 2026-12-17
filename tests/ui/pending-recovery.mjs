@@ -48,8 +48,10 @@ try{
   await page.getByRole('button',{name:'1,000 units',exact:true}).click();
   await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toBeEnabled();
   await page.getByRole('button',{name:'Reconcile pending transaction'}).click();
+  const reloaded=page.waitForEvent('load');
   await page.getByRole('dialog',{name:'Review & purchase'}).getByRole('button',{name:'Check transaction status'}).click();
-  await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),key)).toBeNull();
+  await reloaded;
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
   await expect(page).toHaveURL(origin+'/marketplace/1');
   await page.evaluate(({key,hash})=>localStorage.setItem(key,hash),{key,hash});
   responseStatus='NOT_FOUND';

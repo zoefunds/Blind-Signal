@@ -1,0 +1,24 @@
+{
+  "dateUtc": "2026-12-17",
+  "sourceCommit": "6323c33",
+  "frontendDeploymentId": "dpl_2q5aNu7M4JN6NwNmdCdACNWoLgkw",
+  "frontendAlias": "https://blind-signal.vercel.app",
+  "deploymentState": "READY",
+  "apiReady": true,
+  "checks": {
+    "localProductionBuild": "PASS",
+    "localTypecheck": "PASS",
+    "localLint": "PASS",
+    "localUiSuite": "PASS: 33 route/viewport, 25 interaction, 7 wallet guard, 5 scoped recovery checks before wallet switch case",
+    "hostedScopedRecovery": [
+      "Saved scoped hash remains resumable after snapshot expiry",
+      "Unknown transaction status retains the saved hash",
+      "Confirmed failure clears the lock",
+      "A different service's intent reconciles without wrong-job navigation",
+      "Legacy hash-only records remain recoverable",
+      "Changing wallet does not attach the prior wallet's pending hash"
+    ]
+  },
+  "testMode": "Isolated browser transaction-status fixture; no transaction was signed or broadcast in this check",
+  "remaining": "Installed Freighter reload and reconnect approval remains unverified"
+}
