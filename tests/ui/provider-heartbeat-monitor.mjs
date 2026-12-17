@@ -37,8 +37,13 @@ try{
  await page.reload({waitUntil:'networkidle'});
  await expect(page.getByText('Provider-reported heartbeat recent · proof still required')).toBeVisible();
  await expect(page.getByText('Waiting for a provider progress report')).toBeVisible();
+ await page.unroute(`**/api/v1/jobs/${jobId}`);
+ await page.route(`**/api/v1/jobs/${jobId}`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...pending,data:{...pending.data,status:3,terminal_at:String(Math.floor(Date.now()/1000))}})}));
+ await page.reload({waitUntil:'networkidle'});
+ await expect(page.getByRole('heading',{name:'Proof window ended'})).toBeVisible();
+ await expect(page.getByText('No proof settled before the deadline. The escrow was returned.')).toBeVisible();
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}
-const evidence={origin,jobId,mode:'ISOLATED_PENDING_AND_HEARTBEAT_RESPONSES_FROM_REAL_SETTLED_TESTNET_JOB',offlineRecoveryVisible:true,onlineHeartbeatExplicitlyNotSettlement:true,ledgerBasedRefundHintVisible:true,viewports:[320,390],mobileOverflow:false,pageErrors:errors,screenshots:['docs/evidence/ui/provider-heartbeat-320.png','docs/evidence/ui/provider-heartbeat-390.png'],passed:true};
+const evidence={origin,jobId,mode:'ISOLATED_PENDING_REFUNDED_AND_HEARTBEAT_RESPONSES_FROM_REAL_SETTLED_TESTNET_JOB',offlineRecoveryVisible:true,onlineHeartbeatExplicitlyNotSettlement:true,ledgerBasedRefundHintVisible:true,refundedCopyChecked:true,viewports:[320,390],mobileOverflow:false,pageErrors:errors,screenshots:['docs/evidence/ui/provider-heartbeat-320.png','docs/evidence/ui/provider-heartbeat-390.png'],passed:true};
 writeFileSync('docs/evidence/ui/provider-heartbeat-monitor.json',JSON.stringify(evidence,null,2)+'\n');
 console.log(JSON.stringify(evidence));

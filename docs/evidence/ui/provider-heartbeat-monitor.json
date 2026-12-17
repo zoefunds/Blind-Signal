@@ -1,0 +1,20 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "jobId": "42",
+  "mode": "ISOLATED_PENDING_REFUNDED_AND_HEARTBEAT_RESPONSES_FROM_REAL_SETTLED_TESTNET_JOB",
+  "offlineRecoveryVisible": true,
+  "onlineHeartbeatExplicitlyNotSettlement": true,
+  "ledgerBasedRefundHintVisible": true,
+  "refundedCopyChecked": true,
+  "viewports": [
+    320,
+    390
+  ],
+  "mobileOverflow": false,
+  "pageErrors": [],
+  "screenshots": [
+    "docs/evidence/ui/provider-heartbeat-320.png",
+    "docs/evidence/ui/provider-heartbeat-390.png"
+  ],
+  "passed": true
+}
