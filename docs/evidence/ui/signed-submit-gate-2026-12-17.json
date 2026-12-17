@@ -1,0 +1,36 @@
+{
+  "observedAtUtc": "2026-12-17T20:02:00Z",
+  "deploymentId": "dpl_BnTgEcEetptFNCADR9PejaGXwyLi",
+  "frontend": "https://blind-signal.vercel.app/",
+  "network": "Stellar Testnet",
+  "testMode": "ISOLATED_NODE_HELD_SIGNER_WITH_BROWSER_RPC_SEND_BLOCK",
+  "installedVarialUsed": false,
+  "signedHash": "4d8210acaaf6daccb48ef2989a6032d3a4d4f3d1e86237cccbb46b1eed02d5d3",
+  "signingRequests": 2,
+  "sendTransactionRequestsBeforeDiscard": 0,
+  "signedStageRestoredAfterReload": true,
+  "discardedWithoutSubmitting": true,
+  "sendTransactionRequestsAfterDiscard": 0,
+  "publicRpcStatus": "NOT_FOUND",
+  "explicitSubmitAttempt": {
+    "signedHash": "c66c520b7e140523721ae1d8cc1a82d7d264774f97ffff7e25dbfc9909e24d13",
+    "sendTransactionRequestsBeforeClick": 0,
+    "sendTransactionRequestsAfterClick": 1,
+    "requestBlockedByBrowserHarness": true,
+    "savedStageAfterClick": "PENDING",
+    "publicRpcStatus": "NOT_FOUND",
+    "passed": true
+  },
+  "localRun": {
+    "signedHash": "1cbebd80a4b183d90ba8ed4c0984ad08859eba9ecd68d79d33532ac21eb19e87",
+    "sendTransactionRequests": 0,
+    "publicRpcStatus": "NOT_FOUND",
+    "passed": true
+  },
+  "deployedRunPassed": true,
+  "limitations": [
+    "The browser test uses an isolated Node-held signer, not the installed Varial extension.",
+    "The test prevents sendTransaction from reaching the network. It exercises sign, reload, discard and an explicit Submit click. The browser harness blocked the resulting send RPC; this run did not broadcast a transaction.",
+    "This mitigation does not determine why the installed Varial prompt for job #52 disappeared while a signed transaction was submitted."
+  ]
+}

@@ -13,7 +13,7 @@ let signingRequests=0,sendRequests=0,signedHash='';
 try{
  const context=await browser.newContext();
  const page=await context.newPage();
- await page.route('https://soroban-testnet.stellar.org/**',async route=>{
+ await page.route(url=>url.hostname==='soroban-testnet.stellar.org',async route=>{
   if(route.request().postData()?.includes('sendTransaction')){
    sendRequests++;
    await route.abort();
@@ -71,6 +71,22 @@ try{
  assert.equal(sendRequests,0);
  const response=await fetch(`${manifest.rpcUrl}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash:signedHash}})});
  assert.equal((await response.json()).result.status,'NOT_FOUND');
- console.log(JSON.stringify({origin,mode:'isolated Node-held signer; sendTransaction blocked by browser route',signingRequests,sendRequests,signedHash,stagedAfterReload:true,discarded:true,rpcStatus:'NOT_FOUND',passed:true}));
+ const discardedHash=signedHash;
+ await page.getByRole('button',{name:'Review & purchase'}).click();
+ const second=page.getByRole('dialog',{name:'Review & purchase'});
+ await expect(second.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});
+ await second.getByRole('button',{name:'Review in wallet & sign'}).click();
+ await expect(second.getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeVisible({timeout:45000});
+ assert.equal(sendRequests,0);
+ await second.getByRole('button',{name:'Submit signed transaction on Testnet'}).click();
+ await expect(second).toContainText('This saved transaction hash is unresolved',{timeout:30000});
+ await expect.poll(()=>sendRequests,{timeout:30000}).toBe(1);
+ assert.equal(sendRequests,1,`exactly one send RPC must follow the separate Submit click; dialog=${await second.innerText()}`);
+ staged=JSON.parse(await page.evaluate(key=>localStorage.getItem(key),key));
+ assert.equal(staged.stage,'PENDING');
+ assert.equal(staged.hash,signedHash);
+ const secondResponse=await fetch(`${manifest.rpcUrl}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash:signedHash}})});
+ assert.equal((await secondResponse.json()).result.status,'NOT_FOUND');
+ console.log(JSON.stringify({origin,mode:'isolated Node-held signer; sendTransaction blocked by browser route',signingRequests,sendRequests,discardedHash,stagedAfterReload:true,discarded:true,explicitSubmitAttempted:true,unbroadcastHash:signedHash,rpcStatus:'NOT_FOUND',passed:true}));
  await context.close();
 }finally{await browser.close();}

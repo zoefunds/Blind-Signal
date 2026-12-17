@@ -49,6 +49,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
     checks.push('Rejected wallet access leaves connection unapproved and sends no signing request');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   for(const [label,network] of [['Mainnet',mainnet],['Futurenet',futurenet]]){
@@ -69,6 +70,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
     checks.push(`${label} wallet can inspect service but cannot prepare or sign a purchase`);
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   if(live){
@@ -87,6 +89,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
     checks.push('Real zero-USDC Testnet wallet sees actionable balance error before signing');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   {
@@ -104,6 +107,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
     checks.push('Real funded Testnet wallet reaches review without automatic signing');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   {
@@ -121,6 +125,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert.equal(requests.filter(type=>type==='SUBMIT_TRANSACTION').length,1);
     checks.push('Declined Testnet signature leaves no saved transaction hash or broadcast');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   {
@@ -145,6 +150,7 @@ try{
     assert(!requests.includes('SUBMIT_TRANSACTION'));
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('bs-pending:')).length),0);
     checks.push('Account switch during transaction preparation blocks the extension signing prompt');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   }
@@ -159,6 +165,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_TRANSACTION')&&!requests.includes('SUBMIT_BLOB'));
     checks.push('Network switch after connection blocks message signing before challenge');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   {
@@ -172,6 +179,7 @@ try{
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_BLOB'));
     checks.push('Account switch after authentication challenge blocks message signing');
+    await page.unrouteAll({behavior:'wait'});
     await context.close();
   }
   console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',liveBalanceChecks:live,checks,passed:checks.length===(live?9:5)},null,2));
