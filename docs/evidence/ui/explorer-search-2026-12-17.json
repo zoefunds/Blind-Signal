@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/explorer",
+  "api": "https://blind-signal-api.vercel.app/v1/explorer/events",
+  "deployments": {
+    "frontend": "dpl_7iRV6pXiTJ1kFB3CLHbZRfhKjtcG",
+    "api": "dpl_6u5pTVMVc51YSJCeh7tVgAy2chXb"
+  },
+  "readOnlyApiChecks": {
+    "olderEventBeyondFirstHundredFoundByFullHash": "d4b944cd4f988d3109f77406dff0cf5e17d2dbf9d7b7ac3d151fd6e9f0d4b22f",
+    "eventsInThatTransaction": 2,
+    "exactFundedJob41Matches": 1,
+    "buyerAddressMatches": 14,
+    "vaultCreatedKindMatches": 10,
+    "nonexistentSearchMatches": 0,
+    "settledLimitOneNextCursor": 1
+  },
+  "hostedBrowserChecks": {
+    "olderFullHashSearchFound": 2,
+    "vaultKindExcludedThatTransaction": true,
+    "vaultKindRowsAfterClearingSearch": 10,
+    "olderAndNewerPaginationControls": true,
+    "mobileWidth": 390,
+    "mobileOverflow": false,
+    "pageErrors": 0,
+    "publicActionRegression": 18,
+    "publicActionRegressionErrors": 0
+  },
+  "scope": "Indexed public Testnet events and browser controls. No wallet action, simulation, or transaction submission."
+}

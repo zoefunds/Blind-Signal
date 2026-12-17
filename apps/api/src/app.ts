@@ -62,7 +62,25 @@ export function createApp(sql:Database=database()){
   app.get('/v1/jobs/:id/receipt',async(req)=>{const {id}=params(req);const receipt=await chain.verifyReceipt(BigInt(id));if(!receipt.chainTerminal)throw Object.assign(new Error('JOB_NOT_TERMINAL'),{statusCode:409});const rows=await sql`SELECT tx_hash,ledger,data FROM chain_events WHERE deployment_id=${deployment.deploymentId} AND data->'data'->>'id'=${id} AND data->'data'->>'kind' IN ('job_funded','settled','refunded') ORDER BY ledger`;return envelope({...receipt,transactions:rows,network:'testnet',asset:deployment.asset,circuit:deployment.circuit,vkHash:deployment.vkHash});});
   app.get('/v1/jobs/:id/proof',async(req)=>{const {id}=params(req);const [proof]=await sql`SELECT * FROM proof_bundles WHERE deployment_id=${deployment.deploymentId} AND job_id=${id}`;if(!proof)throw Object.assign(new Error('PROOF_BUNDLE_UNAVAILABLE'),{statusCode:404});return envelope(proof);});
   app.get('/v1/jobs/:id/events',async(req,reply)=>{const {id}=params(req);reply.hijack();reply.raw.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'keep-alive',...(allowedOrigin(req.headers.origin)?{'Access-Control-Allow-Origin':req.headers.origin!,'Access-Control-Allow-Credentials':'true'}:{})});let count=0;const send=async()=>{try{const [row]=await sql`SELECT data,ledger FROM chain_objects WHERE deployment_id=${deployment.deploymentId} AND kind='job' AND id=${id}`;reply.raw.write(`id: ${row?.ledger??0}\nevent: chain\ndata: ${JSON.stringify({source:'INDEXED_CHAIN',data:row?.data??null})}\n\n`);}catch{reply.raw.write('event: degraded\ndata: {"error":"INDEX_UNAVAILABLE"}\n\n');}if(++count>=10)reply.raw.end();};await send();const timer=setInterval(()=>void send(),5000);reply.raw.on('close',()=>clearInterval(timer));});
-  app.get('/v1/explorer/events',async(req)=>{const q=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),cursor:z.coerce.number().int().min(0).default(0)}).parse(req.query);const rows=await sql`SELECT * FROM chain_events WHERE deployment_id=${deployment.deploymentId} ORDER BY ledger DESC,id DESC LIMIT ${q.limit} OFFSET ${q.cursor}`;return envelope(rows);});
+  app.get('/v1/explorer/events',async(req)=>{const q=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),cursor:z.coerce.number().int().min(0).default(0),kind:z.string().regex(/^[a-z_]{1,40}$/).optional(),search:z.string().max(100).optional()}).strict().parse(req.query);
+    const mode=/^(0|[1-9][0-9]{0,19})$/.test(q.search??'')?'id':/^[a-f0-9]{64}$/i.test(q.search??'')?'hash':/^G[A-Z2-7]{55}$/i.test(q.search??'')?'address':'fragment';
+    const needle=mode==='address'?(q.search??'').toUpperCase():q.search??'';
+    const rows=await sql`
+    SELECT e.* FROM chain_events e
+    LEFT JOIN chain_objects o ON o.deployment_id=e.deployment_id AND o.id=(e.data->'data'->>'id') AND o.kind=CASE
+      WHEN e.data->'data'->>'kind' IN ('job_funded','settled','refunded') THEN 'job'
+      WHEN e.data->'data'->>'kind' IN ('vault','reserve','revoke','withdraw') THEN 'vault'
+      WHEN e.data->'data'->>'kind' IN ('service','snapshot','price','active') THEN 'service'
+      ELSE '' END
+    WHERE e.deployment_id=${deployment.deploymentId}
+    AND (${q.kind??null}::text IS NULL OR e.data->'data'->>'kind'=${q.kind??null})
+    AND (${q.search??null}::text IS NULL
+      OR (${mode}='id' AND e.data->'data'->>'id'=${needle})
+      OR (${mode}='hash' AND lower(e.tx_hash)=lower(${needle}))
+      OR (${mode}='address' AND ${needle} IN (e.data->'data'->>'address',o.data->'terms'->>'buyer',o.data->'terms'->>'provider',o.data->>'owner',o.data->>'agent',o.data->>'provider'))
+      OR (${mode}='fragment' AND strpos(lower(concat_ws(' ',e.tx_hash,e.data->'data'->>'id',e.data->'data'->>'address',o.data->'terms'->>'buyer',o.data->'terms'->>'provider',o.data->>'owner',o.data->>'agent',o.data->>'provider')),lower(${needle}))>0))
+    ORDER BY e.ledger DESC,e.id DESC LIMIT ${q.limit+1} OFFSET ${q.cursor}`;
+    return {...await envelope(rows.slice(0,q.limit)),nextCursor:rows.length>q.limit?q.cursor+q.limit:null};});
   app.get('/v1/explorer/stats',async()=>{const [stats]=await sql`SELECT count(*) FILTER(WHERE kind='service' AND data->>'active'='true') AS services,count(*) FILTER(WHERE kind='job' AND data->>'status'='2') AS settled,count(*) FILTER(WHERE kind='job' AND data->>'status'='3') AS refunded,COALESCE(sum((data->'terms'->>'price')::numeric) FILTER(WHERE kind='job' AND data->>'status'='2'),0)::text AS volume_atomic FROM chain_objects WHERE deployment_id=${deployment.deploymentId}`;return envelope({...stats,accounting:await chain.getAccounting()});});
   const plain=(max:number)=>z.string().max(max).refine(value=>!/[<>]/.test(value),'HTML_MARKUP_NOT_ALLOWED');
   const scope=z.object({version:z.literal(1),template:z.union([z.literal(1),z.literal(2)]),unit:z.enum(['units','USD cents']),sku:plain(80).optional(),period:plain(80).optional(),slots:z.array(plain(64)).length(16)}).strict();

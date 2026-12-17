@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { useApi, type Envelope, money, short, explorer } from "@/lib/api";
 import {
@@ -29,7 +29,12 @@ type Event = {
 export function Explorer() {
   const [kind, setKind] = useState(""),
     [search, setSearch] = useState(""),
+    [querySearch, setQuerySearch] = useState(""),
     [offset, setOffset] = useState(0);
+  useEffect(() => {
+    const timer = setTimeout(() => {setQuerySearch(search.trim());setOffset(0);}, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
   const stats = useApi<
       Envelope<{
         services: string;
@@ -40,18 +45,10 @@ export function Explorer() {
       }>
     >("/v1/explorer/stats", 20000),
     events = useApi<Envelope<Event[]>>(
-      `/v1/explorer/events?limit=50&cursor=${offset}`,
+      `/v1/explorer/events?${new URLSearchParams({limit:"50",cursor:String(offset),...(kind?{kind}:{}),...(querySearch?{search:querySearch}:{})})}`,
       15000,
     );
-  const filtered =
-    events.data?.data.filter(
-      (e) =>
-        (!kind || e.data.data.kind === kind) &&
-        (!search ||
-          [e.tx_hash, e.data.data.id, e.data.data.address].some((s) =>
-            s?.includes(search),
-          )),
-    ) ?? [];
+  const filtered = events.data?.data ?? [];
   return (
     <>
       <PageTitle
@@ -137,7 +134,7 @@ export function Explorer() {
         <div className="search">
           <Search size={17} />
           <input
-            placeholder="Filter this page by hash, job ID, or address…"
+            placeholder="Search indexed events by hash, job ID, or address…"
             aria-label="Filter events"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -146,13 +143,14 @@ export function Explorer() {
         <select
           aria-label="Event type"
           value={kind}
-          onChange={(e) => setKind(e.target.value)}
+          onChange={(e) => {setKind(e.target.value);setOffset(0);}}
         >
           <option value="">All event types</option>
           <option value="job_funded">Query funded</option>
           <option value="settled">Settled</option>
           <option value="refunded">Refunded</option>
-          <option value="vault_created">Vault created</option>
+          <option value="vault">Vault created</option>
+          <option value="snapshot">Snapshot published</option>
         </select>
       </div>
       {events.isPending ? (
@@ -183,7 +181,7 @@ export function Explorer() {
                     </Pill>
                   </td>
                   <td>{e.data.data.id ?? short(e.data.data.address ?? "—")}</td>
-                  <td>{e.ledger.toLocaleString()}</td>
+                  <td>{Number(e.ledger).toLocaleString()}</td>
                   <td>
                     <a
                       href={explorer(e.tx_hash)}
@@ -200,7 +198,7 @@ export function Explorer() {
         </div>
       ) : (
         <Empty title="No events match this view">
-          Change the filters or move to another page. Index coverage is shown
+          Change the filters. Index coverage is shown
           below.
         </Empty>
       )}
@@ -214,8 +212,8 @@ export function Explorer() {
             Newer events
           </Button>
         )}
-        {events.data?.data.length === 50 && (
-          <Button className="secondary" onClick={() => setOffset(offset + 50)}>
+        {events.data?.nextCursor != null && (
+          <Button className="secondary" onClick={() => setOffset(events.data!.nextCursor!)}>
             Older events
           </Button>
         )}
