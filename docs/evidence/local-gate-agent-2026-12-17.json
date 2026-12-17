@@ -1,0 +1,23 @@
+{
+  "network": "Stellar Testnet",
+  "commands": ["pnpm test", "pnpm build"],
+  "test": {
+    "passed": true,
+    "pinnedArtifactsVerified": 6,
+    "realZkProofAndNegativeChecks": "passed",
+    "protocolHostTests": 7,
+    "verifierHostTests": 1,
+    "syntheticSnapshotRotationChecks": 12,
+    "rotatedWitnessProofAndLocalVerification": true,
+    "trustlineReserveCases": 7
+  },
+  "build": {
+    "passed": true,
+    "stellarCli": "30.0.1",
+    "verifierWasmSha256": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+    "protocolWasmSha256": "8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49",
+    "browserProvingArtifactsVerified": true,
+    "nextProductionBuild": true
+  },
+  "scopeLimits": ["Host contract tests are local; the separate browser-agent settlement evidence contains the actual Testnet transactions", "GitHub-hosted CI cannot start because the repository owner account billing lock remains unresolved"]
+}
