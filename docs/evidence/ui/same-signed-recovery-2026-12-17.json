@@ -1,0 +1,25 @@
+{
+  "dateUtc": "2026-12-17",
+  "sourceCommit": "c927130",
+  "frontendDeploymentId": "dpl_8BsD2HxTiMWEfeu6vPKMZdGfdvCi",
+  "frontendAlias": "https://blind-signal.vercel.app",
+  "deploymentState": "READY",
+  "hostedApiReady": true,
+  "checks": {
+    "localSdkRecovery": "PASS: six isolated cases; existing success did not broadcast, NOT_FOUND resent exact XDR once, changed hash/source/method/contract rejected before send",
+    "localProductionBuild": "PASS",
+    "localLintAndTypecheck": "PASS",
+    "localUiSuite": "PASS: 33 route/viewport checks, 25 interactions, seven wallet guards and seven pending recovery cases",
+    "hostedPendingRecovery": "PASS: seven isolated status/browser cases including explicit same-signed-XDR retry option only after NOT_FOUND",
+    "hostedHomeHttpStatus": 200
+  },
+  "securityProperties": [
+    "The exact signed transaction XDR and hash are persisted before broadcast",
+    "Recovery validates hash, signer, protocol contract and method before sending",
+    "Confirmed success never rebroadcasts",
+    "Only the same signed envelope is eligible for rebroadcast; no new wallet signature is requested",
+    "Old hash-only records remain status-reconcilable without guessed intent"
+  ],
+  "testMode": "SDK RPC stub and browser status fixtures; this check signed and broadcast no live transaction",
+  "remaining": "Installed Freighter reload/reconnect and a real interrupted-broadcast incident remain unverified"
+}
