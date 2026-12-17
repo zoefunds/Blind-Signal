@@ -364,6 +364,25 @@ export function TransactionAction({
         onSuccess?.(r.result);
       }
     } catch (e) {
+      if (
+        e instanceof Error &&
+        (e.message === "QUOTE_EXPIRED_AFTER_SIGNING" ||
+          e.message === "QUOTE_CHANGED_AFTER_SIGNING" ||
+          e.message === "QUOTE_RECHECK_UNAVAILABLE")
+      ) {
+        setIntent(null);
+        setStatus("FAILED");
+        setError(
+          new Error(
+            e.message === "QUOTE_EXPIRED_AFTER_SIGNING"
+              ? "The quote expired while your wallet was open. No transaction was submitted. Review current terms to get a fresh quote."
+              : e.message === "QUOTE_CHANGED_AFTER_SIGNING"
+                ? "The service terms changed while your wallet was open. No transaction was submitted. Review current terms before signing again."
+                : "Current service terms could not be verified after wallet signing. No transaction was submitted. Review current terms and try again.",
+          ),
+        );
+        return;
+      }
       const resolution = classifyTransactionError(e, savedTransaction(localStorage.getItem(key))?.hash ?? null);
       if (resolution === "FAILED") {
         localStorage.removeItem(key);

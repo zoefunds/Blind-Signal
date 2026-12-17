@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-17",
+  "scope": "Post-signing purchase quote guard, frontend and SDK",
+  "deployment": {
+    "id": "dpl_79xWcuiqBXcA1SuCJ8d8Fq88aAJj",
+    "url": "https://blind-signal.vercel.app/",
+    "state": "READY"
+  },
+  "checks": {
+    "isolatedSdk": {
+      "count": 7,
+      "result": "PASS",
+      "cases": "Expired direct and agent quotes, changed price, changed snapshot root, unavailable authoritative recheck, valid quote reaching the send stub, and non-purchase mutation",
+      "networkBroadcasts": 0
+    },
+    "lint": "PASS",
+    "rootAndWebTypeScript": "PASS",
+    "productionWebBuild": "PASS",
+    "hostedUiRoutesAndViewports": 33,
+    "hostedUiInteractions": 25,
+    "hostedWalletGuards": 7,
+    "hostedPendingRecoveryChecks": 7,
+    "hostedTrustlineRecoveryChecks": 4,
+    "hostedUiSuite": "PASS",
+    "testnetReadOnly": {
+      "ledger": 6290034,
+      "jobs": 39,
+      "pendingEscrowAtomicUsdc": "0",
+      "deploymentVerified": true
+    }
+  },
+  "limitations": [
+    "The post-signing quote cases use isolated wallet and RPC stubs; they do not claim a wallet-approved Testnet purchase.",
+    "The prior installed Varial purchase prompt became stale while awaiting user approval. No confirmed purchase was observed in the read-only chain check.",
+    "Installed Freighter approval and GitHub-hosted CI remain unverified; the owner billing lock prevents runner startup."
+  ]
+}

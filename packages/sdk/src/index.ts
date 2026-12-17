@@ -224,6 +224,31 @@ export class BlindSignalClient {
     ) as Transaction;
     if (hex(signed.hash()) !== hex(transaction.hash()))
       throw new Error("SIGNED_INTENT_CHANGED");
+    if (method === "create_direct_job" || method === "create_agent_job") {
+      const original = (args as { quote?: Quote }).quote;
+      if (!original || typeof original.valid_until !== "bigint")
+        throw new Error("QUOTE_INVALID");
+      let current: Awaited<ReturnType<BlindSignalClient["quote"]>>;
+      try {
+        current = await this.quote(original.service_id, original.threshold);
+      } catch {
+        throw new Error("QUOTE_RECHECK_UNAVAILABLE");
+      }
+      if (
+        current.service_id !== original.service_id ||
+        current.snapshot_version !== original.snapshot_version ||
+        hex(current.root) !== hex(original.root) ||
+        hex(current.scope_tag) !== hex(original.scope_tag) ||
+        current.template_id !== original.template_id ||
+        current.threshold !== original.threshold ||
+        current.price !== original.price
+      )
+        throw new Error("QUOTE_CHANGED_AFTER_SIGNING");
+      // quote() reads the latest ledger and creates a 120-second quote.
+      // Leave room for the send RPC and ledger close after wallet approval.
+      if (current.valid_until - 120n + 20n >= original.valid_until)
+        throw new Error("QUOTE_EXPIRED_AFTER_SIGNING");
+    }
     const hash = hex(signed.hash());
     await onSubmitted?.(hash, signed.toXDR());
     const sent = await this.server.sendTransaction(signed);
