@@ -13,6 +13,7 @@ Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/re
 | `/v1/services/:id`, `/v1/services/:id/snapshots` | GET | Authoritative service detail; indexed snapshot history |
 | `/v1/quotes` | POST | Authoritative current quote for `serviceId`, `threshold` |
 | `/v1/jobs/:id`, `/v1/vaults/:id`, `/v1/providers/:address` | GET | Authoritative RPC detail |
+| `/v1/providers/:address/stats` | GET | Full indexed provider service/job counts, confirmed payout totals and seven latest creation-day aggregates |
 | `/v1/jobs/:id/receipt`, `/v1/jobs/:id/proof` | GET | Terminal receipt and indexed public proof, when available |
 | `/v1/jobs/:id/events` | GET | Job event stream |
 | `/v1/explorer/events`, `/v1/explorer/stats` | GET | Indexed public chain activity and statistics |
@@ -29,6 +30,8 @@ Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/re
 `GET /v1/services` also accepts `freshness=fresh|stale` and `maxPriceAtomic=<nonnegative integer>` for server-side filtering before pagination. Freshness compares the indexed latest snapshot's provider-declared observation time plus the service's on-chain `max_age` with the API server's current time; it does not establish provider availability or real-world data provenance. `provider` filters by exact public Stellar address. The marketplace accepts a human decimal Testnet USDC maximum and converts it to seven-decimal atomic units before calling the API. A `nextCursor` appears only when another matching row exists.
 
 `GET /v1/jobs` accepts `buyer`, `provider`, or `agent` as exact public Stellar addresses, `status=1|2|3`, and `funding=Direct|Vault`. The `agent` filter reads the immutable vault-funded job terms, so it finds agent-signed purchases even when the job has no top-level agent field. Filtering runs before pagination. Jobs, services, and vaults sort by numeric on-chain ID newest first; provider listings sort by their numeric creation timestamp. The displayed job price is the immutable amount funded, including after settlement or refund; it is not a current escrow balance.
+
+`GET /v1/providers/:address/stats` aggregates all indexed objects for the exact public provider address without the list endpoint's 100-row page cap. It returns `active_services`, `pending_jobs`, `settled_jobs`, `gross_settled_atomic`, `net_earned_atomic` and `payoutDays` as decimal strings and UTC dates. The chart groups settled job payouts by the job's creation day, not settlement day; it displays the latest seven days with settlements. The enclosing envelope reports index ledger, staleness and coverage. The amounts describe confirmed indexed contract state, not a Horizon wallet balance; refresh or verify the receipt when index coverage is degraded.
 
 `GET /v1/explorer/events` accepts `kind` and `search` before pagination. A decimal `search` is an exact object ID, a 64-character hexadecimal value is an exact transaction hash, and a complete Stellar address is matched against public event/object participants (buyer, provider, vault owner or agent). Other text is a case-insensitive literal fragment across those public fields. The result may contain several events from one transaction. The response includes `nextCursor` only when another matching event exists; `cursor` is an offset within the filtered result, not the unfiltered event stream.
 

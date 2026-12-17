@@ -76,6 +76,14 @@ export function ProviderStudio({ earnings = false }: { earnings?: boolean }) {
 }
 function ProviderOverview({ earnings }: { earnings: boolean }) {
   const w = useWallet(),
+    totals = useApi<Envelope<{
+      active_services: string;
+      pending_jobs: string;
+      settled_jobs: string;
+      gross_settled_atomic: string;
+      net_earned_atomic: string;
+      payoutDays: { day: string; payout_atomic: string }[];
+    }>>(`/v1/providers/${w.address}/stats`, 15000),
     services = useApi<Envelope<Service[]>>(
       `/v1/services?provider=${w.address}&limit=100`,
       15000,
@@ -87,9 +95,7 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
     registration = useApi<Envelope<{ active: boolean }>>(
       `/v1/providers/${w.address}`,
     );
-  const settled = jobs.data?.data.filter((j) => j.status === 2) ?? [],
-    sum = (key: "price" | "fee" | "payout") =>
-      settled.reduce((n, j) => n + BigInt(j.terms[key]), 0n);
+  const settled = jobs.data?.data.filter((j) => j.status === 2) ?? [];
   return (
     <>
       {registration.error && (
@@ -115,46 +121,41 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
       <div className="stats" style={{ marginTop: 24 }}>
         <Stat
           label="Active services"
-          value={
-            services.data
-              ? String(services.data.data.filter((s) => s.active).length)
-              : "—"
-          }
-          detail="Indexed registered services"
+          value={totals.data?.data.active_services ?? "—"}
+          detail="All indexed registered services"
         />
         <Stat
           label="Pending queries"
-          value={
-            jobs.data
-              ? String(jobs.data.data.filter((j) => j.status === 1).length)
-              : "—"
-          }
+          value={totals.data?.data.pending_jobs ?? "—"}
           detail="Confirmed funded obligations"
         />
         <Stat
           label="Gross settled"
-          value={jobs.data ? money(sum("price")) : "—"}
-          detail="Test USDC · loaded query history"
+          value={totals.data ? money(totals.data.data.gross_settled_atomic) : "—"}
+          detail="Test USDC · all indexed settlements"
         />
         <Stat
           label="Net earned"
-          value={jobs.data ? money(sum("payout")) : "—"}
-          detail="After 2% protocol fee"
+          value={totals.data ? money(totals.data.data.net_earned_atomic) : "—"}
+          detail="Test USDC · all indexed settlements"
         />
       </div>
+      {!earnings && totals.error && <ErrorBox error={totals.error} retry={() => void totals.refetch()} />}
       {earnings ? (
         <Panel title="Confirmed settlement history">
-          {jobs.isPending ? (
+          {jobs.isPending || totals.isPending ? (
             <Skeleton />
           ) : jobs.error ? (
             <ErrorBox error={jobs.error} retry={() => void jobs.refetch()} />
-          ) : settled.length ? (
+          ) : totals.error ? (
+            <ErrorBox error={totals.error} retry={() => void totals.refetch()} />
+          ) : totals.data && BigInt(totals.data.data.settled_jobs) > 0n ? (
             <>
-              <EarningsChart jobs={settled} />
-              <JobsTable jobs={settled} />
+              <EarningsChart days={totals.data.data.payoutDays} />
+              {settled.length > 0 && <JobsTable jobs={settled} />}
               <p className="index-status">
-                Loaded up to 100 queries. Net earnings are summed from immutable
-                payout amounts.
+                Chart and totals include every indexed settlement. History shows
+                the latest 100 queries; net earnings use immutable payout amounts.
               </p>
             </>
           ) : (
@@ -236,30 +237,22 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
     </>
   );
 }
-function EarningsChart({ jobs }: { jobs: Job[] }) {
-  const groups = new Map<string, bigint>();
-  for (const j of jobs) {
-    const date = new Date(Number(j.terms.created_at) * 1000)
-      .toISOString()
-      .slice(0, 10);
-    groups.set(date, (groups.get(date) ?? 0n) + BigInt(j.terms.payout));
-  }
-  const data = [...groups].sort(([a], [b]) => a.localeCompare(b)).slice(-7);
-  const max = data.reduce((m, [, n]) => (n > m ? n : m), 1n);
+function EarningsChart({ days }: { days: { day: string; payout_atomic: string }[] }) {
+  const max = days.reduce((m, row) => BigInt(row.payout_atomic) > m ? BigInt(row.payout_atomic) : m, 1n);
   return (
     <>
       <div
         className="chart"
         aria-label="Confirmed net payouts grouped by query creation day"
       >
-        {data.map(([d, n]) => (
-          <div className="chart-col" key={d}>
-            <small>{money(n)}</small>
+        {days.map(({day, payout_atomic}) => (
+          <div className="chart-col" key={day}>
+            <small>{money(payout_atomic)}</small>
             <div
               className="chart-bar"
-              style={{ height: `${Number((n * 100n) / max)}%` }}
+              style={{ height: `${Number((BigInt(payout_atomic) * 100n) / max)}%` }}
             />
-            <small>{d.slice(5)}</small>
+            <small>{day.slice(5)}</small>
           </div>
         ))}
       </div>

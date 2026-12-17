@@ -1,0 +1,32 @@
+{
+  "observedAtUtc": "2026-12-17T06:56:00.637Z",
+  "network": "Stellar Testnet",
+  "origin": "https://blind-signal.vercel.app",
+  "provider": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+  "settledJobs": "2",
+  "grossSettledAtomic": "10000000",
+  "netEarnedAtomic": "9800000",
+  "activeServices": "0",
+  "pendingJobs": "0",
+  "chartDays": [
+    {
+      "day": "2026-12-16",
+      "payout_atomic": "9800000"
+    }
+  ],
+  "publicDemoProvider": {
+    "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "settledJobs": "22",
+    "grossSettledAtomic": "110000000",
+    "netEarnedAtomic": "107800000",
+    "independentJobSumMatches": true
+  },
+  "independentCurrentJobSumMatches": true,
+  "hostedProviderStudioMatchesApi": true,
+  "mobileOverflow": false,
+  "wcagAutomatedViolations": 0,
+  "pageErrors": [],
+  "walletBridge": "ISOLATED_NODE_MESSAGE_SIGNER_NO_TRANSACTION",
+  "transactionSigningRequests": 0,
+  "passed": true
+}
