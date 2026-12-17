@@ -9,6 +9,17 @@ export function isHorizonNotFound(error: unknown): boolean {
   return value.name === "NotFoundError" || value.response?.status === 404 || value.message === "Not Found";
 }
 
+export function isHorizonBadSequence(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const response = (error as {response?: {status?: unknown; data?: {extras?: {result_codes?: {transaction?: unknown}}}}}).response;
+  return response?.status === 400 && response.data?.extras?.result_codes?.transaction === "tx_bad_seq";
+}
+
+export function sequenceConsumed(current: string, signed: string): boolean {
+  if (!/^\d+$/.test(current) || !/^\d+$/.test(signed)) throw new Error("Invalid account sequence");
+  return BigInt(current) >= BigInt(signed);
+}
+
 export function savedTrustline(raw: string | null): SavedTrustline | null {
   if (!raw) return null;
   if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, signedXdr: null };

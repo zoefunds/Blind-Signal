@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {Account,Asset,Keypair,Operation,TransactionBuilder} from '@stellar/stellar-sdk';
-import {isHorizonNotFound,savedTrustline,verifiedTrustlineEnvelope} from '../../apps/web/lib/trustline-intent.ts';
+import {isHorizonBadSequence,isHorizonNotFound,savedTrustline,sequenceConsumed,verifiedTrustlineEnvelope} from '../../apps/web/lib/trustline-intent.ts';
 import manifest from '../../deployments/testnet.json' with {type:'json'};
 
 const signer=Keypair.random();
@@ -22,6 +22,12 @@ assert.equal(isHorizonNotFound({name:'NotFoundError'}),true);
 assert.equal(isHorizonNotFound({response:{status:404}}),true);
 assert.equal(isHorizonNotFound({message:'Not Found'}),true);
 assert.equal(isHorizonNotFound({name:'NetworkError'}),false);
+assert.equal(isHorizonBadSequence({response:{status:400,data:{extras:{result_codes:{transaction:'tx_bad_seq'}}}}}),true);
+assert.equal(isHorizonBadSequence({response:{status:400,data:{extras:{result_codes:{transaction:'tx_insufficient_fee'}}}}}),false);
+assert.equal(sequenceConsumed('27013772333809664','1'),true);
+assert.equal(sequenceConsumed('2','2'),true);
+assert.equal(sequenceConsumed('1','2'),false);
+assert.throws(()=>sequenceConsumed('not a sequence','2'),/Invalid/);
 assert.throws(()=>verifiedTrustlineEnvelope(valid.xdr,'0'.repeat(64),signer.publicKey()),/hash/);
 assert.throws(()=>verifiedTrustlineEnvelope(valid.xdr,valid.hash,Keypair.random().publicKey()),/account/);
 const spoof=signed([Operation.changeTrust({asset:new Asset('USDC',signer.publicKey())})]);

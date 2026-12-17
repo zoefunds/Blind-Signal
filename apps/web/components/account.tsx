@@ -16,7 +16,7 @@ import {
   Skeleton,
 } from "./ui";
 import { api, useApi, short, explorer, download } from "@/lib/api";
-import { isHorizonNotFound, savedTrustline, verifiedTrustlineEnvelope } from "@/lib/trustline-intent";
+import { isHorizonBadSequence, isHorizonNotFound, savedTrustline, sequenceConsumed, verifiedTrustlineEnvelope } from "@/lib/trustline-intent";
 import manifest from "../../../deployments/testnet.json";
 type WalletStatus = {
   exists: boolean;
@@ -60,6 +60,36 @@ function Funding() {
     setSignedXdr(null);
     setNotFound(false);
   }
+  async function resolveBadSequence(error: unknown, envelope: string, txHash: string): Promise<boolean> {
+    if (!isHorizonBadSequence(error)) return false;
+    try {
+      const signed = verifiedTrustlineEnvelope(envelope, txHash, w.address);
+      const { Horizon } = await import("@stellar/stellar-sdk");
+      const h = new Horizon.Server(manifest.horizonUrl);
+      try {
+        const record = await h.transactions().transaction(txHash).call();
+        await q.refetch();
+        clearTrustlineIntent();
+        if (record.successful) w.notify("Original trustline transaction already confirmed");
+        else setError(new Error("The prior trustline transaction failed on-chain. Review a new transaction."));
+        return true;
+      } catch (lookupError) {
+        if (!isHorizonNotFound(lookupError)) throw lookupError;
+      }
+      const account = await h.loadAccount(w.address);
+      if (!sequenceConsumed(account.sequence, signed.sequence)) {
+        setError(new Error("The signed transaction has a sequence gap. Keep this hash and check account activity before retrying."));
+        return true;
+      }
+      await q.refetch();
+      clearTrustlineIntent();
+      setError(new Error("Horizon rejected the saved transaction and the account sequence has advanced past it. That envelope can no longer execute; review the current trustline state before signing a new one."));
+      return true;
+    } catch {
+      setError(new Error("Could not fully reconcile the rejected transaction. Its saved hash remains locked; check again before signing."));
+      return true;
+    }
+  }
   async function fund() {
     setBusy("xlm");
     setError(null);
@@ -79,6 +109,7 @@ function Funding() {
   async function trust() {
     setBusy("trust");
     setError(null);
+    let submitted: {hash: string; signedXdr: string} | null = null;
     try {
       const signer = await w.signer();
       const { Horizon, TransactionBuilder, Operation, Asset } =
@@ -108,6 +139,7 @@ function Funding() {
       const signedEnvelope = signed.toXDR();
       verifiedTrustlineEnvelope(signedEnvelope, txHash, w.address);
       localStorage.setItem(trustlineKey, JSON.stringify({hash: txHash, signedXdr: signedEnvelope}));
+      submitted = {hash: txHash, signedXdr: signedEnvelope};
       setHash(txHash);
       setSignedXdr(signedEnvelope);
       await h.submitTransaction(signed);
@@ -115,7 +147,7 @@ function Funding() {
       clearTrustlineIntent();
       w.notify("Official USDC trustline confirmed");
     } catch (e) {
-      setError(e);
+      if (!submitted || !(await resolveBadSequence(e, submitted.signedXdr, submitted.hash))) setError(e);
     } finally {
       setBusy("");
     }
@@ -173,7 +205,7 @@ function Funding() {
       clearTrustlineIntent();
       w.notify("Saved trustline transaction confirmed on Testnet");
     } catch (e) {
-      setError(e);
+      if (!(await resolveBadSequence(e, signedXdr, hash))) setError(e);
     } finally {
       setBusy("");
     }

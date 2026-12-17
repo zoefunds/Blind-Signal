@@ -36,12 +36,16 @@ try{
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(String(error)));
   await page.route(`**/api/v1/wallets/${address}/status`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({address,exists:true,hasTrustline:false,usdcBalance:'0.0000000',balances:[{asset_type:'native',balance:'10.0000000'}]})}));
-  let lookups=0,posts=0,sentXdr='';
+  let lookups=0,posts=0,accountReads=0,sentXdr='',postStatus=503,accountSequence='1';
   await page.route(`**/transactions/${hash}`,route=>{lookups++;return route.fulfill({status:404,contentType:'application/json',body:'{"title":"Resource Missing"}'});});
+  await page.route(`**/accounts/${address}`,route=>{
+    accountReads++;
+    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({account_id:address,sequence:accountSequence,balances:[{asset_type:'native',balance:'10.0000000'}]})});
+  });
   await page.route('**/transactions',route=>{
     posts++;
     sentXdr=new URLSearchParams(route.request().postData()??'').get('tx')??'';
-    return route.fulfill({status:503,contentType:'application/json',body:'{"title":"Temporarily unavailable"}'});
+    return route.fulfill({status:postStatus,contentType:'application/json',body:postStatus===503?'{"title":"Temporarily unavailable"}':'{"title":"Transaction Failed","extras":{"result_codes":{"transaction":"tx_bad_seq"}}}'});
   });
   await page.goto(`${origin}/onboarding`,{waitUntil:'networkidle'});
   await expect(page.getByRole('button',{name:'Reconcile transaction'})).toBeVisible();
@@ -55,11 +59,26 @@ try{
   await expect.poll(()=>posts).toBe(1);
   assert.equal(sentXdr,signedXdr);
   assert.equal(lookups,2,'resubmission must recheck hash first');
+  await expect(page.locator('#main-content [role="alert"]')).toContainText('503');
   assert.equal(await page.evaluate(address=>JSON.parse(localStorage.getItem(`bs-trustline:${address}`)).hash,address),hash);
+  checks.push('Recovery sent only the identical signed XDR to an intercepted endpoint; failed send retained the hash');
+  postStatus=400;
+  await page.getByRole('button',{name:'Resubmit identical signed transaction'}).click();
+  await expect(page.locator('#main-content [role="alert"]')).toContainText('sequence gap');
+  assert.equal(await page.evaluate(address=>JSON.parse(localStorage.getItem(`bs-trustline:${address}`)).hash,address),hash);
+  assert.equal(accountReads,1);
+  checks.push('Definitive bad sequence with an unspent account sequence keeps the original intent locked');
+  accountSequence='2';
+  await page.getByRole('button',{name:'Resubmit identical signed transaction'}).click();
+  await expect(page.getByRole('button',{name:'Review & sign trustline'})).toBeVisible();
+  assert.equal(posts,3);
+  assert.equal(lookups,6,'bad-sequence recovery must independently recheck the hash');
+  assert.equal(accountReads,2,'bad-sequence recovery must read the authoritative account sequence');
+  assert.equal(await page.evaluate(address=>localStorage.getItem(`bs-trustline:${address}`),address),null);
   const requests=await page.evaluate(()=>window.__walletHarness.requests);
   assert(!requests.includes('SUBMIT_TRANSACTION'),'recovery must not request a new signature');
   assert.deepEqual(pageErrors,[]);
-  checks.push('Recovery sent only the identical signed XDR to an intercepted endpoint; failed send retained the hash');
+  checks.push('Definitive bad sequence plus missing hash and consumed account sequence releases the stale intent');
   await context.close();
-  console.log(JSON.stringify({origin,mode:'isolated browser fixture; Horizon POST intercepted before network',checks,lookups,interceptedPosts:posts,pageErrors,passed:true},null,2));
+  console.log(JSON.stringify({origin,mode:'isolated browser fixture; Horizon POST intercepted before network',checks,lookups,accountReads,interceptedPosts:posts,pageErrors,passed:true},null,2));
 }finally{await browser.close();}
