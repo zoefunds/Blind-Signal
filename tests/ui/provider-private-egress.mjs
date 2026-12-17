@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {createHash,randomBytes,webcrypto} from 'node:crypto';
+import {readFile,writeFile} from 'node:fs/promises';
+import {chromium,expect} from '@playwright/test';
+import {identity} from '../../scripts/testnet-lib.mjs';
+import manifest from '../../deployments/testnet.json' with {type:'json'};
+
+// This uses the existing local test provider only for message authentication.
+// It never requests a transaction signature, publishes a snapshot, or sends money.
+const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
+const provider=identity('provider-browser');
+const serviceId='7';
+const values=Array.from({length:16},()=>String(randomBytes(4).readUInt32BE(0)));
+const password=randomBytes(32).toString('base64url');
+const browser=await chromium.launch({headless:true});
+const observed=[],errors=[],walletRequests=[];
+try{
+  const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
+  const page=await context.newPage();
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.exposeBinding('__blindSignalPrivateEgressWallet',async(_source,request)=>{
+    walletRequests.push(request.type);
+    if(request.type==='REQUEST_ACCESS'||request.type==='REQUEST_PUBLIC_KEY')return {publicKey:provider.publicKey()};
+    if(request.type==='REQUEST_CONNECTION_STATUS')return {isConnected:true};
+    if(request.type==='REQUEST_NETWORK_DETAILS')return {networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:manifest.networkPassphrase}};
+    if(request.type==='SUBMIT_BLOB'){
+      assert.equal(request.accountToSign,provider.publicKey());
+      assert.equal(request.networkPassphrase,manifest.networkPassphrase);
+      const digest=createHash('sha256').update(Buffer.concat([Buffer.from('Stellar Signed Message:\n'),Buffer.from(request.blob)])).digest();
+      return {signedBlob:Buffer.from(provider.sign(digest)).toString('base64'),signerAddress:provider.publicKey()};
+    }
+    throw new Error(`UNEXPECTED_WALLET_REQUEST:${request.type}`);
+  });
+  await context.addInitScript(()=>{
+    window.freighter=true;
+    window.addEventListener('message',event=>{
+      const request=event.data;
+      if(event.source!==window||request?.source!=='FREIGHTER_EXTERNAL_MSG_REQUEST')return;
+      Promise.resolve(window.__blindSignalPrivateEgressWallet(request))
+        .then(response=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,...response},window.location.origin))
+        .catch(error=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,apiError:{code:-1,message:String(error)}},window.location.origin));
+    });
+  });
+  const response=await page.goto(`${origin}/provider/services/${serviceId}`,{waitUntil:'networkidle',timeout:90000});
+  assert.equal(response.status(),200);
+  await page.locator('#main-content').getByRole('button',{name:'Connect wallet'}).click();
+  await page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'}).click();
+  await expect(page.getByRole('heading',{name:'Local-only snapshot import'})).toBeVisible({timeout:30000});
+  page.on('request',request=>observed.push({url:request.url(),method:request.method(),body:request.postData()??''}));
+  await page.getByLabel('Local dataset JSON').setInputFiles({name:'synthetic-private.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(values))});
+  await expect(page.getByText('16 validated uint32 values')).toBeVisible({timeout:90000});
+  await page.getByLabel('Local backup passphrase').fill(password);
+  const pendingDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download encrypted backup'}).click();
+  const download=await pendingDownload;
+  const encoded=await readFile(await download.path(),'utf8');
+  const backup=JSON.parse(encoded);
+  assert.equal(backup.deploymentId,manifest.deploymentId);
+  assert.equal(backup.serviceId,serviceId);
+  assert.equal(backup.kdf,'PBKDF2-SHA256');
+  assert.equal(backup.iterations,600000);
+  assert.equal(typeof backup.ciphertext,'string');
+  assert(!encoded.includes(password));
+  for(const value of values)assert(!encoded.includes(value),'Plaintext value in backup');
+  const keyMaterial=await webcrypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await webcrypto.subtle.deriveKey({name:'PBKDF2',salt:Buffer.from(backup.salt,'hex'),iterations:backup.iterations,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
+  const decrypted=JSON.parse(new TextDecoder().decode(await webcrypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(backup.iv,'hex')},key,Buffer.from(backup.ciphertext,'hex'))));
+  assert(Array.isArray(decrypted.values)&&decrypted.values.length===values.length&&decrypted.values.every((value,index)=>value===values[index]),'Local backup roundtrip mismatch');
+  const leaks=observed.filter(request=>{
+    const payload=request.url+'\n'+request.body;
+    return payload.includes(password)||payload.includes('synthetic-private.json')||values.some(value=>payload.includes(value));
+  });
+  assert.deepEqual(leaks.map(request=>new URL(request.url).origin),[],'Private input in outbound browser request');
+  assert(!walletRequests.includes('SUBMIT_TRANSACTION'));
+  assert.equal(errors.length,0,'Browser page error during private import/export');
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId,mode:'LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER',requestCountAfterImport:observed.length,requestMethods:[...new Set(observed.map(request=>request.method))],privateValueOrPassphraseInOutboundRequest:false,backupEncrypted:true,backupDecryptsToOriginalLocalValues:true,transactionSigningRequests:0,pageErrorCount:errors.length,limits:'Browser requests observed during one import/export run; not a proof against future compromised trusted scripts or unobserved channels',passed:true};
+  await writeFile('docs/evidence/ui/provider-private-egress-2026-12-17.json',JSON.stringify(evidence,null,2)+'\n');
+  console.log(JSON.stringify(evidence));
+  await context.close();
+}finally{await browser.close();}
