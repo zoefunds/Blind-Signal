@@ -30,6 +30,7 @@ type Wallet = {
   address: string;
   network: string;
   authenticated: boolean;
+  restoring: boolean;
   csrf: string;
   connect: () => Promise<void>;
   authenticate: () => Promise<void>;
@@ -48,6 +49,7 @@ export function Providers({ children }: { children: ReactNode }) {
     [address, setAddress] = useState(""),
     [network, setNetwork] = useState(""),
     [authenticated, setAuth] = useState(false),
+    [restoring, setRestoring] = useState(true),
     [csrf, setCsrf] = useState(""),
     [message, notify] = useState(""),
     [error, setError] = useState<unknown>(null),
@@ -55,13 +57,56 @@ export function Providers({ children }: { children: ReactNode }) {
     [busy, setBusy] = useState(false);
   useEffect(() => {
     const saved = sessionStorage.getItem("bs-wallet");
-    if (saved) {
-      setAddress(saved);
-      api<{ address: string }>("/v1/auth/session")
-        .then((s) => setAuth(s.address === saved))
-        .catch(() => setAuth(false));
-      setCsrf(sessionStorage.getItem("bs-csrf") ?? "");
+    if (!saved) { setRestoring(false); return; }
+    let active = true;
+    async function restore() {
+      try {
+        const w = await import("@stellar/freighter-api");
+        const connection = await w.isConnected();
+        if (!connection.isConnected) throw new Error("WALLET_NOT_CONNECTED");
+        const a = await w.getAddress();
+        if (a.error || !a.address) throw new Error("WALLET_ADDRESS_UNAVAILABLE");
+        const n = await w.getNetworkDetails();
+        if (!active) return;
+        if (!n.error) setNetwork(n.networkPassphrase);
+        setAddress(a.address);
+        sessionStorage.setItem("bs-wallet", a.address);
+        if (a.address !== saved) {
+          client.clear();
+          setAuth(false);
+          setCsrf("");
+          sessionStorage.removeItem("bs-csrf");
+          return;
+        }
+        let session: { address: string };
+        try { session = await api<{ address: string }>("/v1/auth/session"); }
+        catch {
+          if (active) {
+            setAuth(false);
+            setCsrf("");
+            sessionStorage.removeItem("bs-csrf");
+          }
+          return;
+        }
+        if (!active) return;
+        const matches = session.address === a.address;
+        setAuth(matches);
+        setCsrf(matches ? sessionStorage.getItem("bs-csrf") ?? "" : "");
+        if (!matches) sessionStorage.removeItem("bs-csrf");
+      } catch {
+        if (!active) return;
+        client.clear();
+        setAddress("");
+        setAuth(false);
+        setCsrf("");
+        sessionStorage.removeItem("bs-wallet");
+        sessionStorage.removeItem("bs-csrf");
+      } finally {
+        if (active) setRestoring(false);
+      }
     }
+    void restore();
+    return () => { active = false; };
   }, []);
   useEffect(() => {
     if (!message) return;
@@ -197,6 +242,7 @@ export function Providers({ children }: { children: ReactNode }) {
           address,
           network,
           authenticated,
+          restoring,
           csrf,
           connect,
           authenticate,
@@ -242,6 +288,7 @@ export function WalletGate({
   const w = useWallet();
   const [error, setError] = useState<unknown>(null),
     [busy, setBusy] = useState(false);
+  if (w.restoring) return <div className="empty" role="status">Checking saved wallet…</div>;
   if (w.address && (!auth || w.authenticated)) return children;
   return (
     <div className="empty">

@@ -51,7 +51,6 @@ try{
  await page.goto(`${origin}/notifications`,{waitUntil:'networkidle'});
  await expect(page.getByRole('heading',{name:'Notifications'})).toBeVisible();
 
- currentWallet=provider;
  await page.route('**/api/v1/services/1',async route=>{
   const response=await route.fetch();
   const body=await response.json();
@@ -59,6 +58,7 @@ try{
   await route.fulfill({response,body:JSON.stringify(body)});
  });
  await page.goto(`${origin}/marketplace/1`,{waitUntil:'networkidle'});
+ currentWallet=provider;
  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
  await page.getByRole('button',{name:'Review & purchase'}).click();
  await expect(page.getByRole('dialog',{name:'Review & purchase'})).toContainText('Your wallet account changed. Review the action again.');
@@ -84,11 +84,21 @@ try{
  releaseProfile();
  await expect(page.getByRole('button',{name:'Export preferences'})).toBeVisible({timeout:30000});
  assert.equal((await exportProfile()).address,provider.publicKey());
+ currentWallet=buyer;
+ await page.reload({waitUntil:'networkidle'});
+ await expect(page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Export preferences'})).toHaveCount(0);
+ const restored=await page.evaluate(()=>({wallet:sessionStorage.getItem('bs-wallet'),csrf:sessionStorage.getItem('bs-csrf')}));
+ assert.equal(restored.wallet,buyer.publicKey());
+ assert.equal(restored.csrf,null);
+ await page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'}).click();
+ await expect(page.getByRole('button',{name:'Export preferences'})).toBeVisible({timeout:30000});
+ assert.equal((await exportProfile()).address,buyer.publicKey());
  await page.getByRole('button',{name:'Disconnect wallet'}).click();
  await expect(page.locator('#main-content').getByRole('button',{name:'Connect wallet'})).toBeVisible();
  assert.equal((await page.request.get(`${origin}/api/v1/auth/session`)).status(),401);
  assert.deepEqual(pageErrors,[]);
- const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',walletBridge:'ISOLATED_NODE_MESSAGE_SIGNERS_NOT_INSTALLED_EXTENSION',buyerAddress:buyer.publicKey(),providerAddress:provider.publicKey(),checks:['Buyer profile loaded through actual hosted API session','Account switch detected before transaction signing','Stored CSRF cleared and authenticated view gated','Prior profile cache absent while second account fetch pending','Second exported profile belongs to second authenticated address','Server session revoked on logout'],walletRequestTypes:[...new Set(walletRequests)],transactionSigningRequests:walletRequests.filter(type=>type==='SUBMIT_TRANSACTION').length,pageErrors,passed:true};
- await writeFile('docs/evidence/ui/wallet-account-isolation-2026-12-17.json',JSON.stringify(evidence,null,2)+'\n');
+ const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',walletBridge:'ISOLATED_NODE_MESSAGE_SIGNERS_NOT_INSTALLED_EXTENSION',buyerAddress:buyer.publicKey(),providerAddress:provider.publicKey(),checks:['Buyer profile loaded through actual hosted API session','Account switch detected before transaction signing','Stored CSRF cleared and authenticated view gated','Prior profile cache absent while second account fetch pending','Second exported profile belongs to second authenticated address','After reload, saved provider address was revalidated against buyer extension address before authenticated controls rendered','Old CSRF token cleared on reload; buyer reauthenticated and exported only its own profile','Server session revoked on logout'],walletRequestTypes:[...new Set(walletRequests)],transactionSigningRequests:walletRequests.filter(type=>type==='SUBMIT_TRANSACTION').length,pageErrors,passed:true};
+ await writeFile('docs/evidence/ui/wallet-account-isolation-reload-2026-12-17.json',JSON.stringify(evidence,null,2)+'\n');
  console.log(JSON.stringify(evidence));
 }finally{await browser.close();}
