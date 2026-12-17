@@ -19,7 +19,7 @@
 ## Before submitting
 
 1. Open the organizer's actual form and verify category, rules, eligibility, deadline, media requirements and submission fields. Record the confirmed page links and date in [RESEARCH.md](RESEARCH.md). The current source text treats “Spicy and Wild” as provisional.
-2. Complete the remaining installed-Freighter wallet acceptance journeys and privacy log review in [ACCEPTANCE.md](ACCEPTANCE.md), or disclose each precise gap in the submission. The local release gate passed; GitHub-hosted CI is unavailable because of the documented billing lock.
+2. Complete the remaining installed-Freighter wallet acceptance journeys in [ACCEPTANCE.md](ACCEPTANCE.md), or disclose each precise gap in the submission. The sampled [provider/API privacy log check](evidence/privacy-sentinel.json) passed for its observed retention window. The local release gate passed; GitHub-hosted CI is unavailable because of the documented billing lock.
 3. Record and review an actual short demo video from [DEMO.md](DEMO.md); add its public link here only after it exists. No video link has been verified yet.
 4. Check every public link in an unauthenticated browser, confirm Testnet transactions still resolve after any reset, and replace outdated screenshots or hashes if deployment changes.
 5. Submit from the authorized organizer account. Save the actual submission confirmation and timestamp here without private account data. No submission confirmation exists yet.
