@@ -292,11 +292,12 @@ export class BlindSignalClient {
     let result = await this.server.getTransaction(hash);
     if (result.status === "FAILED") throw new Error(`TX_FAILED:${hash}`);
     if (result.status === "NOT_FOUND") {
-      if (method === "create_direct_job" || method === "create_agent_job") {
-        const maxTime = signed.timeBounds?.maxTime;
-        if (!maxTime || BigInt(maxTime) === 0n || (await this.ledger()).timestamp + 20n >= BigInt(maxTime))
-          throw new Error("SAVED_PURCHASE_EXPIRED");
-      }
+      const maxTime = signed.timeBounds?.maxTime;
+      if (!maxTime || BigInt(maxTime) === 0n)
+        throw new Error("SAVED_TRANSACTION_UNBOUNDED");
+      if ((await this.ledger()).timestamp + 20n >= BigInt(maxTime))
+        throw new Error(method === "create_direct_job" || method === "create_agent_job"
+          ? "SAVED_PURCHASE_EXPIRED" : "SAVED_TRANSACTION_EXPIRED");
       const sent = await this.server.sendTransaction(signed);
       if (sent.status === "ERROR") throw new Error(`TX_REJECTED:${hash}`);
     }

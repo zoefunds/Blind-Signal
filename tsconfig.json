@@ -18,6 +18,7 @@
     "apps/indexer/**/*.ts",
     "apps/provider/**/*.ts",
     "apps/agent/**/*.ts",
+    "apps/cli/**/*.ts",
     "apps/mcp/**/*.ts"
   ],
   "exclude": [

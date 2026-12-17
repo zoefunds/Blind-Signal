@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "readCommands": {
+    "discovery": "PASS: fresh inventory services from authoritative Testnet RPC",
+    "quote": "PASS: service #1, snapshot v3, 500-unit tier, 5000000 atomic official USDC",
+    "status": "PASS: authoritative on-chain job #39",
+    "receiptVerify": "PASS: public proof bundle and native verifier for jobs #39 and #40",
+    "noYesGuard": "PASS: exited 2 before signing or saving an intent",
+    "zeroUsdcGuard": "PASS: existing Testnet agent account with zero official USDC exited 2 before signing or saving an intent",
+    "automatedReadChecks": 6
+  },
+  "settledPurchase": {
+    "intent": "cli-smoke-20261217",
+    "buyer": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+    "jobId": "40",
+    "serviceId": "1",
+    "snapshotVersion": "3",
+    "priceAtomic": "5000000",
+    "payoutAtomic": "4900000",
+    "feeAtomic": "100000",
+    "fundingHash": "6cfe3048212f4f953d91f039fbb07e3ace0bbfbcdfcbc964635e8c73412a6ff7",
+    "fundingLedger": 6290253,
+    "settlementHash": "77c7b019d4925ec497b3fd74f7fea5f9be0534c5188bac1d19a167db9d73b0ca",
+    "settlementLedger": 6290255,
+    "answer": true,
+    "proofDigest": "38885336a32bdc91e9beca190ad365cd567b34d6cd1e308328cd01eb988be88c",
+    "publicBundleVerified": true,
+    "buyerUsdcBefore": "0.9800000",
+    "buyerUsdcAfter": "0.4800000",
+    "providerUsdcBefore": "10.7800000",
+    "providerUsdcAfterSettlement": "11.2700000"
+  },
+  "expiredRefund": {
+    "fundingIntent": "cli-refund-fund-20261217",
+    "refundIntent": "cli-refund-20261217",
+    "originalBuyer": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "refundSubmitter": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+    "jobId": "41",
+    "serviceId": "3",
+    "amountAtomic": "5000000",
+    "earlyAttempt": "REFUND_TOO_EARLY before signing; no hash saved",
+    "fundingHash": "55946ccf630f3c89b5e8876143d20b7a22d0227717e5bc31f1aa318e9e8db0ec",
+    "fundingLedger": 6290267,
+    "refundHash": "cede4b09b3cd5d6efad19758b2d67fee8bab52d162e986737e951c85eea05a4d",
+    "refundLedger": 6290278,
+    "terminalStatus": "REFUNDED",
+    "originalBuyerUsdcBeforeFunding": "11.2700000",
+    "originalBuyerUsdcAfterRefund": "11.2700000",
+    "refundSubmitterUsdcAfter": "0.4800000"
+  },
+  "independentChecks": {
+    "allFourTransactions": "successful=true and HTTP 200 on public Horizon with listed source accounts and ledgers",
+    "samePurchaseIntentReplay": "Original funding hash and job #40 returned, no new purchase",
+    "sameRefundIntentReplay": "Original refund hash and job #41 returned, no new refund",
+    "jobsAtFinalRead": "41",
+    "protocolPendingAtomicUsdcAtLedger6290281": "0",
+    "protocolAvailableAtomicUsdcAtLedger6290281": "20000000",
+    "buyerWalletWithOldInstalledPrompt": "Not used for either CLI funding transaction"
+  },
+  "frontendDeployment": {
+    "id": "dpl_BXd31J9rgNAX413PBgiQLPbHK3Ds",
+    "url": "https://blind-signal.vercel.app/",
+    "state": "READY",
+    "hostedPendingRecoveryChecks": 7
+  },
+  "limitations": [
+    "The CLI used existing ignored local encrypted Testnet identities; installed Freighter approval remains unverified.",
+    "These account balances are a point-in-time observation and may change with later Testnet activity.",
+    "GitHub-hosted CI remains unavailable due to the repository owner billing lock."
+  ]
+}

@@ -7,6 +7,7 @@ import manifest from '../../deployments/testnet.json' with {type:'json'};
 const source=Keypair.random();
 const client=new BlindSignalClient(manifest);
 client.verifyDeployment=async()=>{};
+client.ledger=async()=>({sequence:42,timestamp:BigInt(Math.floor(Date.now()/1000))});
 const args=client.abi.spec.funcArgsToScVals('refund_job',{id:1n});
 const tx=new TransactionBuilder(new Account(source.publicKey(),'1'),{fee:'1000',networkPassphrase:manifest.networkPassphrase})
   .addOperation(new Contract(manifest.protocolId).call('refund_job',...args)).setTimeout(180).build();
@@ -21,6 +22,11 @@ let reads=0;
 client.server.getTransaction=async()=>++reads===1?{status:'NOT_FOUND'}:{status:'SUCCESS',ledger:43,returnValue:xdr.ScVal.scvVoid()};
 const resent=await client.recoverSigned('refund_job',hash,signedXdr,source.publicKey());
 assert.equal(resent.status,'SUCCESS');assert.equal(sent,1);checks++;
+client.server.getTransaction=async()=>({status:'NOT_FOUND'});
+client.ledger=async()=>({sequence:44,timestamp:BigInt(tx.timeBounds.maxTime)});
+await assert.rejects(()=>client.recoverSigned('refund_job',hash,signedXdr,source.publicKey()),/SAVED_TRANSACTION_EXPIRED/);
+assert.equal(sent,1);checks++;
+client.ledger=async()=>({sequence:45,timestamp:BigInt(Math.floor(Date.now()/1000))});
 for(const [name,method,digest,xdrText,address] of [
   ['changed hash','refund_job','b'.repeat(64),signedXdr,source.publicKey()],
   ['wrong source','refund_job',hash,signedXdr,Keypair.random().publicKey()],

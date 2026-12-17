@@ -62,6 +62,8 @@ Useful read-only and test commands:
 ```sh
 pnpm verify:deployment
 pnpm sdk:receipt-live    # read-only public proof verification against historical Testnet jobs
+pnpm cli help             # read-only commands and local Testnet money workflows
+pnpm cli:read-test        # live reads and no-spend CLI guard
 pnpm testnet:health
 pnpm indexer:rebuild
 pnpm bindings:check       # after pnpm contracts:build; compares deployed-WASM ABI bindings
@@ -79,3 +81,4 @@ The deployed API and web projects use Vercel; Neon stores only public chain read
 `pnpm provider:run --watch`, `pnpm agent:run --vault <id> --objective inventory [--run-id unique_id]`, and `pnpm mcp:stdio` run local services with dedicated encrypted Testnet identities. The agent stores the signed transaction hash under ignored `private/agent-runs/` before broadcast; repeating a run ID reconciles that hash rather than creating another job. Use a new run ID only for a separate authorized objective. A leftover `.lock` directory after a crash requires operator inspection of the saved hash and chain state before removal. The MCP server is read-only by default; its `agent_purchase` tool requires `BLINDSIGNAL_MCP_AGENT=local-testnet-agent`, an explicit stable `runId`, and an on-chain policy-compliant vault. MCP signed hashes are saved under ignored `private/mcp-runs/` before broadcast; repeat calls reconcile rather than respend.
 
 Read [BUILD.md](BUILD.md) for the target specification, [PROGRESS.md](PROGRESS.md) for verified status, and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution. Application code is GPL-3.0-or-later; the adapted verifier preserves Apache-2.0 attribution.
+The [CLI guide](docs/CLI.md) covers discovery, quotes, purchases, status, public receipt verification, refunds, agent demo and same-intent recovery.
