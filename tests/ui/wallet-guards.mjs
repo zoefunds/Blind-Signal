@@ -145,7 +145,7 @@ try{
     await expect(dialog.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});
     await page.evaluate(next=>{window.__walletHarness.flipAccountOnNextNetworkCheck=next;},provider);
     await dialog.getByRole('button',{name:'Review in wallet & sign'}).click();
-    await expect(dialog).toContainText('Your wallet account changed. Review the action again.');
+    await expect(page.locator('.toast')).toContainText('Wallet account changed. Review the action again.');
     const requests=await page.evaluate(()=>window.__walletHarness.requests);
     assert(!requests.includes('SUBMIT_TRANSACTION'));
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('bs-pending:')).length),0);

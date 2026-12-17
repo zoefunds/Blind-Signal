@@ -77,6 +77,7 @@ export function Providers({ children }: { children: ReactNode }) {
           setAuth(false);
           setCsrf("");
           sessionStorage.removeItem("bs-csrf");
+          notify("Wallet account changed. Review the action again. Previous account data was cleared.");
           return;
         }
         let session: { address: string };
@@ -120,6 +121,7 @@ export function Providers({ children }: { children: ReactNode }) {
       setAuth(false);
       setCsrf("");
       sessionStorage.removeItem("bs-csrf");
+      notify("Wallet account changed. Review the action again. Previous account data was cleared.");
     }
     setAddress(next);
     sessionStorage.setItem("bs-wallet", next);
