@@ -159,7 +159,7 @@ while(!stopping){
  if(Date.now()-lastIndex>=60000){
   try{const response=await fetch(`${indexOrigin}/internal/index`,{method:'POST',headers:{Authorization:`Bearer ${indexToken}`},signal:AbortSignal.timeout(240000)});
    if(!response.ok)throw new Error('INDEX_HTTP_ERROR');
-   const result=await response.json();console.log(JSON.stringify({stage:'INDEX_REFRESHED',result}));lastIndex=Date.now();
+   await response.json();console.log(JSON.stringify({stage:'INDEX_REFRESHED'}));lastIndex=Date.now();
   }catch{console.error(JSON.stringify({stage:'INDEX_REFRESH_FAILED'}));}
  }
  try{

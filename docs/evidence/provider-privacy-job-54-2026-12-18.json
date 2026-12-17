@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-18",
+  "network": "Stellar Testnet",
+  "serviceId": "1",
+  "jobId": "54",
+  "snapshotVersion": "4",
+  "providerDeployment": "dpl_HgcbCCSUbGkZmtXFa2mpDAhZs3ia",
+  "funding": {
+    "hash": "a60c6a18576590fd75b445dc3eb6d5d8fd08f933ad68b2256798dbc622e3e396",
+    "ledger": 6305381,
+    "source": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY"
+  },
+  "settlement": {
+    "hash": "afe8c148c13dff35b4b3397c7bf856a9a38ee4a110b09d28805560e9bd975fcd",
+    "ledger": 6305385,
+    "source": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "answer": true,
+    "priceAtomic": "5000000",
+    "payoutAtomic": "4900000",
+    "feeAtomic": "100000",
+    "proofDigest": "d0da34c4fa6d21262b16549419a78cdb7ac71fbae5ad8deac0c503cba38572b6",
+    "proofVerifiedOnChain": true,
+    "publicBundleVerifiedAgainstDeployedVerifier": true
+  },
+  "readOnlyObserver": "pnpm provider:observe-live checked both public Horizon transactions, exact indexed events, terminal contract state, official Circle Testnet asset and public proof bundle through the deployed verifier; it did not sign or broadcast",
+  "providerLogs": {
+    "source": "Vercel CLI 69.4.0 daemon runtime logs, saved only in an ignored local file",
+    "job54Stages": ["PROVING_LOCAL", "SETTLED_ON_CHAIN"],
+    "privateMatches": 0,
+    "unexpectedLogFields": 0
+  },
+  "limits": "The privacy sentinel checks observed payloads, database rows and captured provider logs. It cannot prove the absence of private data in unobserved historical or future traffic."
+}
