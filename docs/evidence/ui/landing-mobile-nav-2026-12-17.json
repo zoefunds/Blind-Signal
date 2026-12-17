@@ -1,0 +1,47 @@
+{
+  "observedAtUtc": "2026-12-17T14:45:49.364Z",
+  "origin": "https://blind-signal.vercel.app",
+  "scope": "Actual rendered landing navigation; no wallet or transaction request",
+  "results": [
+    {
+      "width": 320,
+      "status": 200,
+      "menuTouchTargetPx": [
+        44,
+        44
+      ],
+      "visibleIcon": true,
+      "noOverlap": true,
+      "noOverflow": true,
+      "keyboardEscape": true
+    },
+    {
+      "width": 390,
+      "status": 200,
+      "menuTouchTargetPx": [
+        44,
+        44
+      ],
+      "visibleIcon": true,
+      "noOverlap": true,
+      "noOverflow": true,
+      "keyboardEscape": true
+    },
+    {
+      "width": 768,
+      "status": 200,
+      "menuTouchTargetPx": [
+        44,
+        44
+      ],
+      "visibleIcon": true,
+      "noOverlap": true,
+      "noOverflow": true,
+      "keyboardEscape": true
+    }
+  ],
+  "desktopNavigationVisible": true,
+  "mobileMenuAccessibilityViolations": [],
+  "pageErrors": [],
+  "passed": true
+}

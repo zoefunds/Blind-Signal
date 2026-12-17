@@ -17,7 +17,7 @@ export function Landing(){
   <section className="hero" aria-labelledby="home-title"><div className="hero-inner">
    <div className="hero-copy">
     <p className="hero-kicker"><span className="brand-bars"/> VERIFIED INTELLIGENCE · STELLAR TESTNET</p>
-    <h1 id="home-title">Buy answers.<br/>Keep data private.</h1>
+    <h1 id="home-title">Buy answers.<br/>Not data.</h1>
     <p className="hero-lede">Ask a precise question of a committed dataset. A real zero-knowledge proof verifies the answer on Stellar, then releases testnet USDC.</p>
     <div className="hero-actions">
      <Link href="/marketplace" className="button">Explore marketplace <ArrowRight size={17}/></Link>
