@@ -14,3 +14,5 @@ f911040c63f9ee75a0359dd02ea881ff3e2a3ef2:docs/evidence/ui/explorer-search-2026-1
 2d6cbaa60f663f96b4d6eed21fc29a9421b4001e:docs/evidence/ui/marketplace-filters-2026-12-17.json:generic-api-key:8
 # Public threshold.zkey SHA-256, identical to circuits/artifacts.manifest.json.
 7888ab2d733332bec35cff778c566b6879a85988:docs/evidence/browser-pinned-artifact-use-2026-12-17.json:generic-api-key:8
+# Public Testnet deployment ID, identical to deployments/testnet.json.
+928451f605474f049aa1b73a631cca889fa28ca2:docs/evidence/agent-run-control-2026-12-17.json:generic-api-key:4
