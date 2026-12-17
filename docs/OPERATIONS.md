@@ -2,6 +2,8 @@
 
 BlindSignal runs only on Stellar Testnet. The [manifest](../deployments/testnet.json) is the shared network, asset, verifier and protocol identity. Verify it before any deployment or write. This runbook describes commands present in the repository; it does not authorize a mainnet operation.
 
+`pnpm deploy:testnet` is for a fresh deployment with no `deployments/testnet.json`. It requires `BLINDSIGNAL_DEPLOY_CONFIRM=I_AUTHORIZE_STELLAR_TESTNET_DEPLOYMENT`, checks the live Testnet passphrase and canonical Circle asset, verifies pinned artifacts, builds contracts, then invokes the verifier and protocol deployment scripts in order. The existing manifest makes this command fail closed; use `pnpm verify:deployment` for the live deployment. A Testnet reset needs an operator-reviewed new deployment domain and archived prior evidence before any fresh deployment. The fresh-deployment path has not been rerun against a second live Testnet instance.
+
 ## Daily read checks
 
 ```sh

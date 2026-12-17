@@ -54,6 +54,7 @@
     "indexer:watch": "tsx apps/indexer/src/index.ts --watch",
     "indexer:rebuild": "tsx scripts/indexer-rebuild.ts",
     "verify:deployment": "tsx scripts/verify-deployment.ts",
+    "deploy:testnet": "node scripts/deploy-testnet.mjs",
     "testnet:health": "tsx scripts/testnet-health.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",
     "lint": "oxlint --deny-warnings --allow no-unused-vars --ignore-pattern packages/contracts/src/client.ts apps packages scripts tests",
