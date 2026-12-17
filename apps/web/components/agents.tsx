@@ -511,6 +511,7 @@ function VaultControls({ id }: { id: string }) {
                     method={
                       mode === "deposit" ? "deposit_vault" : "withdraw_vault"
                     }
+                    scope={`vault:${id}`}
                     args={() => {
                       const n = parseMoney(amount);
                       if (mode === "withdraw" && n > BigInt(v.available))
@@ -542,6 +543,7 @@ function VaultControls({ id }: { id: string }) {
               <TransactionAction
                 label={v.revoked ? "Already revoked" : "Revoke this agent"}
                 method="revoke_vault"
+                scope={`vault:${id}`}
                 args={() => ({ id: BigInt(id) })}
                 disabled={v.revoked}
                 danger

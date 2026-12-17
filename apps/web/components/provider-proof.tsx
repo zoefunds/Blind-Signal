@@ -70,7 +70,7 @@ export function ProviderLocalProof({id,onSettled}:{id:string;onSettled:()=>void}
   </div>
   {proof&&<div className="stack" style={{marginTop:18}}>
    <p className="notice">Locally verified answer: <strong>{proof.answer?'YES':'NO'}</strong>. Both answers earn the quoted payout only after on-chain verification. Recheck the public job and XLM fee in the wallet review.</p>
-   <TransactionAction label="Settle with verified proof" method="settle_job" args={()=>({id:BigInt(id),proof:proof.proof,signals:proof.signals})} description="The provider wallet signs this exact public proof. Stellar verifies it against the immutable job before transferring test USDC. No private values, salt or passphrase are submitted." onSuccess={onSettled}/>
+   <TransactionAction label="Settle with verified proof" method="settle_job" scope={`job:${id}`} args={()=>({id:BigInt(id),proof:proof.proof,signals:proof.signals})} description="The provider wallet signs this exact public proof. Stellar verifies it against the immutable job before transferring test USDC. No private values, salt or passphrase are submitted." onSuccess={onSettled}/>
   </div>}
  </Panel>;
 }

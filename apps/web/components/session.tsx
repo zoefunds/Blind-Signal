@@ -14,6 +14,17 @@ import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 import { classifyTransactionError } from "@/lib/transaction-state";
 const NETWORK = "Test SDF Network ; September 2015";
+function savedTransaction(raw: string | null): { hash: string; scope: string | null } | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { hash?: unknown; scope?: unknown };
+    if (typeof parsed.hash === "string" && /^[a-f0-9]{64}$/.test(parsed.hash))
+      return { hash: parsed.hash, scope: typeof parsed.scope === "string" ? parsed.scope : null };
+  } catch {
+    if (/^[a-f0-9]{64}$/.test(raw)) return { hash: raw, scope: null };
+  }
+  return null;
+}
 type Wallet = {
   address: string;
   network: string;
@@ -260,6 +271,7 @@ export function TransactionAction({
   onSuccess,
   danger = false,
   disabled = false,
+  scope = "global",
 }: {
   label: string;
   method: Mutation;
@@ -268,6 +280,7 @@ export function TransactionAction({
   onSuccess?: (result: unknown) => void;
   danger?: boolean;
   disabled?: boolean;
+  scope?: string;
 }) {
   const wallet = useWallet();
   const [open, setOpen] = useState(false),
@@ -275,14 +288,23 @@ export function TransactionAction({
     [error, setError] = useState<unknown>(null),
     [fee, setFee] = useState(""),
     [hash, setHash] = useState(""),
+    [savedScope, setSavedScope] = useState<string | null>(null),
     [status, setStatus] = useState(""),
     [intent, setIntent] = useState<object | null>(null);
   const key = `bs-pending:${manifest.deploymentId}:${wallet.address}:${method}`;
+  const ownsPending = savedScope === scope;
   useEffect(() => {
-    const prior = localStorage.getItem(key);
+    const prior = savedTransaction(localStorage.getItem(key));
     if (prior) {
-      setHash(prior);
+      setHash(prior.hash);
+      setSavedScope(prior.scope);
       setStatus("PENDING");
+    } else {
+      setHash("");
+      setSavedScope(null);
+      setStatus("");
+      setIntent(null);
+      setFee("");
     }
   }, [key]);
   async function review() {
@@ -322,7 +344,8 @@ export function TransactionAction({
       const c = new BlindSignalClient(manifest, await wallet.signer());
       const r = await c.mutate(method, intent, (h) => {
         setHash(h);
-        localStorage.setItem(key, h);
+        setSavedScope(scope);
+        localStorage.setItem(key, JSON.stringify({ hash: h, scope }));
         setStatus("PENDING");
       });
       setStatus(r.status);
@@ -336,8 +359,7 @@ export function TransactionAction({
         onSuccess?.(r.result);
       }
     } catch (e) {
-      const persistedHash = localStorage.getItem(key);
-      const resolution = classifyTransactionError(e, persistedHash);
+      const resolution = classifyTransactionError(e, savedTransaction(localStorage.getItem(key))?.hash ?? null);
       if (resolution === "FAILED") {
         localStorage.removeItem(key);
         setError(new Error("The transaction was rejected or failed on Stellar Testnet. The contract action did not complete; an XLM network fee may still apply. Review current terms before retrying."));
@@ -360,7 +382,8 @@ export function TransactionAction({
             method: "POST",
             body: JSON.stringify({ hash }),
           }).catch(() => {});
-          onSuccess?.(undefined);
+          if (ownsPending) onSuccess?.(undefined);
+          else window.location.reload();
         } else setError(new Error("The transaction failed on Stellar Testnet. The contract action did not complete; an XLM network fee may still apply. Review current terms before retrying."));
       }
     } catch (e) {
@@ -376,7 +399,9 @@ export function TransactionAction({
         disabled={disabled && !(hash && status === "PENDING")}
         onClick={() => void review()}
       >
-        {hash && status === "PENDING" ? "Resume transaction" : label}
+        {hash && status === "PENDING"
+          ? ownsPending ? "Resume transaction" : "Reconcile pending transaction"
+          : label}
       </Button>
       <Modal
         open={open}

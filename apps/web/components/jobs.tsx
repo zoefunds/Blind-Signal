@@ -580,6 +580,7 @@ export function JobDetail({
                 <TransactionAction
                   label="Refund full escrow"
                   method="refund_job"
+                  scope={`job:${id}`}
                   args={() => ({ id: BigInt(id) })}
                   disabled={!expired}
                   description={`Return ${money(j.terms.price)} test USDC to the original ${j.terms.funding.tag === "Vault" ? "vault" : "buyer wallet"}. You pay only the XLM transaction fee.`}

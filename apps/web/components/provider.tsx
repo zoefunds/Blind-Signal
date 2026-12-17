@@ -748,6 +748,7 @@ function ServiceControls({ id }: { id: string }) {
               <TransactionAction
                 label="Publish snapshot commitment"
                 method="publish_snapshot"
+                scope={`service:${id}`}
                 disabled={!backup}
                 args={async () => {
                   const { BlindSignalClient } =
@@ -814,6 +815,7 @@ function ServiceControls({ id }: { id: string }) {
             <TransactionAction
               label="Update future price"
               method="update_service_price"
+                scope={`service:${id}`}
               args={() => ({ id: BigInt(id), price: parseMoney(price) })}
               description="This price applies only to newly funded jobs. Existing quotes must be reviewed again; funded jobs retain their original price."
               onSuccess={() => void q.refetch()}
@@ -828,6 +830,7 @@ function ServiceControls({ id }: { id: string }) {
           <TransactionAction
             label={s.active ? "Deactivate service" : "Reactivate service"}
             method="set_service_active"
+            scope={`service:${id}`}
             args={() => ({ id: BigInt(id), active: !s.active })}
             danger={s.active}
             description="Change availability for future purchases without deleting historical snapshots or funded obligations."

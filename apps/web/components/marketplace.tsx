@@ -418,6 +418,7 @@ export function ServiceDetail({ id }: { id: string }) {
           <TransactionAction
             label="Review & purchase"
             method="create_direct_job"
+            scope={`service:${id}`}
             disabled={!s.active || stale || !chosen}
             description={`Escrow ${money(s.terms.price)} test USDC. 98% goes to the provider and 2% to the protocol only after valid proof. The answer and settlement are public.`}
             args={async () => {

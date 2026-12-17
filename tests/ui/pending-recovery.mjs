@@ -13,8 +13,11 @@ const browser=await chromium.launch({headless:true});
 try{
   const context=await browser.newContext();
   await context.addInitScript(({address,key,hash})=>{
-    sessionStorage.setItem('bs-wallet',address);
-    localStorage.setItem(key,hash);
+    if(!sessionStorage.getItem('bs-test-seeded')){
+      sessionStorage.setItem('bs-wallet',address);
+      localStorage.setItem(key,JSON.stringify({hash,scope:'service:1'}));
+      sessionStorage.setItem('bs-test-seeded','1');
+    }
   },{address,key,hash});
   const page=await context.newPage();
   let responseStatus='NOT_FOUND';
@@ -33,12 +36,31 @@ try{
   const dialog=page.getByRole('dialog',{name:'Review & purchase'});
   await dialog.getByRole('button',{name:'Check transaction status'}).click();
   await expect(dialog).toContainText('Submitted intent is unresolved');
-  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),hash);
+  assert.equal(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),key)).hash,hash);
   responseStatus='FAILED';
   await dialog.getByRole('button',{name:'Check transaction status'}).click();
   await expect(dialog.getByRole('button',{name:'Review current terms'})).toBeEnabled();
   await expect(dialog).toContainText('The contract action did not complete');
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
-  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness with stale snapshot fixture',checks:['Saved hash remains resumable after snapshot expiry','Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review'],passed:true},null,2));
+  await page.evaluate(({key,hash})=>localStorage.setItem(key,JSON.stringify({hash,scope:'service:2'})),{key,hash});
+  responseStatus='SUCCESS';
+  await page.reload({waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toBeEnabled();
+  await page.getByRole('button',{name:'Reconcile pending transaction'}).click();
+  await page.getByRole('dialog',{name:'Review & purchase'}).getByRole('button',{name:'Check transaction status'}).click();
+  await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),key)).toBeNull();
+  await expect(page).toHaveURL(origin+'/marketplace/1');
+  await page.evaluate(({key,hash})=>localStorage.setItem(key,hash),{key,hash});
+  responseStatus='NOT_FOUND';
+  await page.reload({waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toBeEnabled();
+  await page.evaluate(()=>sessionStorage.setItem('bs-wallet','GCC7YKG3TK4Y5OW2X624HIFLLR3I6R7IGRTQGJ64Z6RNTGEZWXIDWI6Z'));
+  await page.reload({waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Reconcile pending transaction'})).toHaveCount(0);
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),hash);
+  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness with stale snapshot fixture',checks:['Scoped saved hash remains resumable after snapshot expiry','Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review','Other service intent requires reconciliation and does not navigate to a wrong job','Legacy hash remains recoverable without assuming ownership','Switching wallets does not attach the prior wallet pending hash to the new wallet'],passed:true},null,2));
   await context.close();
 }finally{await browser.close();}
