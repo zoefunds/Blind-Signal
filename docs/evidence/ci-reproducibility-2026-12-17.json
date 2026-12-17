@@ -14,6 +14,12 @@
     "initialSlimImageResult": "Stellar CLI failed to start because libdbus-1.so.3 was absent",
     "afterInstallingLibdbus": "PASS: a fresh checksum-verified Linux arm64 archive installed and stellar --version returned 30.0.1"
   },
+  "existingBinaryIntegrityCheck": {
+    "darwinArm64LocalBinary": "PASS: extracted binary SHA-256 matched pinned value",
+    "linuxArm64ContainerBinary": "PASS: extracted binary SHA-256 matched pinned value",
+    "tamperedTemporaryBinary": "REJECTED: STELLAR_CLI_BINARY_HASH_MISMATCH",
+    "otherExtractedBinaryHashes": "Official macOS x64 and Linux x64 release archives were downloaded and their extracted executable hashes pinned in the installer"
+  },
   "localResults": {
     "stellarCliVersion": "30.0.1",
     "zkBuildPublicOrder": "answer,job_tag,root,scope_tag,snapshot_version,template_id,threshold,job_context",
