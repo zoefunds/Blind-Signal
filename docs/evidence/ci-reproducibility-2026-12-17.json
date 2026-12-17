@@ -1,0 +1,32 @@
+{
+  "dateUtc": "2026-12-17",
+  "nodePinned": "24.24.0",
+  "rustPinned": "1.95.0",
+  "stellarCliPinned": "30.0.1",
+  "officialRelease": "https://github.com/stellar/stellar-cli/releases/tag/v30.0.1",
+  "archiveChecks": {
+    "darwinArm64LocalArchiveSha256": "53e126c7be4ec096809a44cececdc7dee5131f261f3c8b85bdafb98053556d55",
+    "linuxX64DownloadedArchiveSha256": "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f"
+  },
+  "linuxContainerCheck": {
+    "nodeVersion": "24.24.0",
+    "architecture": "aarch64",
+    "initialSlimImageResult": "Stellar CLI failed to start because libdbus-1.so.3 was absent",
+    "afterInstallingLibdbus": "PASS: a fresh checksum-verified Linux arm64 archive installed and stellar --version returned 30.0.1"
+  },
+  "localResults": {
+    "stellarCliVersion": "30.0.1",
+    "zkBuildPublicOrder": "answer,job_tag,root,scope_tag,snapshot_version,template_id,threshold,job_context",
+    "pinnedArtifactHashes": 6,
+    "protocolWasmSha256": "8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49",
+    "verifierWasmSha256": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+    "generatedBindingsCompared": 3,
+    "gitleaksCommitsScanned": 127,
+    "gitleaksFindings": 0,
+    "productionLicenseGroupsReported": 10,
+    "lint": "PASS; 156 existing unused-variable diagnostics pinned",
+    "typecheck": "PASS",
+    "workflowYamlParsed": true
+  },
+  "limitation": "These checks ran locally. GitHub Actions has not started a runner because the repository owner's billing lock remains unresolved."
+}

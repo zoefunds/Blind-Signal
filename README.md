@@ -35,6 +35,8 @@ The verifier uses a single-operator Testnet-only setup and has not been independ
 
 ## Development
 
+Use Node 24.24.0 (`.nvmrc`), pnpm 9.15.9 and the pinned Rust 1.95.0 toolchain with `wasm32v1-none`. `pnpm contracts:build` installs Stellar CLI 30.0.1 from a checksum-verified official release when absent, then builds the contracts; `pnpm bindings:check` compares the generated client with the exact deployed-WASM hash. The installer supports macOS and Linux on arm64 and x64. Linux needs `libdbus-1-3` and `libudev1`; CI installs both. Windows contract builds are not configured.
+
 For a local stack, create a dedicated PostgreSQL database, export its `DATABASE_URL` (see [`.env.example`](.env.example)), then run `pnpm demo`. That single command migrates the database, imports verified public metadata, builds the frontend, and starts the API, frontend and Testnet indexer. It does not start a provider signer; use the separate encrypted provider setup for that role. `pnpm dev` starts the same stack with Next.js development mode. `API_PORT` and `WEB_PORT` can change the local ports; remote databases require an explicit `BLINDSIGNAL_ALLOW_REMOTE_DB=1` because startup runs migrations.
 
 Docker Compose provides the same public Testnet stack in isolated containers. It starts PostgreSQL, runs migrations and metadata import once, then starts the API, indexer and frontend. The provider image is an optional profile and requires an ignored `.env.provider` containing `BLINDSIGNAL_PROVIDER_SECRET` and `BLINDSIGNAL_PROVIDER_SNAPSHOTS`; no signer is included in an image. The API is internal to the Compose network. Set `WEB_BIND_PORT` to change the host port from 3000.

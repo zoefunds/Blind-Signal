@@ -41,7 +41,7 @@
     "artifacts:restore": "node scripts/download-public-artifacts.mjs",
     "artifacts:verify": "node scripts/verify-artifacts.mjs",
     "web:prover:stage": "node scripts/stage-web-prover.mjs",
-    "contracts:build": "cd contracts && ../.tools/stellar contract build",
+    "contracts:build": "node scripts/install-stellar-cli.mjs && cd contracts && ../.tools/stellar contract build",
     "contracts:test": "cargo test --manifest-path contracts/Cargo.toml --locked",
     "bindings:generate": "node scripts/generate-bindings.mjs",
     "bindings:check": "node scripts/generate-bindings.mjs --check",
