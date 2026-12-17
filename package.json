@@ -66,6 +66,7 @@
     "api:dev": "tsx apps/api/src/server.ts",
     "dev": "node scripts/run-stack.mjs dev",
     "demo": "node scripts/run-stack.mjs demo",
+    "demo:record-public": "node scripts/record-public-walkthrough.mjs",
     "web:dev": "pnpm --filter @blindsignal/web dev",
     "web:build": "pnpm --filter @blindsignal/web build",
     "web:typecheck": "pnpm --filter @blindsignal/web typecheck",

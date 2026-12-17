@@ -1,6 +1,8 @@
 # Three-minute Testnet demonstration runbook
 
-This is a recording plan, not a claim that a video has been recorded. Use [the live app](https://blind-signal.vercel.app/) and a funded Stellar Testnet wallet. Record actual pending time or label edited time compression. Test assets have no monetary value. The provider's demo records are synthetic and self-attested.
+The [105.92-second public verification walkthrough](evidence/media/public-verification-2026-12-17.webm) was recorded from the live app on 2026-12-17. It shows historical confirmed job #39, its public proof reverified by a read-only RPC simulation, historical refund #36, agent policy, and the explorer. It is unauthenticated and contains no new wallet signature or transaction. Its [recording evidence](evidence/public-walkthrough-2026-12-17.json) includes the exact scope and file hash.
+
+The table below is the remaining three-minute wallet-signed recording plan. Use [the live app](https://blind-signal.vercel.app/) and a funded Stellar Testnet wallet. Record actual pending time or label edited time compression. Test assets have no monetary value. The provider's demo records are synthetic and self-attested.
 
 | Time | Screen and action | Exact claim to show |
 | --- | --- | --- |

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-17",
+  "source": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "recording_command": "pnpm demo:record-public",
+  "video": {
+    "path": "docs/evidence/media/public-verification-2026-12-17.webm",
+    "sha256": "108b52ed35ee4d0ddaa1952e2d5dd57d3fc940245f1d20000abed36c1010aa09",
+    "duration_seconds": 105.92,
+    "width": 1280,
+    "height": 720,
+    "audio": false
+  },
+  "poster": {
+    "path": "docs/evidence/media/public-verification-poster-2026-12-17.png",
+    "sha256": "792d300840d8738c09ac90aff034aa6066b716aa970c864daf2462ce53cac26c"
+  },
+  "live_preconditions": {
+    "readyz_ready": true,
+    "readyz_network": "testnet",
+    "historical_job_39_status": 2,
+    "historical_job_36_status": 3
+  },
+  "capture_checks": {
+    "scene_navigations_http_200": 9,
+    "browser_page_errors": 0,
+    "receipt_39_public_verification_button_clicked": true,
+    "receipt_39_verification_message": "Native BN254 verifier accepted the public proof (read-only RPC simulation)"
+  },
+  "historical_transaction_references": {
+    "job_39_funding_hash": "9ea8b75759e24d22852201b9dc9207d5a4c19a89a8c95190c6a86a79c962827d",
+    "job_39_settlement_hash": "ce167f261cad281219985e211023735a61ea6905e84646ff8194e9cb62b306ea",
+    "job_36_evidence": "docs/evidence/ui/live-refund-bridge.json"
+  },
+  "scope": "Unauthenticated historical public walkthrough. Read-only proof verification is RPC simulation, not a new settlement or ledger confirmation. No wallet signing or new money transaction was recorded. The full three-minute installed-wallet demo is still open."
+}
