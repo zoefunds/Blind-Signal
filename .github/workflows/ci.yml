@@ -53,6 +53,7 @@ jobs:
         run: |
           pnpm artifacts:restore
           pnpm artifacts:verify
+          pnpm lint
           pnpm exec tsc --noEmit -p tsconfig.json
       - name: Test zero-knowledge circuits
         run: pnpm zk:test

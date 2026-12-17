@@ -27,6 +27,7 @@
     "circom2": "0.2.23",
     "circomlib": "2.0.5",
     "esbuild": "0.28.2",
+    "oxlint": "1.97.0",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "7.0.2"
@@ -53,6 +54,7 @@
     "verify:deployment": "tsx scripts/verify-deployment.ts",
     "testnet:health": "tsx scripts/testnet-health.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm web:typecheck",
+    "lint": "oxlint --deny-warnings --allow no-unused-vars --ignore-pattern packages/contracts/src/client.ts apps packages scripts tests",
     "test": "pnpm artifacts:verify && pnpm zk:test && pnpm contracts:test",
     "test:e2e": "pnpm ui:test && pnpm ui:a11y",
     "build": "pnpm contracts:build && pnpm web:build",

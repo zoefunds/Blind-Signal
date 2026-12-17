@@ -72,6 +72,7 @@ const addresses={buyer:buyer.publicKey(),protocol:deployment.protocolId,provider
 async function balances(){return Object.fromEntries(await Promise.all(Object.entries(addresses).map(async([key,address])=>[key,String(await balance(address))])));}
 let before:{[key:string]:string}|undefined,after:{[key:string]:string}|undefined;
 let checks:{name:string;accepted:boolean;error:string|null}[]=[];
+let testError:unknown;
 try{
   before=await balances();
   const control=await simulate(proof,signals);
@@ -100,7 +101,10 @@ try{
   assert.deepEqual(after,before,'all SAC balances unchanged by invalid proof simulations');
   assert.deepEqual(await client.getJob(jobId),job,'funded job unchanged by invalid proof simulations');
   json(path,{stage:'INVALID_PROOFS_REJECTED',fundingHash,jobId:String(jobId),alternateVkHash,positiveControl:true,checks,balanceBefore:before,balanceAfter:after});
-}finally{
+}catch(error){
+  testError=error;
+}
+{
   let current=await client.getJob(jobId);
   if(current.status===1){
     while((await client.ledger()).timestamp<current.terms.expires_at)await new Promise(resolve=>setTimeout(resolve,2000));
@@ -117,6 +121,7 @@ try{
   }
   assert.equal(current.status,3,'negative test escrow fully refunded');
 }
+if(testError)throw testError;
 const evidence=JSON.parse(readFileSync(path,'utf8'));
 assert.equal(evidence.checks.length,7);
 assert(evidence.checks.every((c:{accepted:boolean})=>!c.accepted));

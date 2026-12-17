@@ -42,7 +42,7 @@ Synthetic demo snapshots have a contract maximum age of 86,400 seconds. To refre
 
 For the privacy sentinel, Vercel CLI 69.4.0 exposes daemon entries through `vercel logs runtime --project blind-signal-provider --query 'source:daemon' --since 20m --limit 1000 --json`. Save the output only in an ignored local file and run `node --env-file=.env.vercel.local scripts/test-privacy-sentinel.mjs`; the script publishes counts and zero-match results, not the raw logs or secret sentinels. Hobby log retention may reject older windows, so capture logs soon after a real settlement.
 
-GitHub Actions has not executed a job because GitHub reports an unresolved owner-account billing lock. Reproduce the current checks with `pnpm test`, `pnpm typecheck`, `pnpm web:build`, `WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test`, and `TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y`. [The dated local gate](evidence/local-gate-2026-12-16.json) records outputs; it is not a hosted CI pass.
+GitHub Actions has not executed a job because GitHub reports an unresolved owner-account billing lock. Reproduce the current checks with `pnpm lint`, `pnpm test`, `pnpm typecheck`, `pnpm web:build`, `WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test`, and `TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y`. [The dated local gate](evidence/local-gate-2026-12-17.json) records outputs; it is not a hosted CI pass.
 
 ## Incidents and reset
 

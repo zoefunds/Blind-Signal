@@ -46,4 +46,4 @@ export async function indexOnce(sql:Database){
   });
   return {objects:objects.length,events:events.events.length,ledger:checkpointLedger,latestLedger:events.latestLedger,cursor:events.cursor,backlog,coverageGap:gap};
 }
-if(process.argv[1]?.endsWith('/indexer/src/index.ts')){const sql=database();try{do{console.log(JSON.stringify(await indexOnce(sql)));if(!process.argv.includes('--watch'))break;await new Promise(r=>setTimeout(r,10000));}while(true);}finally{await sql.end();}}
+if(process.argv[1]?.endsWith('/indexer/src/index.ts')){const sql=database();try{let watching=true;while(watching){console.log(JSON.stringify(await indexOnce(sql)));watching=process.argv.includes('--watch');if(watching)await new Promise(r=>setTimeout(r,10000));}}finally{await sql.end();}}
