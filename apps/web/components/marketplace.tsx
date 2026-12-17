@@ -47,6 +47,7 @@ function priceFilterAtomic(value: string) {
   return (BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"))).toString();
 }
 export function ServiceCard({ service: s }: { service: Service }) {
+  const refundDemo = String(s.id) === manifest.demoTimeoutServiceId;
   const observedAt = s.snapshot?.data.observed_at;
   const stale = !observedAt ||
     Number(observedAt) + Number(s.terms.max_age) < Date.now() / 1000;
@@ -62,9 +63,9 @@ export function ServiceCard({ service: s }: { service: Service }) {
             <ChartNoAxesCombined size={22} />
           )}
         </span>
-        <Pill tone="proof">
+        <Pill tone={refundDemo ? "warning" : "proof"}>
           <ShieldCheck size={11} />
-          Proof required
+          {refundDemo ? "Refund walkthrough" : "Proof required"}
         </Pill>
       </div>
       <div>
@@ -83,6 +84,7 @@ export function ServiceCard({ service: s }: { service: Service }) {
         <span>· {s.terms.thresholds.length} approved tiers</span>
         <span>· {s.metadata?.scope.slots.length ?? 16} slots</span>
       </div>
+      {refundDemo && <p className="notice">No provider proof is scheduled for this synthetic demo. Its full escrow becomes refundable after the on-chain deadline.</p>}
       <div className="service-meta">
         <Pill>
           {s.metadata?.provenance === "PROVIDER_SELF_ATTESTED_SYNTHETIC"
@@ -295,6 +297,7 @@ export function ServiceDetail({ id }: { id: string }) {
   if (q.error || !q.data)
     return <ErrorBox error={q.error} retry={() => void q.refetch()} />;
   const s = q.data.data;
+  const refundDemo = String(s.id) === manifest.demoTimeoutServiceId;
   const price = BigInt(s.terms.price);
   const protocolFee = (price * 200n) / 10000n;
   const providerPayout = price - protocolFee;
@@ -319,6 +322,7 @@ export function ServiceDetail({ id }: { id: string }) {
           "A registered threshold computation over a committed private snapshot."
         }
       />
+      {refundDemo && <div className="notice" role="status"><strong>Explicit refund walkthrough.</strong> No provider proof is scheduled for this synthetic service. If you purchase it, your full test USDC escrow becomes refundable after the on-chain deadline; you must submit the refund transaction.</div>}
       <div className="split">
         <div className="stack">
           <Panel title="Choose your question">
@@ -454,20 +458,21 @@ export function ServiceDetail({ id }: { id: string }) {
               : "Snapshot within freshness policy"}
           </Pill>
           <p className="notice">
-            Provider worker: {presence.isPending ? "Checking…" : presence.error ? "Status unavailable" : presence.data?.online ? "Recently active" : "No recent heartbeat"}.
-            {presence.data?.lastSeen ? ` Last reported ${new Date(presence.data.lastSeen).toLocaleString()}.` : ""}
-            {" "}A heartbeat does not guarantee a proof; unresolved jobs become refundable after their deadline.
+            {refundDemo ? "The hosted worker is configured to leave this demo service unsettled so that its refund path can be demonstrated. A provider heartbeat on other services is not proof progress for this query." : <>
+              Provider worker: {presence.isPending ? "Checking…" : presence.error ? "Status unavailable" : presence.data?.online ? "Recently active" : "No recent heartbeat"}.
+              {presence.data?.lastSeen ? ` Last reported ${new Date(presence.data.lastSeen).toLocaleString()}.` : ""}
+              {" "}A heartbeat does not guarantee a proof; unresolved jobs become refundable after their deadline.
+            </>}
           </p>
           <p className="notice">
-            YES and NO both settle payment. If no valid proof settles before
-            expiry, the full escrow is refundable.
+            {refundDemo ? "No proof is scheduled for this demo. The full escrow is refundable after expiry through a separate on-chain refund action." : "YES and NO both settle payment. If no valid proof settles before expiry, the full escrow is refundable."}
           </p>
           <TransactionAction
             label="Review & purchase"
             method="create_direct_job"
             scope={`service:${id}`}
             disabled={!s.active || stale || !chosen}
-            description={`Service #${id}, threshold ${chosen}, snapshot v${s.latest}. Escrow ${money(s.terms.price)} test USDC. 98% goes to the provider and 2% to the protocol only after valid proof. The answer and settlement are public.`}
+            description={`Service #${id}, threshold ${chosen}, snapshot v${s.latest}. Escrow ${money(s.terms.price)} test USDC. ${refundDemo ? "This is an explicit timeout demonstration: no provider proof is scheduled; claim the full escrow after the on-chain deadline with a separate refund transaction." : "98% goes to the provider and 2% to the protocol only after valid proof. The answer and settlement are public."}`}
             args={async () => {
               const { BlindSignalClient } =
                 await import("../../../packages/sdk/src/index");
