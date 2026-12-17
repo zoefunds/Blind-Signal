@@ -1,11 +1,11 @@
 {
   "observedAtUtc": "2026-12-17T20:02:00Z",
-  "deploymentId": "dpl_BnTgEcEetptFNCADR9PejaGXwyLi",
+  "deploymentId": "dpl_F6QkVtz7nXc6Dww6DCS9M6UAQWFE",
   "frontend": "https://blind-signal.vercel.app/",
   "network": "Stellar Testnet",
   "testMode": "ISOLATED_NODE_HELD_SIGNER_WITH_BROWSER_RPC_SEND_BLOCK",
   "installedVarialUsed": false,
-  "signedHash": "4d8210acaaf6daccb48ef2989a6032d3a4d4f3d1e86237cccbb46b1eed02d5d3",
+  "signedHash": "44fc0b1f2423e9826601b3cccbab157c86de15fc50ec9048d1ef1c6fe5448533",
   "signingRequests": 2,
   "sendTransactionRequestsBeforeDiscard": 0,
   "signedStageRestoredAfterReload": true,
@@ -13,7 +13,7 @@
   "sendTransactionRequestsAfterDiscard": 0,
   "publicRpcStatus": "NOT_FOUND",
   "explicitSubmitAttempt": {
-    "signedHash": "c66c520b7e140523721ae1d8cc1a82d7d264774f97ffff7e25dbfc9909e24d13",
+    "signedHash": "00c46e0c15aaa1d937536e4bedc9c80bc8aa98fd6febc1a24253eb08431f995a",
     "sendTransactionRequestsBeforeClick": 0,
     "sendTransactionRequestsAfterClick": 1,
     "requestBlockedByBrowserHarness": true,
