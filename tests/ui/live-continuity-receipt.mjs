@@ -10,8 +10,16 @@ const checks=[];const errors=[];
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  page.on('pageerror',error=>errors.push(error.message));
- const response=await page.goto(`${origin}/receipts/${jobId}`,{waitUntil:'networkidle',timeout:60_000});
- assert.equal(response.status(),200);
+ const jobResponse=await page.goto(`${origin}/jobs/${jobId}`,{waitUntil:'networkidle',timeout:60_000});
+ assert.equal(jobResponse.status(),200);
+ await expect(page.getByRole('heading',{name:`Query #${jobId}`})).toBeVisible();
+ await expect(page.getByText('PROOF VERIFIED · SETTLEMENT CONFIRMED')).toBeVisible();
+ await expect(page.getByText('Proof confirmed on-chain')).toBeVisible();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.getByRole('link',{name:/Open public receipt/}).click();
+ await expect(page).toHaveURL(`${origin}/receipts/${jobId}`);
+ checks.push(`Settled job #${jobId} shows confirmed proof and links to its public receipt at 390px`);
+ await page.waitForLoadState('networkidle');
  await expect(page.getByText('PROOF VERIFIED · SETTLEMENT CONFIRMED')).toBeVisible();
  await page.getByRole('button',{name:'Independently verify public proof'}).click();
  await expect(page.getByText('Confirmed job state records atomic settlement')).toBeVisible({timeout:60_000});
