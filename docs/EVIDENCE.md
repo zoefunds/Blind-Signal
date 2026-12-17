@@ -57,6 +57,8 @@ The [live privacy sentinel](evidence/privacy-sentinel.json) used Vercel CLI 69.4
 
 The [hosted wallet balance guard](evidence/ui/wallet-balance-guards-2026-12-17.json) read live Horizon-backed status for an account with an official Circle Testnet USDC trustline and zero USDC, then showed an actionable funding error before a signing request. A separate funded Testnet account reached purchase review with no automatic signature or transfer. An isolated wallet refusal after valid review left no pending hash or broadcast. Rejected access and wrong-network guards still passed. This used a Freighter message harness; installed extension approvals remain unverified.
 
+The [marketplace freshness check](evidence/ui/marketplace-freshness-2026-12-17.json) found a missing latest snapshot in the indexed service list, added the indexed snapshot join, and verified that all three deployed Testnet service cards display their actual snapshot version, observation time, freshness, and 16-slot coverage at 390px with no page errors. Purchase quotes still read authoritative RPC state.
+
 | Action | Transaction | Ledger | Result |
 | --- | --- | ---: | --- |
 | Frontend funds timeout job #36 | [e2b997a3…c460c8](https://stellar.expert/explorer/testnet/tx/e2b997a3f0131b8d143b0bd5c101ce6421926cca73abc0caf46b0ec2e4c460c8) | 6284332 | 0.50 official Testnet USDC escrow |

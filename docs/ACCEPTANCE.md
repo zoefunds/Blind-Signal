@@ -73,4 +73,4 @@ The live frontend connected the dedicated buyer Testnet address in Chrome and op
 
 ## Gate summary
 
-The full BUILD.md gate remains open. The eight `NOT RUN` rows above include manual wallet signing, privacy log review, complete UI interaction coverage and hosted CI. The repository and live site are public.
+The full BUILD.md gate remains open. The seven `NOT RUN` rows above include manual wallet signing, complete UI interaction coverage and hosted CI. The repository and live site are public.

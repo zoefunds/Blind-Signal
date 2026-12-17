@@ -41,6 +41,9 @@ function usdcAtomic(balance: string) {
   return BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"));
 }
 export function ServiceCard({ service: s }: { service: Service }) {
+  const observedAt = s.snapshot?.data.observed_at;
+  const stale = !observedAt ||
+    Number(observedAt) + Number(s.terms.max_age) < Date.now() / 1000;
   return (
     <Link href={`/marketplace/${s.id}`} className="panel service-card">
       <div className="card-top">
@@ -73,6 +76,8 @@ export function ServiceCard({ service: s }: { service: Service }) {
         {short(s.provider, 5)}
         <span>·</span>
         <span>{s.terms.thresholds.length} approved tiers</span>
+        <span>·</span>
+        <span>{s.metadata?.scope.slots.length ?? 16} slots</span>
       </div>
       <div className="service-meta">
         <Pill>
@@ -81,7 +86,13 @@ export function ServiceCard({ service: s }: { service: Service }) {
             : "Provider self-attested"}
         </Pill>
         <span>Snapshot v{s.latest}</span>
+        <Pill tone={stale ? "warning" : "success"}>
+          {stale ? "Stale snapshot" : "Fresh snapshot"}
+        </Pill>
       </div>
+      <p className="service-meta">
+        {observedAt ? `Observed ${time(observedAt)}` : "No snapshot published"}
+      </p>
       <div className="card-bottom">
         <div className="price">
           {money(s.terms.price)}

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "frontendDeploymentId": "dpl_EWQWXpLUJizcCM9JAFe2Rq6sMoKb",
+  "apiDeploymentId": "dpl_CWTL7UdJcFFQwXXMvTgKTQAKJdts",
+  "source": "Indexed public service list joined to latest indexed snapshot; purchase quote remains authoritative RPC",
+  "services": [
+    { "id": "1", "latest": "3", "snapshotVersion": "3" },
+    { "id": "2", "latest": "3", "snapshotVersion": "3" },
+    { "id": "3", "latest": "4", "snapshotVersion": "4" }
+  ],
+  "hostedBrowserViewport": 390,
+  "renderedCards": 3,
+  "freshLabels": 3,
+  "coverageLabels": 3,
+  "observationLabels": 3,
+  "pageErrors": [],
+  "staleBranchLiveChecked": false,
+  "passed": true
+}
