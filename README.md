@@ -4,6 +4,10 @@
 
 BlindSignal sells fixed inventory and revenue threshold answers backed by real Groth16 proofs. A provider proves locally against a committed 16-slot snapshot. The Stellar Testnet contract verifies the proof before atomic settlement in official Circle test USDC. Both YES and NO are billable. Unsettled jobs can be fully refunded after expiry. Test assets have no monetary value.
 
+![BlindSignal live Stellar Testnet landing page at desktop width](docs/evidence/ui/judge-home-1440.png)
+
+*Captured from the deployed app on December 17, 2026; the displayed Testnet activity counts change as transactions are indexed. [Mobile capture and verification](docs/evidence/ui/judge-screenshots-2026-12-17.json).*
+
 The deployed contract is `CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS`; its immutable verifier is `CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`. Always read [the full deployment manifest](deployments/testnet.json) and verify the Testnet passphrase. There is no mainnet configuration.
 
 ## Try the live app

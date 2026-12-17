@@ -13,6 +13,7 @@
 - Public API: [blind-signal-api.vercel.app/v1/config](https://blind-signal-api.vercel.app/v1/config)
 - Contract and verifier: [deployment manifest](../deployments/testnet.json)
 - Actual Testnet money/proof evidence: [evidence ledger](EVIDENCE.md)
+- Current live app screenshots: [desktop](evidence/ui/judge-home-1440.png), [mobile](evidence/ui/judge-home-390.png) and [capture checks](evidence/ui/judge-screenshots-2026-12-17.json)
 - Public historical verification walkthrough: [WebM video](evidence/media/public-verification-2026-12-17.webm) and [capture evidence](evidence/public-walkthrough-2026-12-17.json). This does not show a new wallet signature or settlement.
 - Demo recording plan: [DEMO.md](DEMO.md)
 - Security and limitations: [SECURITY.md](SECURITY.md), [LIMITATIONS.md](LIMITATIONS.md), [acceptance matrix](ACCEPTANCE.md), [PROGRESS.md](../PROGRESS.md)
