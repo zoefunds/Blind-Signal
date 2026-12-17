@@ -1,24 +1,31 @@
 {
-  "date": "2026-12-16T18:08:55.735Z",
+  "date": "2026-12-17T00:02:43.778Z",
   "network": "Stellar Testnet",
   "receiptJobsChecked": [
     "10",
-    "34"
+    "34",
+    "39"
   ],
-  "privateSnapshotsChecked": 14,
-  "highEntropyAndWholeWitnessSentinels": 42,
-  "publicPayloadsChecked": 17,
-  "trackedFilesChecked": 410,
-  "databaseRowsChecked": 263,
-  "hostedLogRows": 0,
-  "apiLogRows": 50,
+  "privateSnapshotsChecked": 17,
+  "highEntropyAndWholeWitnessSentinels": 57,
+  "privateKeySentinels": 6,
+  "privateTotalsChecked": 4,
+  "publicPayloadsChecked": 21,
+  "trackedFilesChecked": 448,
+  "databaseRowsChecked": 322,
+  "hostedLogRows": 18,
+  "apiLogRows": 2,
   "publicPayloadMatches": 0,
   "trackedFileMatches": 0,
   "privateFieldKeys": 0,
   "databaseMatches": 0,
   "databasePrivateFieldKeys": 0,
+  "databasePrivateTotalMatches": 0,
   "hostedLogMatches": 0,
   "apiLogMatches": 0,
-  "hostedLogsAvailable": false,
-  "partialPass": true
+  "hostedLogSchemaViolations": 0,
+  "longSlotValueMatches": 0,
+  "privateTotalMatches": 0,
+  "hostedLogsAvailable": true,
+  "partialPass": false
 }
