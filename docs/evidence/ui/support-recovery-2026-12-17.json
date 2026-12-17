@@ -1,0 +1,31 @@
+{
+  "observedAtUtc": "2026-12-17T06:49:00Z",
+  "network": "Stellar Testnet",
+  "frontend": "https://blind-signal.vercel.app/support",
+  "frontendDeployment": "dpl_3hKQttbh4EumSeNBUkPCjxh1GKzi",
+  "checks": [
+    {
+      "hash": "edea44754051be3702e0ba0ec7b492908ea177dcb114ec83a66ec0d97fc354b0",
+      "actualRpcStatus": "SUCCESS",
+      "uiResult": "Confirmed on Stellar Testnet with explorer link"
+    },
+    {
+      "hash": "6fb1552969e697bd6dcc6532a2bb76029e94187b33c6c18c0c1945f015feebd1",
+      "actualRpcStatus": "FAILED",
+      "uiResult": "Confirmed failure with current-state review guidance and explorer link"
+    },
+    {
+      "hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "actualRpcStatus": "NOT_FOUND",
+      "uiResult": "Explicitly unresolved; retains original hash and discourages a new money action"
+    }
+  ],
+  "staleResultGuard": "Changing the entered hash clears the previous SUCCESS result before another lookup.",
+  "publicActionRegression": {
+    "checksPassed": 21,
+    "pageErrors": 0,
+    "evidence": "public-actions.json"
+  },
+  "validation": ["pnpm typecheck", "pnpm lint", "pnpm web:build", "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/public-actions.mjs"],
+  "limitations": ["The lookup is read-only; no transaction or wallet signing was initiated.", "Installed-wallet recovery remains unverified."]
+}

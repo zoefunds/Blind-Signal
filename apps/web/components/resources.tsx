@@ -384,7 +384,7 @@ function DocContent({ topic }: { topic: string }) {
 export function Support() {
   const [issue, setIssue] = useState("pending"),
     [hash, setHash] = useState(""),
-    [status, setStatus] = useState(""),
+    [lookup, setLookup] = useState<{ hash: string; status: string; ledger?: number } | null>(null),
     [error, setError] = useState<unknown>(null),
     [busy, setBusy] = useState(false);
   return (
@@ -397,7 +397,7 @@ export function Support() {
       <div className="split">
         <Panel title="Find the right recovery path">
           <Field label="What do you need help with?">
-            <select value={issue} onChange={(e) => setIssue(e.target.value)}>
+            <select value={issue} onChange={(e) => {setIssue(e.target.value);setLookup(null);setError(null);}}>
               <option value="pending">A transaction is pending</option>
               <option value="wallet">Wallet or network connection</option>
               <option value="funding">Test token funding</option>
@@ -435,11 +435,12 @@ export function Support() {
                 e.preventDefault();
                 setBusy(true);
                 setError(null);
+                setLookup(null);
                 try {
-                  const r = await api<{ status: string }>(
+                  const r = await api<{ hash: string; status: string; ledger?: number }>(
                     `/v1/transactions/${hash}`,
                   );
-                  setStatus(r.status);
+                  setLookup(r);
                 } catch (e) {
                   setError(e);
                 } finally {
@@ -452,19 +453,24 @@ export function Support() {
                   required
                   pattern="[0-9a-f]{64}"
                   value={hash}
-                  onChange={(e) => setHash(e.target.value)}
+                  onChange={(e) => {setHash(e.target.value.trim().toLowerCase());setLookup(null);setError(null);}}
                   placeholder="64-character transaction hash"
                 />
               </Field>
               <Button type="submit" busy={busy} style={{ marginTop: 16 }}>
                 Check actual transaction status
               </Button>
-              {status && (
+              {lookup?.hash === hash && (
                 <p className="notice">
-                  RPC status: {status}.{" "}
-                  {status === "NOT_FOUND"
-                    ? "Not found is unresolved; retain the hash and check again."
-                    : ""}
+                  RPC status: {lookup.status}{lookup.ledger ? ` · ledger ${lookup.ledger.toLocaleString()}` : ""}.{" "}
+                  {lookup.status === "SUCCESS"
+                    ? "Confirmed on Stellar Testnet."
+                    : lookup.status === "FAILED"
+                      ? "Confirmed failure. Inspect the transaction and current contract state before starting a new action."
+                      : "This status does not prove failure. Keep the original hash and check again before starting another money action."}
+                  {lookup.status !== "NOT_FOUND" && (
+                    <> <a className="text-link" href={explorer(lookup.hash)} target="_blank" rel="noreferrer">Inspect transaction ↗</a></>
+                  )}
                 </p>
               )}
               {!!error && <ErrorBox error={error} />}

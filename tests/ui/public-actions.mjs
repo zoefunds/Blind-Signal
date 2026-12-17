@@ -34,6 +34,19 @@ try{
   await page.getByRole('button',{name:'Check actual transaction status'}).click();
   await expect(page.getByText(/RPC status: SUCCESS/)).toBeVisible({timeout:30000});
   checks.push('Support checks confirmed Testnet transaction through API');
+  await expect(page.getByRole('link',{name:'Inspect transaction'})).toHaveAttribute('href',/stellar\.expert\/explorer\/testnet\/tx\//);
+  await hash.fill('f'.repeat(64));
+  await expect(page.getByText(/RPC status: SUCCESS/)).toHaveCount(0);
+  checks.push('Support clears a confirmed result when the transaction hash changes');
+  await page.getByRole('button',{name:'Check actual transaction status'}).click();
+  await expect(page.getByText(/RPC status: NOT_FOUND/)).toBeVisible({timeout:30000});
+  await expect(page.getByText(/Keep the original hash/)).toBeVisible();
+  checks.push('Support treats a missing Testnet hash as unresolved');
+  await hash.fill('6fb1552969e697bd6dcc6532a2bb76029e94187b33c6c18c0c1945f015feebd1');
+  await page.getByRole('button',{name:'Check actual transaction status'}).click();
+  await expect(page.getByText(/RPC status: FAILED/)).toBeVisible({timeout:30000});
+  await expect(page.getByText(/Inspect the transaction and current contract state/)).toBeVisible();
+  checks.push('Support identifies a confirmed failed Testnet transaction');
   const diagnosticsPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'Download public diagnostics'}).click();
   const diagnostics=await diagnosticsPromise;
@@ -49,7 +62,8 @@ try{
   assert.equal(manifestJson.network,'testnet');
   checks.push('Docs download deployment manifest');
 
-  await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+  await page.goto(origin+'/marketplace/1',{waitUntil:'domcontentloaded',timeout:60000});
+  await expect(page.getByRole('button',{name:'1,000 units',exact:true})).toBeVisible({timeout:30000});
   await page.getByRole('button',{name:'1,000 units',exact:true}).click();
   await expect(page.getByRole('button',{name:'1,000 units',exact:true})).toHaveAttribute('aria-pressed','true');
   const copyProvider=page.getByRole('button',{name:/^Copy: G[A-Z2-7]{55}$/}).first();
@@ -64,16 +78,16 @@ try{
   await page.goto(origin+'/jobs',{waitUntil:'networkidle'});
   await page.getByLabel('Query status').selectOption('3');
   await expect(page.getByLabel('Query status')).toHaveValue('3');
-  await expect(page.getByRole('cell',{name:'Refunded'}).first()).toBeVisible({timeout:30000});
+  await expect(page.locator('.job-card').first()).toContainText('Refunded',{timeout:30000});
   await page.getByLabel('Query status').selectOption('2');
-  await expect(page.getByRole('cell',{name:'Settled'}).first()).toBeVisible({timeout:30000});
+  await expect(page.locator('.job-card').first()).toContainText('Settled',{timeout:30000});
   checks.push('Queries filter real refunded and settled jobs');
   await page.getByLabel('Query status').selectOption('');
-  const firstJob=await page.locator('table tbody tr a').first().getAttribute('href');
+  const firstJob=await page.locator('.job-card').first().getAttribute('href');
   await page.getByRole('button',{name:'Next',exact:true}).click();
-  await expect.poll(()=>page.locator('table tbody tr a').first().getAttribute('href')).not.toBe(firstJob);
+  await expect.poll(()=>page.locator('.job-card').first().getAttribute('href')).not.toBe(firstJob);
   await page.getByRole('button',{name:'Previous',exact:true}).click();
-  await expect.poll(()=>page.locator('table tbody tr a').first().getAttribute('href')).toBe(firstJob);
+  await expect.poll(()=>page.locator('.job-card').first().getAttribute('href')).toBe(firstJob);
   checks.push('Queries pagination changes actual indexed rows and returns');
 
   await page.goto(origin+'/receipts/10',{waitUntil:'networkidle'});
