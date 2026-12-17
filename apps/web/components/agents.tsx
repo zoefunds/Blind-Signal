@@ -456,7 +456,7 @@ function VaultControls({ id }: { id: string }) {
             <Link href="/docs/agents" className="text-link">
               Runner setup, policy enforcement & recovery →
             </Link>
-            {isOwner ? <WalletGate auth><AgentRunControls vaultId={id} active={!v.revoked&&Number(v.expires_at)>Date.now()/1000} /></WalletGate> : <p className="notice" style={{marginTop:16}}>Connect the vault owner wallet to queue and monitor local agent runs.</p>}
+            {isOwner ? <WalletGate auth><AgentRunControls vaultId={id} queueBlockReason={v.revoked?'This agent policy is revoked. Create a new vault to queue another run.':Number(v.expires_at)<=Date.now()/1000?'This agent policy has expired. Create a new vault to queue another run.':BigInt(v.gross_reserved_ever)>=BigInt(v.gross_cap)?'This vault has reached its lifetime allocation. Create a new vault to queue another run.':null} /></WalletGate> : <p className="notice" style={{marginTop:16}}>Connect the vault owner wallet to queue and monitor local agent runs.</p>}
           </Panel>
           <Panel title="Associated queries">
             {jobs.isPending ? (
@@ -562,7 +562,7 @@ function VaultControls({ id }: { id: string }) {
 }
 
 type AgentRun={id:string;vault_id:string;state:string;objective:{type:string;errorCode?:string|null};trace:Array<{stage:string;serviceId?:string;threshold?:string;hash?:string;jobId?:string;answer?:boolean|null}>;stop_requested:boolean;created_at:string;updated_at:string};
-function AgentRunControls({vaultId,active}:{vaultId:string;active:boolean}){
+function AgentRunControls({vaultId,queueBlockReason}:{vaultId:string;queueBlockReason:string|null}){
   const w=useWallet();
   const [objective,setObjective]=useState<"inventory"|"revenue">("inventory"),
     [cursor,setCursor]=useState(0),[busy,setBusy]=useState(""),[error,setError]=useState<unknown>(null);
@@ -576,17 +576,17 @@ function AgentRunControls({vaultId,active}:{vaultId:string;active:boolean}){
   return <div className="stack" style={{marginTop:20}}>
     <p className="notice">Start the command above on your own computer with the vault&apos;s local agent identity. A queued request can only spend within the on-chain allowlist, per-query limit, lifetime cap and available balance.</p>
     <Field label="Run objective"><select value={objective} onChange={event=>setObjective(event.target.value as "inventory"|"revenue")}><option value="inventory">Inventory threshold</option><option value="revenue">Revenue threshold</option></select></Field>
-    <Button busy={busy!==""} disabled={!active} onClick={()=>void action(`/v1/vaults/${vaultId}/agent-runs`,{objective})}>Queue agent run</Button>
-    {!active&&<p className="notice" role="status">This policy is expired or revoked. Create a new vault to queue another run.</p>}
+    <Button busy={busy!==""} disabled={!!queueBlockReason} onClick={()=>void action(`/v1/vaults/${vaultId}/agent-runs`,{objective})}>Queue agent run</Button>
+    {queueBlockReason&&<p className="notice" role="status">{queueBlockReason}</p>}
     {!!error&&<ErrorBox error={error} retry={()=>void runs.refetch()}/>}
-    {runs.isPending?<Skeleton rows={1}/>:runs.error?<ErrorBox error={runs.error} retry={()=>void runs.refetch()}/>:runs.data?.data.length?<div className="stack" aria-label="Agent run history" style={{minWidth:0}}>{runs.data.data.map(run=><div className="notice" key={run.id} style={{minWidth:0}}>
-      <div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><strong>{label(run.state)}</strong><small style={{color:'var(--text)'}}>{new Date(run.created_at).toLocaleString()}</small></div>
-      <p style={{overflowWrap:"anywhere"}}>{run.objective.type} · Run {run.id}</p>
+    {runs.isPending?<Skeleton rows={1}/>:runs.error?<ErrorBox error={runs.error} retry={()=>void runs.refetch()}/>:runs.data?.data.length?<div className="stack" aria-label="Agent run history" style={{minWidth:0}}>{runs.data.data.map(run=><article className="agent-run-card" key={run.id}>
+      <div className="agent-run-card-header"><strong>{label(run.state)}</strong><time dateTime={run.created_at}>{new Date(run.created_at).toLocaleString()}</time></div>
+      <p className="agent-run-id"><span>{run.objective.type} objective</span><span className="mono">{run.id}</span></p>
       {run.objective.errorCode&&<p role="status">Agent report: {run.objective.errorCode.replaceAll('_',' ').toLowerCase()}.</p>}
       {run.trace.length?<ol>{run.trace.map((event,index)=><li key={`${run.id}-${index}`}><span>{event.stage.replaceAll('_',' ').toLowerCase()}</span>{event.serviceId&&<> · service #{event.serviceId}</>}{event.threshold&&<> · threshold {event.threshold}</>}{event.jobId&&<> · <Link className="text-link" href={`/jobs/${event.jobId}`}>job #{event.jobId}</Link></>}{event.hash&&<> · <a className="text-link" href={explorer(event.hash)} target="_blank" rel="noreferrer">Testnet transaction ↗</a></>}</li>)}</ol>:<p>Waiting for the local runner to report a step. No transaction has been inferred.</p>}
       {(run.state==='QUEUED'||run.state==='RUNNING')&&<Button className="secondary" busy={busy!==""} onClick={()=>void action(`/v1/agent-runs/${run.id}/stop`,{})}>Request stop</Button>}
       {run.state==='NEEDS_RECONCILIATION'&&<><p>Resume this same run ID to recheck its saved transaction hash. A new purchase is blocked until this run is resolved.</p><Button className="secondary" busy={busy!==""} onClick={()=>void action(`/v1/agent-runs/${run.id}/resume`,{})}>Resume same run</Button></>}
-    </div>)}</div>:<p className="notice">No agent runs have been requested for this vault. Queuing a run does not sign or submit a transaction until your local listener claims it.</p>}
+    </article>)}</div>:<p className="notice">No agent runs have been requested for this vault. Queuing a run does not sign or submit a transaction until your local listener claims it.</p>}
     <div className="form-actions">{cursor>0&&<Button className="secondary" onClick={()=>setCursor(Math.max(0,cursor-10))}>Newer runs</Button>}{runs.data?.nextCursor!=null&&<Button className="secondary" onClick={()=>setCursor(runs.data!.nextCursor!)}>Older runs</Button>}</div>
   </div>;
 }

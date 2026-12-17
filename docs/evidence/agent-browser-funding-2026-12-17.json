@@ -1,0 +1,17 @@
+{
+  "network": "Stellar Testnet",
+  "stage": "CONFIRMED",
+  "vaultId": "11",
+  "hash": "302e26380b978274fcdcc464f6f6dc2fe5215dc109565bfe3d25c6764d46dedb",
+  "amountAtomic": "5000000",
+  "buyerBeforeAtomic": "215000000",
+  "buyerAfterAtomic": "210000000",
+  "vaultAvailableAtomic": "5000000",
+  "vaultPendingAtomic": "0",
+  "vaultGrossEverAtomic": "0",
+  "officialAsset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "passed": true
+}

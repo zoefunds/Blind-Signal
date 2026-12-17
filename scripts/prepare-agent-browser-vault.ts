@@ -12,12 +12,17 @@ const owner=identity('buyer'),agent=identity('agent');
 const client=new BlindSignalClient(deployment,{publicKey:owner.publicKey(),networkPassphrase:deployment.networkPassphrase,signTransaction:async xdr=>{const tx=TransactionBuilder.fromXDR(xdr,deployment.networkPassphrase) as Transaction;tx.sign(owner);return tx.toXDR();}});
 await client.verifyDeployment();
 let vaultId:bigint,creationHash:string;
-const saved=existsSync(path)?JSON.parse(readFileSync(path,'utf8')) as {creationHash?:string;creationLedger?:number;creationConfirmedAt?:string}:null;
+const saved=existsSync(path)?JSON.parse(readFileSync(path,'utf8')) as {stage?:string;vaultId?:string;creationHash?:string;creationLedger?:number;creationConfirmedAt?:string}:null;
 if(saved?.creationHash){
  creationHash=saved.creationHash;
  const tx=await client.server.getTransaction(creationHash);
  if(tx.status!=='SUCCESS')throw new Error(`VAULT_RECONCILIATION_REQUIRED:${tx.status}`);
  vaultId=client.abi.spec.funcResToNative('create_vault',tx.returnValue!) as bigint;
+ if(saved.stage==='CONFIRMED'){
+  assert.equal(saved.vaultId,String(vaultId));
+  console.log(JSON.stringify({network:'Stellar Testnet',stage:'RECONCILED',vaultId:String(vaultId),creationHash,noNewSignature:true}));
+  process.exit(0);
+ }
 }else{
  const service=await client.getService(1n),ledger=await client.ledger();
  const params={agent:agent.publicKey(),allowed:[1n],deposit:0n,per_job_max:service.terms.price,gross_cap:service.terms.price,expires_at:ledger.timestamp+7200n};

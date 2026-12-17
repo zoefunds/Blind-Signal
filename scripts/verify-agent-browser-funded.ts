@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {BlindSignalClient} from '../packages/sdk/src/index.ts';
+import {deployment} from './protocol-lib.js';
+import {json} from './testnet-lib.mjs';
+
+// Independent read-only observer for the browser-requested agent purchase.
+const funding=JSON.parse(readFileSync('docs/evidence/agent-browser-funding-2026-12-17.json','utf8')) as {hash:string};
+const runId='50cd2da0-8453-4e2e-8d43-2e046a90df7c';
+const trace=JSON.parse(readFileSync(`docs/evidence/agent-run-${runId}.json`,'utf8')) as {vaultId:string;trace:Array<{stage:string;hash?:string;jobId?:string;answer?:boolean}>};
+assert.equal(trace.vaultId,'11');
+const funded=trace.trace.find(event=>event.stage==='FUNDED');assert.equal(funded?.jobId,'53');
+const fundHash=funded.hash!;assert.match(fundHash,/^[a-f0-9]{64}$/);
+const client=new BlindSignalClient(deployment);await client.verifyDeployment();
+const job=await client.getJob(53n),vault=await client.getVault(11n);
+assert.equal(job.status,2);assert.equal(job.answer,true);
+assert.equal(job.terms.funding.tag,'Vault');assert.equal(job.terms.funding.values[0],11n);
+assert.equal(job.terms.service_id,1n);assert.equal(job.terms.price,5_000_000n);
+assert.equal(job.terms.payout,4_900_000n);assert.equal(job.terms.fee,100_000n);
+assert.equal(vault.available,0n);assert.equal(vault.pending,0n);assert.equal(vault.gross_reserved_ever,5_000_000n);assert.equal(vault.gross_cap,5_000_000n);
+async function getJson<T>(url:string):Promise<T>{const response=await fetch(url,{headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(30000)});assert.equal(response.status,200,url);return await response.json() as T;}
+type Tx={successful:boolean;ledger:number;source_account:string};
+const tx=async(hash:string)=>getJson<Tx>(`${deployment.horizonUrl}/transactions/${hash}`);
+const depositTx=await tx(funding.hash),fundTx=await tx(fundHash);
+assert.equal(depositTx.successful,true);assert.equal(fundTx.successful,true);assert.equal(fundTx.source_account,vault.agent);
+type Receipt={data:{transactions:Array<{tx_hash:string;data:{data:{kind:string}}}>;proofVerifiedOnChain:boolean;publicBundleVerified:boolean|null}};
+const receipt=await getJson<Receipt>(`https://blind-signal-api.vercel.app/v1/jobs/53/receipt?audit=${runId}`);
+assert.equal(receipt.data.proofVerifiedOnChain,true);
+assert(receipt.data.transactions.some(row=>row.tx_hash===fundHash&&row.data.data.kind==='job_funded'));
+const settleHash=receipt.data.transactions.find(row=>row.data.data.kind==='settled')?.tx_hash;assert.ok(settleHash);
+const settleTx=await tx(settleHash);assert.equal(settleTx.successful,true);assert.equal(settleTx.source_account,job.terms.provider);
+assert(depositTx.ledger<fundTx.ledger&&fundTx.ledger<settleTx.ledger);
+type Proof={data:{bundle:{proofHex:string;signalsHex:string[];vkHash:string}}};
+const proof=await getJson<Proof>('https://blind-signal-api.vercel.app/v1/jobs/53/proof');
+const verified=await client.verifyReceipt(53n,proof.data.bundle);
+assert.equal(verified.proofVerifiedOnChain,true);assert.equal(verified.publicBundleVerified,true);
+type Effects={_embedded:{records:Array<{type:string;account:string;asset_code?:string;asset_issuer?:string;amount?:string}>}};
+const effects=await getJson<Effects>(`${deployment.horizonUrl}/transactions/${settleHash}/effects?limit=200`);
+const credits=effects._embedded.records.filter(row=>row.type==='account_credited'&&row.asset_code===deployment.asset.code&&row.asset_issuer===deployment.asset.issuer);
+assert(credits.some(row=>row.account===job.terms.provider&&row.amount==='0.4900000'));
+assert(credits.some(row=>row.account===deployment.treasury&&row.amount==='0.0100000'));
+const fundingEffects=await getJson<Effects>(`${deployment.horizonUrl}/transactions/${fundHash}/effects?limit=200`);
+assert(!fundingEffects._embedded.records.some(row=>row.account===vault.owner&&row.asset_code===deployment.asset.code&&row.asset_issuer===deployment.asset.issuer&&row.type.endsWith('debited')));
+const evidence={network:'Stellar Testnet',deploymentId:deployment.deploymentId,runId,vaultId:'11',jobId:'53',depositHash:funding.hash,depositLedger:depositTx.ledger,agentFundingHash:fundHash,agentFundingLedger:fundTx.ledger,providerSettlementHash:settleHash,providerSettlementLedger:settleTx.ledger,serviceId:'1',answer:true,priceAtomic:'5000000',providerCreditAtomic:'4900000',treasuryCreditAtomic:'100000',proofDigest:Buffer.from(job.proof_digest!).toString('hex'),proofVerifiedOnChain:true,publicBundleVerified:true,vaultAvailableAtomic:'0',vaultPendingAtomic:'0',vaultGrossReservedEverAtomic:'5000000',buyerNotDebitedByAgentFundingTx:true,mode:'READ_ONLY_NO_SIGNING_OR_BROADCAST',passed:true};
+json('docs/evidence/agent-browser-funded-2026-12-17.json',evidence);console.log(JSON.stringify(evidence));

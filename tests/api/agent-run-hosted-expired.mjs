@@ -22,4 +22,6 @@ assert.equal(list.status,200);assert.deepEqual(list.body.data,[]);
 assert.equal((await request(other,'GET',`/v1/vaults/${vault}/agent-runs`)).status,403);
 const denied=await request(owner,'POST',`/v1/vaults/${vault}/agent-runs`,{objective:'inventory'});
 assert.equal(denied.status,409);assert.equal(denied.body.error.code,'VAULT_POLICY_INACTIVE');
-console.log(JSON.stringify({base,vault,ownerListStatus:list.status,agentListStatus:403,expiredQueueStatus:denied.status,expiredQueueCode:denied.body.error.code,noTransactionSigning:true,passed:true}));
+const exhausted=await request(owner,'POST','/v1/vaults/11/agent-runs',{objective:'inventory'});
+assert.equal(exhausted.status,409);assert.equal(exhausted.body.error.code,'VAULT_GROSS_CAP_EXHAUSTED');
+console.log(JSON.stringify({base,vault,ownerListStatus:list.status,agentListStatus:403,expiredQueueStatus:denied.status,expiredQueueCode:denied.body.error.code,exhaustedVaultId:'11',exhaustedQueueStatus:exhausted.status,exhaustedQueueCode:exhausted.body.error.code,noTransactionSigning:true,passed:true}));

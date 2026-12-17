@@ -1,0 +1,9 @@
+{
+  "network": "Stellar Testnet",
+  "runId": "3d4ac65e-8f02-4495-94b1-b8dfd50ca5e4",
+  "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "state": "STOPPED",
+  "stopRequested": true,
+  "transactionSigning": false,
+  "passed": true
+}

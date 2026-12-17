@@ -18,6 +18,8 @@ The deployed contract is `CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5
 4. If the provider worker settles, inspect the public receipt and run independent proof verification. If the job expires, request a full refund. The timeout service deliberately demonstrates this branch.
 5. Providers can register and publish service metadata and a commitment from a local-only snapshot. Agent owners can create narrow vault policies, deposit, revoke, and withdraw available funds.
 
+A [browser-queued agent run](docs/evidence/agent-browser-funded-ui-2026-12-17.json) on Testnet vault #11 funded job #53 through the dedicated local agent. The provider settled its real proof, and the [independent observer](docs/evidence/agent-browser-funded-2026-12-17.json) verified the public bundle, contract state and official test USDC credits. The owner browser used an isolated valid signed-message bridge for this check; installed Varial transaction testing remains paused as noted above. The vault page now displays the run trace and disables new requests after its lifetime cap is exhausted.
+
 No real funds or personal records belong on this public Testnet. Demo records are synthetic and self-attested. A proof establishes computation against a snapshot, not its truth or completeness. Answers, proof, addresses, timestamps, and payments are public.
 
 ## Evidence

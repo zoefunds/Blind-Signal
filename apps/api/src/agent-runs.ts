@@ -44,6 +44,7 @@ export function agentRunRoutes(app:FastifyInstance,sql:Database){
     const {objective}=z.object({objective:z.enum(['inventory','revenue'])}).strict().parse(req.body);
     const ledger=await chain.ledger();
     if(vault.revoked||vault.expires_at<=ledger.timestamp)throw conflict('VAULT_POLICY_INACTIVE');
+    if(vault.gross_reserved_ever>=vault.gross_cap)throw conflict('VAULT_GROSS_CAP_EXHAUSTED');
     const runId=randomUUID();
     try{
       await sql`INSERT INTO agent_runs(id,deployment_id,owner,vault_id,state,objective,trace) VALUES(${runId},${deployment.deploymentId},${vault.owner},${id},'QUEUED',${sql.json({type:objective})},'[]'::jsonb)`;

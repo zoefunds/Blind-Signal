@@ -38,21 +38,18 @@ try{
  await page.locator('#main-content').getByRole('button',{name:'Connect wallet'}).click();
  await page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'}).click();
  await expect(page.getByText('pnpm agent:listen --vault 11')).toBeVisible();
- await expect(page.getByRole('button',{name:'Queue agent run'})).toBeEnabled();
- let created=false;
- if(await page.getByText('No agent runs have been requested for this vault.').isVisible()){
-  await page.getByRole('button',{name:'Queue agent run'}).click();created=true;
- }
- await expect(page.getByText('Run failed')).toBeVisible();
- await expect(page.getByText('policy validated')).toBeVisible();
- const runText=await page.getByText(/inventory · Run [0-9a-f-]{36}/).textContent();
- const runId=runText?.match(/[0-9a-f-]{36}/)?.[0];assert.ok(runId);
+ await expect(page.getByRole('button',{name:'Queue agent run'})).toBeDisabled();
+ const earlier=page.locator('.agent-run-card').filter({hasText:'f6efccb9-38d7-46dd-89ae-d0acf17c52e9'});
+ await expect(earlier).toContainText('Run failed');
+ await expect(earlier).toContainText('policy validated');
+ const runText=await earlier.textContent();
+ const runId=runText?.match(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/)?.[0];assert.equal(runId,'f6efccb9-38d7-46dd-89ae-d0acf17c52e9');
  assert.equal(messageSignatures,1);assert.equal(transactionSignatures,0);
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
  const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
  if(overflow)console.log(JSON.stringify({overflowElements:await page.evaluate(()=>[...document.querySelectorAll('*')].filter(element=>element.getBoundingClientRect().right>innerWidth+1).map(element=>({tag:element.tagName,text:element.textContent?.slice(0,100),right:element.getBoundingClientRect().right})).slice(0,12))}));
  if(axe.violations.length)console.log(JSON.stringify({axeViolations:axe.violations.map(violation=>({id:violation.id,nodes:violation.nodes.map(node=>({target:node.target,html:node.html,summary:node.failureSummary})).slice(0,5)}))}));
  assert.equal(overflow,false);assert.deepEqual(axe.violations.map(v=>v.id),[]);assert.deepEqual(pageErrors,[]);
- console.log(JSON.stringify({origin,mode:'isolated owner message signer and real zero-USDC Testnet vault',vaultId:'11',runId,messageSignatures,transactionSignatures,created,queuedAndClaimed:true,reportedState:'FAILED',publicTrace:['POLICY_VALIDATED'],overflow,automatedWcagViolations:0,pageErrors,passed:true}));
+ console.log(JSON.stringify({origin,mode:'isolated owner message signer and real historical nonfunded Testnet run',vaultId:'11',runId,messageSignatures,transactionSignatures,queuedAndClaimed:true,reportedState:'FAILED',publicTrace:['POLICY_VALIDATED'],overflow,automatedWcagViolations:0,pageErrors,passed:true}));
  await context.close();
 }finally{await browser.close();}

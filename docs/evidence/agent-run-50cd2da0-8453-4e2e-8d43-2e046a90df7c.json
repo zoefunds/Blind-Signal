@@ -1,0 +1,35 @@
+{
+  "run": "50cd2da0-8453-4e2e-8d43-2e046a90df7c",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "11",
+  "objective": "inventory",
+  "planner": "DETERMINISTIC",
+  "trace": [
+    {
+      "stage": "POLICY_VALIDATED"
+    },
+    {
+      "stage": "SERVICE_SELECTED",
+      "serviceId": "1",
+      "threshold": "500"
+    },
+    {
+      "stage": "SUBMITTED",
+      "hash": "ba7456c40fe0660ad0847b5cc31dfef770b3cbbcacc739d6cc78006d1e04fc73"
+    },
+    {
+      "stage": "FUNDED",
+      "jobId": "53",
+      "hash": "ba7456c40fe0660ad0847b5cc31dfef770b3cbbcacc739d6cc78006d1e04fc73"
+    },
+    {
+      "stage": "ANSWER_CONFIRMED",
+      "answer": true,
+      "jobId": "53"
+    },
+    {
+      "stage": "RECOMMENDATION",
+      "text": "Threshold met in the committed synthetic snapshot. No external order placed."
+    }
+  ]
+}

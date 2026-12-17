@@ -1,0 +1,46 @@
+{
+  "network": "Stellar Testnet",
+  "apiDeployment": "dpl_GM9Y3Xzi7NLkpBQFnURUFhBCdp8Q",
+  "webDeployment": "dpl_BSBLnEbHZwYrPrwntAMDH4xDyokb",
+  "vaultId": "11",
+  "runId": "50cd2da0-8453-4e2e-8d43-2e046a90df7c",
+  "jobId": "53",
+  "ownerBrowserQueue": {
+    "wallet": "isolated Node-held valid owner message signer",
+    "messageSignatures": 1,
+    "transactionSignatures": 0,
+    "queued": true
+  },
+  "localAgent": {
+    "authenticatedDedicatedAgent": true,
+    "claimedSameRunId": true,
+    "reportedState": "COMPLETED",
+    "publicTrace": ["POLICY_VALIDATED", "SERVICE_SELECTED", "SUBMITTED", "FUNDED", "ANSWER_CONFIRMED", "RECOMMENDATION"]
+  },
+  "hostedBrowserFinal": {
+    "viewport": "390x844",
+    "runCompletedVisible": true,
+    "jobLink": "/jobs/53",
+    "receiptLink": "/receipts/53",
+    "browserPublicProofVerified": true,
+    "exhaustedQueueDisabled": true,
+    "horizontalOverflow": false,
+    "automatedWcagViolations": 0,
+    "pageErrors": 0,
+    "transactionSignatures": 0,
+    "screenshot": "ui/agent-run-53-390-2026-12-17.png"
+  },
+  "exhaustedPolicyApi": {
+    "ownerRequestHttp": 409,
+    "code": "VAULT_GROSS_CAP_EXHAUSTED"
+  },
+  "unclaimedRunRecovery": {
+    "runId": "3d4ac65e-8f02-4495-94b1-b8dfd50ca5e4",
+    "state": "STOPPED",
+    "transactionSigning": false,
+    "jobsAfter": "53"
+  },
+  "independentObserver": "agent-browser-funded-2026-12-17.json",
+  "scopeLimits": ["Browser authentication used an isolated valid message signer, not the installed Varial extension", "The local dedicated agent signed the funded transaction after claiming the browser request", "Automated WCAG checks do not replace manual screen-reader review"],
+  "passed": true
+}
