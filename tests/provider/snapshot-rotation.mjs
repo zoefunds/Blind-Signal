@@ -8,6 +8,7 @@ const version4=await rotatedSnapshot(base,4n,'a'.repeat(64),1n);
 assert.deepEqual(version4,await rotatedSnapshot(base,4n,'a'.repeat(64),1n),'a restarted provider reconstructs identical private snapshot');
 assert.equal(version4.root,await commitment(version4));
 assert.equal((await snapshotForVersion({'3':base},4n,'a'.repeat(64),1n)).root,version4.root);
+assert.equal((await snapshotForVersion({'3':base,'4':version4},5n,'a'.repeat(64),1n)).root,(await rotatedSnapshot(base,5n,'a'.repeat(64),1n)).root,'copying an auto-rotated backup cannot change the next commitment');
 assert.notEqual((await rotatedSnapshot(base,5n,'a'.repeat(64),1n)).salt,version4.salt,'versions have distinct blinding salts');
 assert.notEqual((await rotatedSnapshot(base,4n,'b'.repeat(64),1n)).salt,version4.salt,'deployments cannot reuse derived salts');
 assert.notEqual((await rotatedSnapshot(base,4n,'a'.repeat(64),2n)).salt,version4.salt,'services cannot reuse derived salts');
@@ -15,4 +16,5 @@ assert.ok(BigInt(version4.salt)>0n&&BigInt(version4.salt)<FIELD,'derived salt is
 await assert.rejects(rotatedSnapshot({...base,root:'1'},4n,'a'.repeat(64),1n),/ROTATION_BASE_MISMATCH/);
 await assert.rejects(snapshotForVersion({'4':{...version4,root:'1'}},4n,'a'.repeat(64),1n),/EXPLICIT_SNAPSHOT_MISMATCH/);
 await assert.rejects(rotatedSnapshot(base,3n,'a'.repeat(64),1n),/ROTATION_VERSION_INVALID/);
-console.log(JSON.stringify({checks:10,passed:true,scope:'synthetic in-memory fixture; no private provider records or network writes'}));
+await assert.rejects(snapshotForVersion({'4':version4},5n,'a'.repeat(64),1n),/ROTATION_LINEAGE_INVALID/);
+console.log(JSON.stringify({checks:12,passed:true,scope:'synthetic in-memory fixture; no private provider records or network writes'}));

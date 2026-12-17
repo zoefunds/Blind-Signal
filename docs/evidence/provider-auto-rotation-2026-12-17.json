@@ -1,0 +1,89 @@
+{
+  "observedAtUtc": "2026-12-17T07:47:22.942Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "services": [
+    {
+      "id": "1",
+      "template": "inventory",
+      "version": "4",
+      "refreshHash": "ab7228f3906338c961c253698e8600035e66d7ad79427c739bf0170f3686f63d",
+      "refreshLedger": 6293861,
+      "horizonConfirmed": true,
+      "rootMatchesPrivateReconstruction": true,
+      "quoteUsesVersion4": true,
+      "remainingFreshSeconds": "85715",
+      "attempts": 1
+    },
+    {
+      "id": "2",
+      "template": "revenue",
+      "version": "4",
+      "refreshHash": "bc11d795830c7c1a1b8a23515e8baad8f9c8367ef0ab9d42a7070a5b866cf488",
+      "refreshLedger": 6293862,
+      "horizonConfirmed": true,
+      "rootMatchesPrivateReconstruction": true,
+      "quoteUsesVersion4": true,
+      "remainingFreshSeconds": "85720",
+      "attempts": 1
+    }
+  ],
+  "jobs": [
+    {
+      "id": "42",
+      "serviceId": "1",
+      "snapshotVersion": "4",
+      "answer": true,
+      "priceAtomic": "5000000",
+      "feeAtomic": "100000",
+      "payoutAtomic": "4900000",
+      "fundHash": "e3ba506a3e631f56f671cd191d0d2a902b93754915b96516739953da7b5f1774",
+      "fundLedger": 6293873,
+      "settleHash": "70ec1f9f7fe679dcdab6db54fca989b1ebc505659e0cf4e324eed18b3e9f18ae",
+      "settleLedger": 6293877,
+      "proofDigest": "200f281fb871c3409a2ad0f8510e477795a592af560035368d8f5896095074e3",
+      "publicBundleVerified": true,
+      "proofVerifiedOnChain": true,
+      "horizonConfirmed": true
+    },
+    {
+      "id": "43",
+      "serviceId": "2",
+      "snapshotVersion": "4",
+      "answer": true,
+      "priceAtomic": "5000000",
+      "feeAtomic": "100000",
+      "payoutAtomic": "4900000",
+      "fundHash": "6ce6e3a94af5f315667a0562e74d71e85a025ddc137d767c888609ed7c78ffc4",
+      "fundLedger": 6293913,
+      "settleHash": "6f81c35c35d2612d348e2e26479a1782d6f027eb5918c2507599c759eac160ea",
+      "settleLedger": 6293916,
+      "proofDigest": "405cbf380d79f85d17c02698a874c9bfc5cb5224c9e514972d7ea5f57c8aac70",
+      "publicBundleVerified": true,
+      "proofVerifiedOnChain": true,
+      "horizonConfirmed": true
+    }
+  ],
+  "accountBalancesTestUsdc": {
+    "buyer": "25.0000000",
+    "provider": "12.2500000",
+    "treasury": "0.2700000"
+  },
+  "limitations": [
+    "Private base snapshots and salts were read only from ignored local encrypted storage; no private values are included in this public evidence.",
+    "The two purchases were signed by an ignored local Testnet CLI identity, not an installed browser wallet.",
+    "The timeout-only service still follows the documented operator refresh procedure."
+  ],
+  "asOfLedger": 6293997,
+  "accounting": {
+    "availableAtomic": "20000000",
+    "pendingAtomic": "0"
+  },
+  "passed": true
+}
