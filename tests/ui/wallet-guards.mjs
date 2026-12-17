@@ -5,6 +5,7 @@ import {chromium,expect} from '@playwright/test';
 // Isolated Freighter message harness. This verifies UI guards; it does not
 // replace the installed-extension acceptance journey or broadcast a transaction.
 const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
+const live=process.env.WALLET_GUARDS_LIVE!=='0';
 const buyer='GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY';
 const zeroUsdcWallet=JSON.parse(readFileSync('docs/evidence/ui/live-onboarding-bridge.json','utf8')).address;
 const testnet='Test SDF Network ; September 2015';
@@ -45,6 +46,12 @@ try{
   }
   for(const [label,network] of [['Mainnet',mainnet],['Futurenet',futurenet]]){
     const {context,page}=await pageWithWallet({network});
+    await page.route('**/api/v1/services/1',async route=>{
+      const response=await route.fetch();
+      const body=await response.json();
+      body.data.snapshot.data.observed_at=String(Math.floor(Date.now()/1000));
+      await route.fulfill({response,body:JSON.stringify(body)});
+    });
     await page.goto(origin+'/onboarding',{waitUntil:'networkidle'});
     await page.locator('#main-content').getByRole('button',{name:'Connect wallet',exact:true}).click();
     await expect(page.getByRole('dialog',{name:'Connect your wallet'})).toContainText('Connected in read-only mode');
@@ -57,6 +64,7 @@ try{
     checks.push(`${label} wallet can inspect service but cannot prepare or sign a purchase`);
     await context.close();
   }
+  if(live){
   {
     const response=await fetch(`https://blind-signal-api.vercel.app/v1/wallets/${zeroUsdcWallet}/status`);
     assert.equal(response.status,200);
@@ -108,6 +116,7 @@ try{
     checks.push('Declined Testnet signature leaves no saved transaction hash or broadcast');
     await context.close();
   }
+  }
   {
     const {context,page}=await pageWithWallet({network:testnet});
     await page.goto(origin+'/settings',{waitUntil:'networkidle'});
@@ -121,5 +130,5 @@ try{
     checks.push('Network switch after connection blocks message signing before challenge');
     await context.close();
   }
-  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',checks,passed:checks.length===7},null,2));
+  console.log(JSON.stringify({origin,mode:'isolated Freighter message harness',liveBalanceChecks:live,checks,passed:checks.length===(live?7:4)},null,2));
 }finally{await browser.close();}

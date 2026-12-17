@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-17",
+  "network": "Stellar Testnet",
+  "frontendDeploymentId": "dpl_HZmu2TSBUNNRJrctM2a9cX6s6Ls6",
+  "origin": "https://blind-signal.vercel.app",
+  "harness": "ISOLATED_STALE_SNAPSHOT_AND_TRANSACTION_STATUS_FIXTURE",
+  "signedOrBroadcastByHarness": false,
+  "checks": [
+    "Saved transaction hash remains resumable after snapshot expiry",
+    "Unknown transaction status retains the original hash",
+    "Confirmed transaction failure clears the lock and offers current-terms review"
+  ],
+  "passed": true,
+  "installedFreighterReconnectVerified": false
+}

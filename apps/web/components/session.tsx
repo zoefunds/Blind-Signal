@@ -373,7 +373,7 @@ export function TransactionAction({
     <>
       <Button
         className={danger ? "danger-button" : ""}
-        disabled={disabled}
+        disabled={disabled && !(hash && status === "PENDING")}
         onClick={() => void review()}
       >
         {hash && status === "PENDING" ? "Resume transaction" : label}

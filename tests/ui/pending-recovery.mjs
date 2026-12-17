@@ -18,9 +18,17 @@ try{
   },{address,key,hash});
   const page=await context.newPage();
   let responseStatus='NOT_FOUND';
+  await page.route('**/api/v1/services/1',async route=>{
+    const response=await route.fetch();
+    const body=await response.json();
+    body.data.snapshot.data.observed_at='1';
+    await route.fulfill({response,body:JSON.stringify(body)});
+  });
   await page.route(`**/api/v1/transactions/${hash}`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({status:responseStatus})}));
   await page.goto(origin+'/marketplace/1',{waitUntil:'networkidle'});
+  await expect(page.getByText('Snapshot stale / unavailable')).toBeVisible();
   await page.getByRole('button',{name:'1,000 units',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Resume transaction'})).toBeEnabled();
   await page.getByRole('button',{name:'Resume transaction'}).click();
   const dialog=page.getByRole('dialog',{name:'Review & purchase'});
   await dialog.getByRole('button',{name:'Check transaction status'}).click();
@@ -31,6 +39,6 @@ try{
   await expect(dialog.getByRole('button',{name:'Review current terms'})).toBeEnabled();
   await expect(dialog).toContainText('The contract action did not complete');
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
-  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness',checks:['Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review'],passed:true},null,2));
+  console.log(JSON.stringify({origin,mode:'isolated transaction-status harness with stale snapshot fixture',checks:['Saved hash remains resumable after snapshot expiry','Unknown status retains saved hash','Confirmed failure clears lock and offers fresh review'],passed:true},null,2));
   await context.close();
 }finally{await browser.close();}

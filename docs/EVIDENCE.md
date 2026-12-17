@@ -59,6 +59,8 @@ The [hosted wallet balance guard](evidence/ui/wallet-balance-guards-2026-12-17.j
 
 The [marketplace freshness check](evidence/ui/marketplace-freshness-2026-12-17.json) found a missing latest snapshot in the indexed service list, added the indexed snapshot join, and verified that all three deployed Testnet service cards display their actual snapshot version, observation time, freshness, and 16-slot coverage at 390px with no page errors. Purchase quotes still read authoritative RPC state.
 
+The [stale-snapshot recovery check](evidence/ui/stale-snapshot-recovery-2026-12-17.json) found that a disabled purchase also disabled the button for a previously saved transaction hash. The deployed fix keeps “Resume transaction” available after snapshot expiry. An isolated browser status fixture verified unknown status retains the original hash and confirmed failure clears it without signing or broadcasting. The CI browser job now targets its locally built web/API instead of mixing local and hosted origins; mutable live-balance checks remain in the separate hosted wallet run.
+
 | Action | Transaction | Ledger | Result |
 | --- | --- | ---: | --- |
 | Frontend funds timeout job #36 | [e2b997a3…c460c8](https://stellar.expert/explorer/testnet/tx/e2b997a3f0131b8d143b0bd5c101ce6421926cca73abc0caf46b0ec2e4c460c8) | 6284332 | 0.50 official Testnet USDC escrow |
