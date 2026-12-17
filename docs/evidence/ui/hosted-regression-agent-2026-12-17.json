@@ -1,0 +1,26 @@
+{
+  "observedAtUtc": "2026-12-17T22:56:09Z",
+  "origin": "https://blind-signal.vercel.app",
+  "frontendDeployment": "dpl_BSBLnEbHZwYrPrwntAMDH4xDyokb",
+  "commands": [
+    "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+    "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y"
+  ],
+  "uiTest": {
+    "passed": true,
+    "routeSmokeWidths": [390, 768, 1440],
+    "responsiveExtremes": [320, 3440],
+    "walletGuardChecks": 9,
+    "pendingRecoveryChecks": 7,
+    "latestSettledJobOnLanding": "53",
+    "latestSettledProofVerifiedOnChain": true,
+    "transactionAndTrustlineSendTests": "isolated or intercepted, no financial broadcast"
+  },
+  "accessibility": {
+    "routes": 25,
+    "automatedViolations": 0,
+    "keyboardChecks": ["skip link", "closed drawer skipped", "drawer focus", "focus wrapped", "Escape focus return"],
+    "passed": true
+  },
+  "scopeLimits": ["Automated accessibility checks do not replace manual screen-reader review", "The suite uses isolated wallet and pending-state harnesses; it does not resolve installed Varial prompt behavior"]
+}
