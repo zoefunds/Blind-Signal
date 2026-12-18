@@ -1,10 +1,10 @@
 {
-  "observedAtUtc": "2026-12-18T00:06:06.130Z",
+  "observedAtUtc": "2026-12-18T00:10:30.416Z",
   "origin": "https://blind-signal.vercel.app",
   "network": "Stellar Testnet",
   "serviceId": "7",
   "mode": "LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER",
-  "requestCountAfterImport": 7,
+  "requestCountAfterImport": 114,
   "requestMethods": [
     "GET"
   ],
@@ -14,8 +14,10 @@
   "publishBlockedBeforeBackup": true,
   "backupEncrypted": true,
   "backupDecryptsToOriginalLocalValues": true,
+  "isolatedSnapshotVersionDriftBlockedPublish": true,
+  "serviceNavigationClearedLocalSnapshot": true,
   "transactionSigningRequests": 0,
   "pageErrorCount": 0,
-  "limits": "Browser requests observed during one import/export run; crypto failure was injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels",
+  "limits": "Browser requests observed during one import/export run; crypto failure and snapshot-version drift were injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels",
   "passed": true
 }
