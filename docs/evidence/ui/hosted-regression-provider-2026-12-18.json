@@ -1,0 +1,25 @@
+{
+  "observedAtUtc": "2026-12-18T00:20:00Z",
+  "origin": "https://blind-signal.vercel.app",
+  "frontendDeployment": "dpl_7woNXR6ehruWxRkGVgEuasVmstDd",
+  "network": "Stellar Testnet",
+  "commands": {
+    "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test": "PASS",
+    "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y": "PASS"
+  },
+  "observedCoverage": {
+    "standardRouteViewportChecks": 33,
+    "extremeRouteViewportChecks": 50,
+    "extremeWidthsPx": [320, 3440],
+    "publicInteractionChecks": 25,
+    "isolatedWalletGuardChecks": 9,
+    "accessibilityRoutes": 25,
+    "automatedWcagViolations": 0,
+    "keyboardChecksPassed": 5,
+    "routePageErrorsOrDocumentOverflow": 0,
+    "latestSettledJobProofVerified": "54",
+    "latestRefundedJobChecked": "45"
+  },
+  "limits": "Browser wallet, transaction-status, telemetry, and outage negatives used explicitly isolated fixtures or intercepted sends. This is a local invocation against the hosted site, not a GitHub-hosted CI run or installed Varial approval.",
+  "passed": true
+}
