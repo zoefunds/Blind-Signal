@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {chromium,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import {Address,TransactionBuilder,scValToNative} from '@stellar/stellar-sdk';
 import {identity,read,SAC} from '../../scripts/testnet-lib.mjs';
 import {BlindSignalClient} from '../../packages/sdk/src/index.ts';
@@ -118,25 +120,40 @@ if(pending.length){
  }finally{await browser.close();}
 }
 if(!pending.length){
- const browser=await chromium.launch({headless:true});const pageErrors=[];
+ const browser=await chromium.launch({headless:true});const pageErrors=[],walletRequests=[];
  try{
   const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
   page.on('pageerror',error=>pageErrors.push(error.message));
   await page.exposeBinding('__vaultOwnerWallet',async(_source,request)=>{
+   walletRequests.push(request.type);
    if(request.type==='REQUEST_ACCESS'||request.type==='REQUEST_PUBLIC_KEY')return {publicKey:owner.publicKey()};
    if(request.type==='REQUEST_CONNECTION_STATUS')return {isConnected:true};
    if(request.type==='REQUEST_NETWORK_DETAILS')return {networkDetails:{network:'testnet',networkName:'Testnet',networkUrl:'',networkPassphrase:manifest.networkPassphrase}};
+   if(request.type==='SUBMIT_BLOB'){
+    assert.equal(request.accountToSign,owner.publicKey());
+    const digest=createHash('sha256').update(Buffer.concat([Buffer.from('Stellar Signed Message:\n'),Buffer.from(request.blob)])).digest();
+    return {signedBlob:Buffer.from(owner.sign(digest)).toString('base64'),signerAddress:owner.publicKey()};
+   }
    throw new Error(`Read-only replay refused wallet action ${request.type}`);
   });
   await context.addInitScript(()=>{window.freighter=true;window.addEventListener('message',event=>{const request=event.data;if(event.source!==window||request?.source!=='FREIGHTER_EXTERNAL_MSG_REQUEST')return;Promise.resolve(window.__vaultOwnerWallet(request)).then(response=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,...response},window.location.origin)).catch(error=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,apiError:{code:-1,message:String(error)}},window.location.origin));});});
   await page.goto(`https://blind-signal.vercel.app/agents/${vaultId}`,{waitUntil:'networkidle',timeout:90000});
   const connect=page.locator('#main-content').getByRole('button',{name:'Connect wallet'});
   if(await connect.count())await connect.click();
+  await page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'}).first().click();
+  await expect(page.getByRole('heading',{name:'Verify wallet ownership'})).toHaveCount(0,{timeout:30000});
+  await expect(page.getByRole('heading',{name:'Test a denied purchase'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Already revoked'})).toBeDisabled({timeout:30000});
   await expect(page.getByText('Revoked',{exact:true})).toBeVisible();
+  await expect(page.getByText('Wallet ownership verified')).toBeHidden({timeout:10000});
+  const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  assert.deepEqual(accessibility.violations.map(violation=>({id:violation.id,nodes:violation.nodes.map(node=>node.target)})),[]);
+  await page.evaluate(()=>{window.scrollTo(0,0);if(document.activeElement instanceof HTMLElement)document.activeElement.blur();});
   await page.screenshot({path:'docs/evidence/ui/agent-vault-owner-final-390-2026-12-18.png',fullPage:true});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(pageErrors,[]);
+  assert.equal(walletRequests.filter(type=>type==='SUBMIT_TRANSACTION').length,0);
+  browserResult={...browserResult,authenticatedReplayMessageSignatures:walletRequests.filter(type=>type==='SUBMIT_BLOB').length,authenticatedReplayTransactionSignatures:0,authenticatedReplayA11yViolations:0};
   await context.close();
  }finally{await browser.close();}
 }

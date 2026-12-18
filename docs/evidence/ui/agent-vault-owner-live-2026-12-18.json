@@ -1,5 +1,5 @@
 {
-  "observedAtUtc": "2026-12-18T02:36:55.223Z",
+  "observedAtUtc": "2026-12-18T02:42:17.774Z",
   "network": "Stellar Testnet",
   "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
   "vaultId": "12",
@@ -66,7 +66,10 @@
     "transactionSignatureRequests": 3,
     "pageErrors": [],
     "mobileOverflow": false,
-    "invalidWithdrawalBlockedBeforeSigning": true
+    "invalidWithdrawalBlockedBeforeSigning": true,
+    "authenticatedReplayMessageSignatures": 1,
+    "authenticatedReplayTransactionSignatures": 0,
+    "authenticatedReplayA11yViolations": 0
   },
   "screenshot": "docs/evidence/ui/agent-vault-owner-final-390-2026-12-18.png",
   "scope": "HOSTED_BROWSER_WITH_ISOLATED_NODE_TESTNET_SIGNER_NOT_INSTALLED_VARIAL",
