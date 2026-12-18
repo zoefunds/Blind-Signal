@@ -111,6 +111,8 @@ if(pending.length){
   if(await reconnect.count())await reconnect.click();
   await expect(page.getByRole('button',{name:'Already revoked'})).toBeDisabled({timeout:30000});
   await expect(page.getByText('Revoked',{exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Review deposit'})).toBeDisabled();
+  await expect(page.getByText('Depositing cannot restore agent access.',{exact:false})).toBeVisible();
   await page.waitForTimeout(5000);
   await page.screenshot({path:'docs/evidence/ui/agent-vault-owner-final-390-2026-12-18.png',fullPage:true});
   browserResult={...browserResult,transactionSignatureRequests:walletRequests.filter(type=>type==='SUBMIT_TRANSACTION').length,pageErrors,mobileOverflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)};
@@ -153,7 +155,7 @@ if(!pending.length){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(pageErrors,[]);
   assert.equal(walletRequests.filter(type=>type==='SUBMIT_TRANSACTION').length,0);
-  browserResult={...browserResult,authenticatedReplayMessageSignatures:walletRequests.filter(type=>type==='SUBMIT_BLOB').length,authenticatedReplayTransactionSignatures:0,authenticatedReplayA11yViolations:0};
+  browserResult={...browserResult,authenticatedReplayMessageSignatures:walletRequests.filter(type=>type==='SUBMIT_BLOB').length,authenticatedReplayTransactionSignatures:0,authenticatedReplayA11yViolations:0,revokedDepositBlockedBeforeSigning:true};
   await context.close();
  }finally{await browser.close();}
 }

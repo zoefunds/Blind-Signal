@@ -508,6 +508,13 @@ function VaultControls({ id }: { id: string }) {
                     placeholder="0.00"
                   />
                 </Field>
+                {mode === "deposit" && v.revoked && (
+                  <p className="notice" style={{ marginTop: 16 }}>
+                    This vault is permanently revoked. Depositing cannot restore
+                    agent access. Withdraw any available funds or create a new
+                    vault for future runs.
+                  </p>
+                )}
                 <div style={{ marginTop: 20 }}>
                   <TransactionAction
                     label={
@@ -518,6 +525,7 @@ function VaultControls({ id }: { id: string }) {
                     method={
                       mode === "deposit" ? "deposit_vault" : "withdraw_vault"
                     }
+                    disabled={mode === "deposit" && v.revoked}
                     scope={`vault:${id}`}
                     args={() => {
                       const n = parseMoney(amount);
