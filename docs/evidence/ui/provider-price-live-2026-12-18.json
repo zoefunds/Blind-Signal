@@ -1,0 +1,51 @@
+{
+  "observedAtUtc": "2026-12-18T01:42:09.353Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "provider": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+  "serviceId": "7",
+  "initialPriceAtomic": "5000000",
+  "temporaryPriceAtomic": "5000001",
+  "finalPriceAtomic": "5000000",
+  "serviceStillInactive": true,
+  "olderFundedJobId": "49",
+  "olderJobPriceUnchangedAtomic": "5000000",
+  "transactions": {
+    "change": {
+      "hash": "5233d32028a91916b40577f648ec09c35a2ca7a740ae86f10c51ca2ce5bee24a",
+      "ledger": 6306890
+    },
+    "restore": {
+      "hash": "8b96a22b17fef4c1f40b0ee567cdb9fe75d38c14e16316f1b360a5316f2d4e28",
+      "ledger": 6306893
+    }
+  },
+  "browser": {
+    "invalidPriceRejectedBeforeSigning": true,
+    "signedHashNotAutoSubmitted": true,
+    "changedPriceVisible": true,
+    "restoredPriceVisible": true,
+    "documentOverflow": false
+  },
+  "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_VARIAL",
+  "pageErrors": [],
+  "passed": true,
+  "horizonChecks": {
+    "change": {
+      "ledger": 6306890,
+      "source": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+      "officialUsdcEffects": 0
+    },
+    "restore": {
+      "ledger": 6306893,
+      "source": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+      "officialUsdcEffects": 0
+    }
+  },
+  "indexedRestoration": {
+    "priceAtomic": "5000000",
+    "active": false
+  },
+  "replayVerifiedAtUtc": "2026-12-18T01:43:49.026Z",
+  "replaySentTransactions": 0
+}
