@@ -1,0 +1,32 @@
+{
+  "observedAtUtc": "2026-12-18T01:20:38Z",
+  "origin": "https://blind-signal.vercel.app",
+  "frontendDeploymentId": "dpl_9iW4nsn6kfRLKxtbaBLekpcUYec2",
+  "commands": [
+    "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+    "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y"
+  ],
+  "uiSuite": {
+    "exitCode": 0,
+    "transactionStateChecks": 5,
+    "signedEnvelopeRecoveryChecks": 7,
+    "postSigningQuoteChecks": 14,
+    "responsiveRouteViewportChecks": 33,
+    "extremeWidthRoutes": 25,
+    "extremeWidthViewportsPx": [320, 3440],
+    "extremeWidthFailures": 0,
+    "realPublicProofIndependentlyVerified": true,
+    "liveLandingOutcomeJobs": {"settled": "54", "refunded": "55"},
+    "isolatedWalletGuardChecks": 9,
+    "pendingHashRecoveryChecks": 7,
+    "providerHeartbeatAndFailureMonitorsPassed": true
+  },
+  "accessibilitySuite": {
+    "exitCode": 0,
+    "routes": 25,
+    "automatedWcagAAndAaViolations": 0,
+    "keyboardChecks": ["skip link", "closed drawer focus", "drawer focus", "focus wrap", "Escape restoration"]
+  },
+  "scope": "Locally invoked browser suites against the current Vercel deployment. Isolated wallet, transaction, telemetry, and outage negatives did not send a payment or verify installed Varial behavior. GitHub-hosted CI did not run.",
+  "passed": true
+}
