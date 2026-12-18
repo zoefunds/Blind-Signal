@@ -31,6 +31,25 @@ async function horizonTransaction(hash:string,source:string){
 const fundingLedger=await horizonTransaction(fundingHash,job.terms.buyer);
 const settlementLedger=await horizonTransaction(settlementHash,job.terms.provider);
 assert(fundingLedger<settlementLedger,'TX_LEDGER_ORDER_INVALID');
+type HorizonEffect={type:string;amount?:string;account?:string;contract?:string;asset_code?:string;asset_issuer?:string};
+async function officialEffects(hash:string){
+ const response=await fetch(`${manifest.horizonUrl}/transactions/${hash}/effects?limit=200`,{signal:AbortSignal.timeout(30000)});
+ assert.equal(response.status,200,`EFFECTS_UNAVAILABLE:${hash}`);
+ const body=await response.json() as {_embedded:{records:HorizonEffect[]}};
+ return body._embedded.records.filter(row=>row.asset_code===manifest.asset.code&&row.asset_issuer===manifest.asset.issuer);
+}
+const fundingEffects=await officialEffects(fundingHash),settlementEffects=await officialEffects(settlementHash);
+const hasEffect=(rows:HorizonEffect[],type:string,amount:string,address:string,kind:'account'|'contract')=>rows.some(row=>row.type===type&&row.amount===amount&&row[kind]===address);
+const displayAtomic=(value:bigint)=>`${value/10000000n}.${(value%10000000n).toString().padStart(7,'0')}`;
+const price=displayAtomic(job.terms.price),payout=displayAtomic(job.terms.payout),fee=displayAtomic(job.terms.fee);
+assert(hasEffect(fundingEffects,'account_debited',price,job.terms.buyer,'account'),'BUYER_DEBIT_MISSING');
+assert(hasEffect(fundingEffects,'contract_credited',price,manifest.protocolId,'contract'),'ESCROW_CREDIT_MISSING');
+assert(hasEffect(settlementEffects,'contract_debited',payout,manifest.protocolId,'contract'),'PROVIDER_ESCROW_DEBIT_MISSING');
+assert(hasEffect(settlementEffects,'account_credited',payout,job.terms.provider,'account'),'PROVIDER_CREDIT_MISSING');
+if(job.terms.fee>0n){
+ assert(hasEffect(settlementEffects,'contract_debited',fee,manifest.protocolId,'contract'),'FEE_ESCROW_DEBIT_MISSING');
+ assert(hasEffect(settlementEffects,'account_credited',fee,manifest.treasury,'account'),'TREASURY_CREDIT_MISSING');
+}
 
 type PublicReceipt={data:{transactions:{tx_hash:string;data:{data:{kind:string}}}[]}};
 type PublicProof={data:{bundle:{proofHex:string;signalsHex:string[];vkHash:string}}};
@@ -73,4 +92,4 @@ for(const [role,address] of Object.entries(addresses)){
  if(before!==null)assert.equal(after-before,expected,`USDC_DELTA_MISMATCH:${role}`);
  balances[role]={address,beforeAtomic:before?.toString()??null,afterAtomic:after.toString(),deltaAtomic:before!==null?(after-before).toString():null};
 }
-console.log(JSON.stringify({network:'Stellar Testnet',deploymentId:manifest.deploymentId,jobId,fundingHash,fundingLedger,settlementHash,settlementLedger,serviceId:String(job.terms.service_id),snapshotVersion:String(job.terms.snapshot.data.version),priceAtomic:String(job.terms.price),payoutAtomic:String(job.terms.payout),feeAtomic:String(job.terms.fee),answer:job.answer,proofDigest:Buffer.from(job.proof_digest!).toString('hex'),proofVerifiedOnChain:true,publicBundleVerified:true,balances,mode:'READ_ONLY_NO_SIGNING_OR_BROADCAST',passed:true}));
+console.log(JSON.stringify({network:'Stellar Testnet',deploymentId:manifest.deploymentId,jobId,fundingHash,fundingLedger,settlementHash,settlementLedger,serviceId:String(job.terms.service_id),snapshotVersion:String(job.terms.snapshot.data.version),priceAtomic:String(job.terms.price),payoutAtomic:String(job.terms.payout),feeAtomic:String(job.terms.fee),answer:job.answer,proofDigest:Buffer.from(job.proof_digest!).toString('hex'),proofVerifiedOnChain:true,publicBundleVerified:true,officialAssetEffects:{buyerDebit:price,escrowCredit:price,providerCredit:payout,treasuryCredit:fee},balances,mode:'READ_ONLY_NO_SIGNING_OR_BROADCAST',passed:true}));
