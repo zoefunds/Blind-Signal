@@ -47,9 +47,14 @@ try{
   assert.deepEqual(supportA11y.violations.map(violation=>violation.id),[]);
   checks.push('Support result has no mobile overflow or automated WCAG A/AA violation');
   checks.push('Support shows job #52 ledger close time without claiming Varial display or approval');
+  await page.route('**/api/v1/transactions/139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({hash:'139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693',status:'SUCCESS',statusSource:'TESTNET_HORIZON_TRANSACTION',ledger:6302182,closedAtUtc:'2026-12-17T19:09:24.000Z',timeSource:'TESTNET_HORIZON_LEDGER'})}));
+  await page.getByRole('button',{name:'Check actual transaction status'}).click();
+  await expect(page.getByText(/Horizon status: SUCCESS/)).toBeVisible();
+  checks.push('Support labels an isolated historical Horizon fallback without wallet attribution');
+  await page.unroute('**/api/v1/transactions/139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693');
   await expect(page.getByRole('link',{name:'Inspect transaction'})).toHaveAttribute('href',/stellar\.expert\/explorer\/testnet\/tx\//);
   await hash.fill('f'.repeat(64));
-  await expect(page.getByText(/RPC status: SUCCESS/)).toHaveCount(0);
+  await expect(page.getByText(/Horizon status: SUCCESS/)).toHaveCount(0);
   checks.push('Support clears a confirmed result when the transaction hash changes');
   await page.getByRole('button',{name:'Check actual transaction status'}).click();
   await expect(page.getByText(/RPC status: NOT_FOUND/)).toBeVisible({timeout:30000});

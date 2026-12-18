@@ -8,6 +8,7 @@
     "Support checks confirmed Testnet transaction through API",
     "Support result has no mobile overflow or automated WCAG A/AA violation",
     "Support shows job #52 ledger close time without claiming Varial display or approval",
+    "Support labels an isolated historical Horizon fallback without wallet attribution",
     "Support clears a confirmed result when the transaction hash changes",
     "Support treats a missing Testnet hash as unresolved",
     "Support identifies a confirmed failed Testnet transaction",

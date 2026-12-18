@@ -186,14 +186,28 @@ export function createApp(sql:Database=database()){
   app.get('/v1/transactions/:hash',async(req,reply)=>{
     reply.header('Cache-Control','no-store');
     const {hash}=z.object({hash:Hash}).parse(req.params);
-    const t=await chain.server.getTransaction(hash);
-    if(t.status!=='SUCCESS'&&t.status!=='FAILED')return {hash,status:t.status,statusSource:'TESTNET_RPC',ledger:null,closedAtUtc:null,timeSource:null};
-    let closedAtUtc:string|null=null;
-    try{
-      const response=await fetch(`${HORIZON_URL}/ledgers/${t.ledger}`,{signal:AbortSignal.timeout(10000)});
-      if(response.ok){const ledger=await response.json() as {closed_at?:unknown};if(typeof ledger.closed_at==='string'&&!Number.isNaN(Date.parse(ledger.closed_at)))closedAtUtc=new Date(ledger.closed_at).toISOString();}
-    }catch{/* The RPC status remains useful when Horizon's ledger time is unavailable. */}
-    return {hash,status:t.status,statusSource:'TESTNET_RPC',ledger:t.ledger,closedAtUtc,timeSource:closedAtUtc?'TESTNET_HORIZON_LEDGER':null};
+    let t;
+    try{t=await chain.server.getTransaction(hash);}catch{/* Horizon may still have a confirmed record during an RPC outage. */}
+    const ledgerClosedAt=async(ledger:number)=>{
+      try{
+        const response=await fetch(`${HORIZON_URL}/ledgers/${ledger}`,{signal:AbortSignal.timeout(10000)});
+        if(response.ok){const row=await response.json() as {closed_at?:unknown};if(typeof row.closed_at==='string'&&!Number.isNaN(Date.parse(row.closed_at)))return new Date(row.closed_at).toISOString();}
+      }catch{/* Preserve the confirmed status if Horizon's ledger time is unavailable. */}
+      return null;
+    };
+    if(t?.status==='SUCCESS'||t?.status==='FAILED'){
+      const closedAtUtc=await ledgerClosedAt(t.ledger);
+      return {hash,status:t.status,statusSource:'TESTNET_RPC',ledger:t.ledger,closedAtUtc,timeSource:closedAtUtc?'TESTNET_HORIZON_LEDGER':null};
+    }
+    if(t&&t.status!=='NOT_FOUND')return {hash,status:t.status,statusSource:'TESTNET_RPC',ledger:null,closedAtUtc:null,timeSource:null};
+    let historical:Response;
+    try{historical=await fetch(`${HORIZON_URL}/transactions/${hash}`,{signal:AbortSignal.timeout(10000)});}catch{if(!t)throw new Error('TRANSACTION_SOURCES_UNAVAILABLE');return {hash,status:'NOT_FOUND',statusSource:'TESTNET_RPC',ledger:null,closedAtUtc:null,timeSource:null};}
+    if(historical.status===404){if(!t)throw new Error('TESTNET_RPC_UNAVAILABLE');return {hash,status:'NOT_FOUND',statusSource:'TESTNET_RPC_AND_HORIZON',ledger:null,closedAtUtc:null,timeSource:null};}
+    if(!historical.ok){if(!t)throw new Error('TRANSACTION_SOURCES_UNAVAILABLE');return {hash,status:'NOT_FOUND',statusSource:'TESTNET_RPC',ledger:null,closedAtUtc:null,timeSource:null};}
+    const transaction=await historical.json() as {hash?:unknown;successful?:unknown;ledger?:unknown};
+    if(transaction.hash!==hash||typeof transaction.successful!=='boolean'||typeof transaction.ledger!=='number'||!Number.isSafeInteger(transaction.ledger)||transaction.ledger<=0)throw new Error('HORIZON_TRANSACTION_INVALID');
+    const closedAtUtc=await ledgerClosedAt(transaction.ledger);
+    return {hash,status:transaction.successful?'SUCCESS':'FAILED',statusSource:'TESTNET_HORIZON_TRANSACTION',ledger:transaction.ledger,closedAtUtc,timeSource:closedAtUtc?'TESTNET_HORIZON_LEDGER':null};
   });
   app.post('/v1/transactions/observe',async(req)=>{checkOrigin(req);const {hash}=z.object({hash:Hash}).strict().parse(req.body);const t=await chain.server.getTransaction(hash);if(t.status!=='SUCCESS')return {hash,status:t.status};const tx=TransactionBuilder.fromXDR(t.envelopeXdr.toXDR('base64'),NETWORK) as Transaction;const op=tx.operations[0];if(op.type!=='invokeHostFunction'||op.func.type!=='hostFunctionTypeInvokeContract'||Address.fromScAddress(op.func.invokeContract.contractAddress).toString()!==deployment.protocolId)throw Object.assign(new Error('FOREIGN_TRANSACTION'),{statusCode:400});const inserted=await sql`INSERT INTO transactions(deployment_id,hash,status,ledger,data) VALUES(${deployment.deploymentId},${hash},'SUCCESS',${t.ledger},'{}') ON CONFLICT DO NOTHING RETURNING hash`;
     let indexed=false;

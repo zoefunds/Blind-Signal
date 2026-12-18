@@ -1,5 +1,5 @@
 {
-  "checkedAtUtc": "2026-12-18T02:06:58.545Z",
+  "checkedAtUtc": "2026-12-18T02:16:33.278Z",
   "network": "Stellar Testnet",
   "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
   "source": "LOCAL_API_AND_HOSTED_API_WITH_LIVE_RPC_AND_HORIZON",
@@ -26,6 +26,45 @@
       "timeSource": null
     }
   },
+  "fallbacks": {
+    "RPC_NOT_FOUND_successful": {
+      "status": "SUCCESS",
+      "ledger": 6302182,
+      "closedAtUtc": "2026-12-17T19:09:24.000Z",
+      "statusSource": "TESTNET_HORIZON_TRANSACTION"
+    },
+    "RPC_NOT_FOUND_failed": {
+      "status": "FAILED",
+      "ledger": 6274699,
+      "closedAtUtc": "2026-12-16T04:59:08.000Z",
+      "statusSource": "TESTNET_HORIZON_TRANSACTION"
+    },
+    "RPC_NOT_FOUND_absent": {
+      "httpStatus": 200,
+      "status": "NOT_FOUND"
+    },
+    "RPC_OUTAGE_successful": {
+      "status": "SUCCESS",
+      "ledger": 6302182,
+      "closedAtUtc": "2026-12-17T19:09:24.000Z",
+      "statusSource": "TESTNET_HORIZON_TRANSACTION"
+    },
+    "RPC_OUTAGE_failed": {
+      "status": "FAILED",
+      "ledger": 6274699,
+      "closedAtUtc": "2026-12-16T04:59:08.000Z",
+      "statusSource": "TESTNET_HORIZON_TRANSACTION"
+    },
+    "RPC_OUTAGE_absent": {
+      "httpStatus": 503,
+      "status": "SOURCES_UNAVAILABLE"
+    },
+    "INVALID_HORIZON_HASH": {
+      "httpStatus": 503,
+      "fixture": "ISOLATED_WRONG_HASH_RESPONSE"
+    }
+  },
+  "fallbackRpcState": "ISOLATED_FAULT_INJECTION_WITH_REAL_HORIZON",
   "hostedStatus": 200,
   "hostedMatchedLocal": true,
   "passed": true

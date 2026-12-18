@@ -474,12 +474,14 @@ export function Support() {
               </Button>
               {lookup?.hash === hash && (
                 <div className="notice" role="status" style={{display:'block'}}>
-                  <strong>Stellar Testnet RPC status: {lookup.status}</strong>{lookup.ledger ? ` · ledger ${lookup.ledger.toLocaleString()}` : ""}.{" "}
+                  <strong>Stellar Testnet {lookup.statusSource === "TESTNET_HORIZON_TRANSACTION" ? "Horizon" : "RPC"} status: {lookup.status}</strong>{lookup.ledger ? ` · ledger ${lookup.ledger.toLocaleString()}` : ""}.{" "}
                   {lookup.status === "SUCCESS"
                     ? "Confirmed on Stellar Testnet."
                     : lookup.status === "FAILED"
                       ? "Confirmed failure. Inspect the transaction and current contract state before starting a new action."
-                      : "This status does not prove failure. Keep the original hash and check again before starting another money action."}
+                      : lookup.statusSource === "TESTNET_RPC_AND_HORIZON"
+                        ? "Neither Testnet RPC nor Horizon found this hash. This does not prove failure. Keep the original hash and check again before starting another money action."
+                        : "This status does not prove failure. Keep the original hash and check again before starting another money action."}
                   {(lookup.status === "SUCCESS" || lookup.status === "FAILED") && <p>{lookup.closedAtUtc ? `Ledger closed ${lookup.closedAtUtc} (UTC, from Testnet Horizon).` : "The ledger close time is temporarily unavailable from Testnet Horizon."}</p>}
                   <p>This chain record cannot show whether Varial displayed the transaction or who approved a wallet prompt.</p>
                   {lookup.status !== "NOT_FOUND" && (
