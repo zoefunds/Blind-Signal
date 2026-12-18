@@ -183,7 +183,18 @@ export function createApp(sql:Database=database()){
       ORDER BY o.id::numeric DESC LIMIT ${q.limit+1} OFFSET ${q.cursor}`;
     const data=rows.slice(0,q.limit).map(row=>({job:row.data,report:{source:'PROVIDER_REPORTED',stage:row.stage??null,txHash:row.tx_hash??null,updatedAt:row.updated_at?new Date(row.updated_at).toISOString():null,fresh:!!row.updated_at&&Date.now()-new Date(row.updated_at).getTime()<90000}}));
     return {...await envelope(data),nextCursor:rows.length>q.limit?q.cursor+q.limit:null};});
-  app.get('/v1/transactions/:hash',async(req)=>{const {hash}=z.object({hash:Hash}).parse(req.params);const t=await chain.server.getTransaction(hash);return {hash,status:t.status,...(t.status==='SUCCESS'||t.status==='FAILED'?{ledger:t.ledger}:{})};});
+  app.get('/v1/transactions/:hash',async(req,reply)=>{
+    reply.header('Cache-Control','no-store');
+    const {hash}=z.object({hash:Hash}).parse(req.params);
+    const t=await chain.server.getTransaction(hash);
+    if(t.status!=='SUCCESS'&&t.status!=='FAILED')return {hash,status:t.status,statusSource:'TESTNET_RPC',ledger:null,closedAtUtc:null,timeSource:null};
+    let closedAtUtc:string|null=null;
+    try{
+      const response=await fetch(`${HORIZON_URL}/ledgers/${t.ledger}`,{signal:AbortSignal.timeout(10000)});
+      if(response.ok){const ledger=await response.json() as {closed_at?:unknown};if(typeof ledger.closed_at==='string'&&!Number.isNaN(Date.parse(ledger.closed_at)))closedAtUtc=new Date(ledger.closed_at).toISOString();}
+    }catch{/* The RPC status remains useful when Horizon's ledger time is unavailable. */}
+    return {hash,status:t.status,statusSource:'TESTNET_RPC',ledger:t.ledger,closedAtUtc,timeSource:closedAtUtc?'TESTNET_HORIZON_LEDGER':null};
+  });
   app.post('/v1/transactions/observe',async(req)=>{checkOrigin(req);const {hash}=z.object({hash:Hash}).strict().parse(req.body);const t=await chain.server.getTransaction(hash);if(t.status!=='SUCCESS')return {hash,status:t.status};const tx=TransactionBuilder.fromXDR(t.envelopeXdr.toXDR('base64'),NETWORK) as Transaction;const op=tx.operations[0];if(op.type!=='invokeHostFunction'||op.func.type!=='hostFunctionTypeInvokeContract'||Address.fromScAddress(op.func.invokeContract.contractAddress).toString()!==deployment.protocolId)throw Object.assign(new Error('FOREIGN_TRANSACTION'),{statusCode:400});const inserted=await sql`INSERT INTO transactions(deployment_id,hash,status,ledger,data) VALUES(${deployment.deploymentId},${hash},'SUCCESS',${t.ledger},'{}') ON CONFLICT DO NOTHING RETURNING hash`;
     let indexed=false;
     const [cursor]=await sql`SELECT ledger FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;

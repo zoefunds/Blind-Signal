@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const origin=process.env.WEB_ORIGIN??'https://blind-signal.vercel.app';
 const browser=await chromium.launch({headless:true});
@@ -34,6 +35,18 @@ try{
   await page.getByRole('button',{name:'Check actual transaction status'}).click();
   await expect(page.getByText(/RPC status: SUCCESS/)).toBeVisible({timeout:30000});
   checks.push('Support checks confirmed Testnet transaction through API');
+  await expect(page.getByText(/Ledger closed .*UTC, from Testnet Horizon/)).toBeVisible();
+  await hash.fill('139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693');
+  await page.getByRole('button',{name:'Check actual transaction status'}).click();
+  await expect(page.getByText(/2026-12-17T19:09:24.000Z/)).toBeVisible({timeout:30000});
+  await expect(page.getByText(/cannot show whether Varial displayed the transaction or who approved/)).toBeVisible();
+  await page.getByText(/cannot show whether Varial displayed the transaction or who approved/).scrollIntoViewIfNeeded();
+  await page.screenshot({path:'docs/evidence/ui/transaction-52-support-390-2026-12-18.png'});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const supportA11y=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  assert.deepEqual(supportA11y.violations.map(violation=>violation.id),[]);
+  checks.push('Support result has no mobile overflow or automated WCAG A/AA violation');
+  checks.push('Support shows job #52 ledger close time without claiming Varial display or approval');
   await expect(page.getByRole('link',{name:'Inspect transaction'})).toHaveAttribute('href',/stellar\.expert\/explorer\/testnet\/tx\//);
   await hash.fill('f'.repeat(64));
   await expect(page.getByText(/RPC status: SUCCESS/)).toHaveCount(0);

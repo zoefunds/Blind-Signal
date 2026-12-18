@@ -1,0 +1,32 @@
+{
+  "checkedAtUtc": "2026-12-18T02:06:58.545Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "source": "LOCAL_API_AND_HOSTED_API_WITH_LIVE_RPC_AND_HORIZON",
+  "results": {
+    "successful": {
+      "hash": "139c6fe567097e76bf56559759e65ae83eed41e2eb74c4ed0b9f8dda4a1a4693",
+      "status": "SUCCESS",
+      "ledger": 6302182,
+      "closedAtUtc": "2026-12-17T19:09:24.000Z",
+      "timeSource": "TESTNET_HORIZON_LEDGER"
+    },
+    "failed": {
+      "hash": "6fb1552969e697bd6dcc6532a2bb76029e94187b33c6c18c0c1945f015feebd1",
+      "status": "FAILED",
+      "ledger": 6274699,
+      "closedAtUtc": "2026-12-16T04:59:08.000Z",
+      "timeSource": "TESTNET_HORIZON_LEDGER"
+    },
+    "absent": {
+      "hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "status": "NOT_FOUND",
+      "ledger": null,
+      "closedAtUtc": null,
+      "timeSource": null
+    }
+  },
+  "hostedStatus": 200,
+  "hostedMatchedLocal": true,
+  "passed": true
+}

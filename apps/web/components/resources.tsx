@@ -396,7 +396,7 @@ pnpm cli receipt verify --job <confirmed-job-id>`}</pre>
 export function Support() {
   const [issue, setIssue] = useState("pending"),
     [hash, setHash] = useState(""),
-    [lookup, setLookup] = useState<{ hash: string; status: string; ledger?: number } | null>(null),
+    [lookup, setLookup] = useState<{ hash: string; status: string; ledger: number | null; closedAtUtc: string | null; statusSource: string; timeSource: string | null } | null>(null),
     [error, setError] = useState<unknown>(null),
     [busy, setBusy] = useState(false);
   return (
@@ -449,7 +449,7 @@ export function Support() {
                 setError(null);
                 setLookup(null);
                 try {
-                  const r = await api<{ hash: string; status: string; ledger?: number }>(
+                  const r = await api<{ hash: string; status: string; ledger: number | null; closedAtUtc: string | null; statusSource: string; timeSource: string | null }>(
                     `/v1/transactions/${hash}`,
                   );
                   setLookup(r);
@@ -473,17 +473,19 @@ export function Support() {
                 Check actual transaction status
               </Button>
               {lookup?.hash === hash && (
-                <p className="notice">
-                  RPC status: {lookup.status}{lookup.ledger ? ` · ledger ${lookup.ledger.toLocaleString()}` : ""}.{" "}
+                <div className="notice" role="status" style={{display:'block'}}>
+                  <strong>Stellar Testnet RPC status: {lookup.status}</strong>{lookup.ledger ? ` · ledger ${lookup.ledger.toLocaleString()}` : ""}.{" "}
                   {lookup.status === "SUCCESS"
                     ? "Confirmed on Stellar Testnet."
                     : lookup.status === "FAILED"
                       ? "Confirmed failure. Inspect the transaction and current contract state before starting a new action."
                       : "This status does not prove failure. Keep the original hash and check again before starting another money action."}
+                  {(lookup.status === "SUCCESS" || lookup.status === "FAILED") && <p>{lookup.closedAtUtc ? `Ledger closed ${lookup.closedAtUtc} (UTC, from Testnet Horizon).` : "The ledger close time is temporarily unavailable from Testnet Horizon."}</p>}
+                  <p>This chain record cannot show whether Varial displayed the transaction or who approved a wallet prompt.</p>
                   {lookup.status !== "NOT_FOUND" && (
                     <> <a className="text-link" href={explorer(lookup.hash)} target="_blank" rel="noreferrer">Inspect transaction ↗</a></>
                   )}
-                </p>
+                </div>
               )}
               {!!error && <ErrorBox error={error} />}
             </form>
