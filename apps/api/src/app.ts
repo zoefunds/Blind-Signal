@@ -93,6 +93,29 @@ export function createApp(sql:Database=database()){
       AND data->'terms'->>'provider'=${address} AND data->>'status'='2'
       GROUP BY 1 ORDER BY day DESC LIMIT 7`;
     return envelope({...totals,payoutDays:days.reverse()});});
+  app.get('/v1/providers/:address/earnings',async(req)=>{const {address}=addressParams(req);
+    const q=z.object({serviceId:Id.optional(),window:z.enum(['all','7d','30d','90d']).default('all')}).strict().parse(req.query);
+    const days=q.window==='all'?null:Number(q.window.slice(0,-1));
+    const cutoff=days===null?null:Math.floor(Date.now()/1000)-days*86400;
+    const filter=sql`deployment_id=${deployment.deploymentId} AND kind='job'
+      AND data->'terms'->>'provider'=${address}
+      AND (${q.serviceId??null}::text IS NULL OR data->'terms'->>'service_id'=${q.serviceId??null})
+      AND (${cutoff}::numeric IS NULL OR (data->'terms'->>'created_at')::numeric>=${cutoff})`;
+    const [totals]=await sql`SELECT
+      count(*) FILTER(WHERE data->>'status'='1')::text AS pending_jobs,
+      count(*) FILTER(WHERE data->>'status'='2')::text AS settled_jobs,
+      count(*) FILTER(WHERE data->>'status'='3')::text AS refunded_jobs,
+      COALESCE(sum((data->'terms'->>'price')::numeric) FILTER(WHERE data->>'status'='2'),0)::text AS gross_settled_atomic,
+      COALESCE(sum((data->'terms'->>'fee')::numeric) FILTER(WHERE data->>'status'='2'),0)::text AS protocol_fee_atomic,
+      COALESCE(sum((data->'terms'->>'payout')::numeric) FILTER(WHERE data->>'status'='2'),0)::text AS net_earned_atomic
+      FROM chain_objects WHERE ${filter}`;
+    const chart=await sql`SELECT to_char(to_timestamp((data->'terms'->>'created_at')::numeric) AT TIME ZONE 'UTC','YYYY-MM-DD') AS day,
+      sum((data->'terms'->>'payout')::numeric)::text AS payout_atomic
+      FROM chain_objects WHERE ${filter} AND data->>'status'='2'
+      GROUP BY 1 ORDER BY day DESC LIMIT 14`;
+    const recent=await sql`SELECT data FROM chain_objects WHERE ${filter} AND data->>'status'='2'
+      ORDER BY (data->'terms'->>'created_at')::numeric DESC,id::numeric DESC LIMIT 100`;
+    return envelope({...totals,serviceId:q.serviceId??null,window:q.window,payoutDays:chart.reverse(),recentSettlements:recent.map(row=>row.data),historyLimit:100,chartDayLimit:14});});
   app.get('/v1/providers/:address/presence',async(req)=>{const {address}=addressParams(req);const [row]=await sql`SELECT last_seen FROM provider_presence WHERE deployment_id=${deployment.deploymentId} AND address=${address}`;return {address,online:!!row&&Date.now()-new Date(row.last_seen).getTime()<90000,lastSeen:row?.last_seen??null,source:'PROVIDER_REPORTED'};});
   app.get('/v1/jobs/:id/receipt',async(req)=>{const {id}=params(req);const receipt=await chain.verifyReceipt(BigInt(id));if(!receipt.chainTerminal)throw Object.assign(new Error('JOB_NOT_TERMINAL'),{statusCode:409});const rows=await sql`SELECT tx_hash,ledger,data FROM chain_events WHERE deployment_id=${deployment.deploymentId} AND data->'data'->>'id'=${id} AND data->'data'->>'kind' IN ('job_funded','settled','refunded') ORDER BY ledger`;return envelope({...receipt,transactions:rows,network:'testnet',asset:deployment.asset,circuit:deployment.circuit,vkHash:deployment.vkHash});});
   app.get('/v1/jobs/:id/proof',async(req)=>{const {id}=params(req);const [proof]=await sql`SELECT * FROM proof_bundles WHERE deployment_id=${deployment.deploymentId} AND job_id=${id}`;if(!proof)throw Object.assign(new Error('PROOF_BUNDLE_UNAVAILABLE'),{statusCode:404});return envelope(proof);});

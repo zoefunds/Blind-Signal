@@ -1174,10 +1174,12 @@ td a {
   gap: 12px;
   height: 170px;
   padding-top: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .chart-col {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 30px;
+  min-width: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;

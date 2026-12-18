@@ -77,6 +77,8 @@ export function ProviderStudio({ earnings = false }: { earnings?: boolean }) {
 }
 function ProviderOverview({ earnings }: { earnings: boolean }) {
   const w = useWallet(),
+    [serviceFilter, setServiceFilter] = useState(""),
+    [period, setPeriod] = useState("all"),
     totals = useApi<Envelope<{
       active_services: string;
       pending_jobs: string;
@@ -95,8 +97,26 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
     ),
     registration = useApi<Envelope<{ active: boolean }>>(
       `/v1/providers/${w.address}`,
+    ),
+    earningsData = useApi<Envelope<{
+      pending_jobs: string;
+      settled_jobs: string;
+      refunded_jobs: string;
+      gross_settled_atomic: string;
+      protocol_fee_atomic: string;
+      net_earned_atomic: string;
+      serviceId: string | null;
+      window: string;
+      payoutDays: { day: string; payout_atomic: string }[];
+      recentSettlements: Job[];
+      historyLimit: number;
+      chartDayLimit: number;
+    }>>(
+      earnings
+        ? `/v1/providers/${w.address}/earnings?${new URLSearchParams({window:period,...(serviceFilter?{serviceId:serviceFilter}:{})})}`
+        : null,
+      15000,
     );
-  const settled = jobs.data?.data.filter((j) => j.status === 2) ?? [];
   const unregistered =
     registration.error instanceof ApiError &&
     registration.error.status === 404 &&
@@ -127,6 +147,12 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
         <ErrorBox error={registration.error} retry={() => void registration.refetch()} />
       )}
       <div className="stats" style={{ marginTop: 24 }}>
+        {earnings ? <>
+          <Stat label="Gross settled" value={earningsData.data ? money(earningsData.data.data.gross_settled_atomic) : "—"} detail="Confirmed test USDC · selected view" />
+          <Stat label="Protocol fees" value={earningsData.data ? money(earningsData.data.data.protocol_fee_atomic) : "—"} detail="Paid from settled escrow" />
+          <Stat label="Net earned" value={earningsData.data ? money(earningsData.data.data.net_earned_atomic) : "—"} detail="Credited to provider wallet" />
+          <Stat label="Settled / refunded" value={earningsData.data ? `${earningsData.data.data.settled_jobs} / ${earningsData.data.data.refunded_jobs}` : "—"} detail="Refunds return to original funder" />
+        </> : <>
         <Stat
           label="Active services"
           value={totals.data?.data.active_services ?? "—"}
@@ -147,28 +173,43 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
           value={totals.data ? money(totals.data.data.net_earned_atomic) : "—"}
           detail="Test USDC · all indexed settlements"
         />
+        </>}
       </div>
       {!earnings && totals.error && <ErrorBox error={totals.error} retry={() => void totals.refetch()} />}
       {earnings ? (
         <Panel title="Confirmed settlement history">
-          {jobs.isPending || totals.isPending ? (
+          <div className="form-grid" style={{ marginBottom: 20 }}>
+            <Field label="Service">
+              <select value={serviceFilter} onChange={(event) => setServiceFilter(event.target.value)}>
+                <option value="">All services</option>
+                {services.data?.data.map((service) => <option key={service.id} value={service.id}>{service.metadata?.title ?? `Service #${service.id}`} · #{service.id}</option>)}
+              </select>
+            </Field>
+            <Field label="Creation period">
+              <select value={period} onChange={(event) => setPeriod(event.target.value)}>
+                <option value="all">All time</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+                <option value="90d">Last 90 days</option>
+              </select>
+            </Field>
+          </div>
+          {services.error && <ErrorBox error={services.error} retry={() => void services.refetch()} />}
+          {earningsData.isPending ? (
             <Skeleton />
-          ) : jobs.error ? (
-            <ErrorBox error={jobs.error} retry={() => void jobs.refetch()} />
-          ) : totals.error ? (
-            <ErrorBox error={totals.error} retry={() => void totals.refetch()} />
-          ) : totals.data && BigInt(totals.data.data.settled_jobs) > 0n ? (
+          ) : earningsData.error ? (
+            <ErrorBox error={earningsData.error} retry={() => void earningsData.refetch()} />
+          ) : earningsData.data && BigInt(earningsData.data.data.settled_jobs) > 0n ? (
             <>
-              <EarningsChart days={totals.data.data.payoutDays} />
-              {settled.length > 0 && <JobsTable jobs={settled} />}
+              <EarningsChart days={earningsData.data.data.payoutDays} />
+              <JobsTable jobs={earningsData.data.data.recentSettlements} />
               <p className="index-status">
-                Chart and totals include every indexed settlement. History shows
-                the latest 100 queries; net earnings use immutable payout amounts.
+                Totals include every indexed job in this view. Chart shows the latest {earningsData.data.data.chartDayLimit} days with settlements; history shows up to {earningsData.data.data.historyLimit} recent settlements. Days use the job creation date in UTC. Net earnings use immutable payout amounts.
               </p>
             </>
           ) : (
-            <Empty title="No settled earnings yet">
-              Payouts appear only after a valid proof and confirmed settlement.
+            <Empty title="No settlements in this view">
+              Change the service or period. Refunds in the selected view are counted above, but do not create provider earnings.
             </Empty>
           )}
         </Panel>
@@ -241,7 +282,7 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
           </Panel>
         </div>
       )}
-      <IndexStatus data={jobs.data} />
+      <IndexStatus data={earnings ? earningsData.data : jobs.data} />
     </>
   );
 }
@@ -251,7 +292,9 @@ function EarningsChart({ days }: { days: { day: string; payout_atomic: string }[
     <>
       <div
         className="chart"
+        role="region"
         aria-label="Confirmed net payouts grouped by query creation day"
+        tabIndex={0}
       >
         {days.map(({day, payout_atomic}) => (
           <div className="chart-col" key={day}>

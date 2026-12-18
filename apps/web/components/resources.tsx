@@ -283,6 +283,7 @@ function DocContent({ topic }: { topic: string }) {
                   "Authoritative vault policy and accounting",
                 ],
                 ["GET", "/explorer/events", "Paginated confirmed events"],
+                ["GET", "/providers/:address/earnings", "Confirmed provider gross, fee, net and refund counts by service and creation period"],
                 ["POST", "/auth/challenge", "One-time SEP-53 wallet challenge"],
                 [
                   "POST",
