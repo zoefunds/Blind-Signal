@@ -1,0 +1,18 @@
+{
+  "observedAtUtc": "2026-12-18T00:55:14Z",
+  "origin": "https://blind-signal.vercel.app",
+  "frontendDeployment": "dpl_72ZY4gBsqDDLCwPAMbJPYV4g5pfu",
+  "command": "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y",
+  "routes": 25,
+  "viewportPx": 360,
+  "automatedWcagAaViolations": 0,
+  "keyboardChecks": {
+    "skipLink": true,
+    "closedDrawerSkipped": true,
+    "drawerFocus": true,
+    "focusWrapped": true,
+    "escapeRestored": true
+  },
+  "limits": "Automated Axe and keyboard checks; no manual screen-reader claim.",
+  "passed": true
+}
