@@ -1,0 +1,21 @@
+{
+  "observedAtUtc": "2026-12-18T00:06:06.130Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "serviceId": "7",
+  "mode": "LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER",
+  "requestCountAfterImport": 7,
+  "requestMethods": [
+    "GET"
+  ],
+  "privateValueOrPassphraseInOutboundRequest": false,
+  "shortPassphraseRejected": true,
+  "isolatedCryptoFailureShowsRetry": true,
+  "publishBlockedBeforeBackup": true,
+  "backupEncrypted": true,
+  "backupDecryptsToOriginalLocalValues": true,
+  "transactionSigningRequests": 0,
+  "pageErrorCount": 0,
+  "limits": "Browser requests observed during one import/export run; crypto failure was injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels",
+  "passed": true
+}
