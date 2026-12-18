@@ -61,10 +61,22 @@ try{
   page.on('request',request=>observed.push({url:request.url(),method:request.method(),body:request.postData()??''}));
   await page.getByLabel('Local dataset JSON').setInputFiles({name:'synthetic-private.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(values))});
   await expect(page.getByText('16 validated uint32 values')).toBeVisible({timeout:90000});
+  const backupButton=page.getByRole('button',{name:'Download encrypted backup'});
+  await page.getByLabel('Local backup passphrase').fill('short');
+  await backupButton.click();
+  await expect(page.getByText('Use a backup passphrase of at least 12 characters. Keep it separate from the encrypted file.')).toBeVisible();
   await page.getByLabel('Local backup passphrase').fill(password);
+  await page.evaluate(()=>Object.defineProperty(crypto.subtle,'encrypt',{configurable:true,value:async()=>{throw new Error('ISOLATED_CRYPTO_FAILURE');}}));
+  await backupButton.click();
+  await expect(page.getByText('Local backup encryption failed. Check browser support and retry. Private values were not uploaded.')).toBeVisible();
+  await expect(backupButton).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Publish snapshot commitment'})).toBeDisabled();
+  await page.evaluate(()=>Reflect.deleteProperty(crypto.subtle,'encrypt'));
   const pendingDownload=page.waitForEvent('download');
-  await page.getByRole('button',{name:'Download encrypted backup'}).click();
+  await backupButton.click();
   const download=await pendingDownload;
+  await expect(page.getByRole('button',{name:'Publish snapshot commitment'})).toBeEnabled();
+  await expect(page.getByText('Local backup encryption failed. Check browser support and retry. Private values were not uploaded.')).toHaveCount(0);
   const encoded=await readFile(await download.path(),'utf8');
   const backup=JSON.parse(encoded);
   assert.equal(backup.deploymentId,manifest.deploymentId);
@@ -85,8 +97,8 @@ try{
   assert.deepEqual(leaks.map(request=>new URL(request.url).origin),[],'Private input in outbound browser request');
   assert(!walletRequests.includes('SUBMIT_TRANSACTION'));
   assert.equal(errors.length,0,'Browser page error during private import/export');
-  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId,mode:isolatedAuth?'PUBLIC_SERVICE_WITH_ISOLATED_AUTH_SESSION_FIXTURE':'LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER',requestCountAfterImport:observed.length,requestMethods:[...new Set(observed.map(request=>request.method))],privateValueOrPassphraseInOutboundRequest:false,backupEncrypted:true,backupDecryptsToOriginalLocalValues:true,transactionSigningRequests:0,pageErrorCount:errors.length,limits:'Browser requests observed during one import/export run; not a proof against future compromised trusted scripts or unobserved channels',passed:true};
-  await writeFile(`docs/evidence/ui/provider-private-egress${isolatedAuth?'-reproducible':''}-2026-12-17.json`,JSON.stringify(evidence,null,2)+'\n');
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId,mode:isolatedAuth?'PUBLIC_SERVICE_WITH_ISOLATED_AUTH_SESSION_FIXTURE':'LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER',requestCountAfterImport:observed.length,requestMethods:[...new Set(observed.map(request=>request.method))],privateValueOrPassphraseInOutboundRequest:false,shortPassphraseRejected:true,isolatedCryptoFailureShowsRetry:true,publishBlockedBeforeBackup:true,backupEncrypted:true,backupDecryptsToOriginalLocalValues:true,transactionSigningRequests:0,pageErrorCount:errors.length,limits:'Browser requests observed during one import/export run; crypto failure was injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels',passed:true};
+  await writeFile(`docs/evidence/ui/provider-private-egress${isolatedAuth?'-reproducible':''}-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence));
   await context.close();
 }finally{await browser.close();}

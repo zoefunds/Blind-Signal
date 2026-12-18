@@ -1,0 +1,21 @@
+{
+  "observedAtUtc": "2026-12-18T00:04:42.382Z",
+  "origin": "http://localhost:3000",
+  "network": "Stellar Testnet",
+  "serviceId": "7",
+  "mode": "PUBLIC_SERVICE_WITH_ISOLATED_AUTH_SESSION_FIXTURE",
+  "requestCountAfterImport": 14,
+  "requestMethods": [
+    "GET"
+  ],
+  "privateValueOrPassphraseInOutboundRequest": false,
+  "shortPassphraseRejected": true,
+  "isolatedCryptoFailureShowsRetry": true,
+  "publishBlockedBeforeBackup": true,
+  "backupEncrypted": true,
+  "backupDecryptsToOriginalLocalValues": true,
+  "transactionSigningRequests": 0,
+  "pageErrorCount": 0,
+  "limits": "Browser requests observed during one import/export run; crypto failure was injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels",
+  "passed": true
+}

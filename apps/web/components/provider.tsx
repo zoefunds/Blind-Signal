@@ -568,6 +568,7 @@ function ServiceControls({ id }: { id: string }) {
     [snapshot, setSnapshot] = useState<LocalSnapshot | null>(null),
     [error, setError] = useState<unknown>(null),
     [busy, setBusy] = useState(false),
+    [encrypting, setEncrypting] = useState(false),
     [backup, setBackup] = useState(false),
     [password, setPassword] = useState("");
   const worker = useRef<Worker | null>(null);
@@ -625,7 +626,7 @@ function ServiceControls({ id }: { id: string }) {
     }
   }
   async function exportBackup() {
-    if (!snapshot) return;
+    if (!snapshot || encrypting) return;
     if (password.length < 12) {
       setError(
         new Error(
@@ -634,44 +635,52 @@ function ServiceControls({ id }: { id: string }) {
       );
       return;
     }
-    const salt = crypto.getRandomValues(new Uint8Array(16)),
-      iv = crypto.getRandomValues(new Uint8Array(12));
-    const material = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(password),
-      "PBKDF2",
-      false,
-      ["deriveKey"],
-    );
-    const key = await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
-      material,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt"],
-    );
-    const ciphertext = await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv },
-      key,
-      new TextEncoder().encode(JSON.stringify(snapshot)),
-    );
-    const hex = (b: Uint8Array) =>
-      Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-    download(
-      `blindsignal-snapshot-${id}-v${snapshot.snapshot_version}.encrypted.json`,
-      {
-        schema: 1,
-        deploymentId: manifest.deploymentId,
-        serviceId: id,
-        kdf: "PBKDF2-SHA256",
-        iterations: 600000,
-        salt: hex(salt),
-        iv: hex(iv),
-        ciphertext: hex(new Uint8Array(ciphertext)),
-      },
-    );
-    setBackup(true);
-    w.notify("Encrypted snapshot backup downloaded");
+    setError(null);
+    setEncrypting(true);
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16)),
+        iv = crypto.getRandomValues(new Uint8Array(12));
+      const material = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"],
+      );
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
+        material,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt"],
+      );
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        new TextEncoder().encode(JSON.stringify(snapshot)),
+      );
+      const hex = (b: Uint8Array) =>
+        Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+      download(
+        `blindsignal-snapshot-${id}-v${snapshot.snapshot_version}.encrypted.json`,
+        {
+          schema: 1,
+          deploymentId: manifest.deploymentId,
+          serviceId: id,
+          kdf: "PBKDF2-SHA256",
+          iterations: 600000,
+          salt: hex(salt),
+          iv: hex(iv),
+          ciphertext: hex(new Uint8Array(ciphertext)),
+        },
+      );
+      setBackup(true);
+      w.notify("Encrypted snapshot backup downloaded");
+    } catch {
+      setError(new Error("Local backup encryption failed. Check browser support and retry. Private values were not uploaded."));
+    } finally {
+      setEncrypting(false);
+    }
   }
   if (q.isPending) return <Skeleton />;
   if (q.error || !q.data)
@@ -697,7 +706,7 @@ function ServiceControls({ id }: { id: string }) {
             <input
               type="file"
               accept="application/json,.json"
-              disabled={busy}
+              disabled={busy || encrypting}
               onChange={(e) => {
                 if (e.target.files?.[0]) void importFile(e.target.files[0]);
               }}
@@ -742,7 +751,7 @@ function ServiceControls({ id }: { id: string }) {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </Field>
-              <Button className="secondary" onClick={() => void exportBackup()}>
+              <Button className="secondary" busy={encrypting} onClick={() => void exportBackup()}>
                 <Download size={16} />
                 Download encrypted backup
               </Button>
@@ -750,7 +759,7 @@ function ServiceControls({ id }: { id: string }) {
                 label="Publish snapshot commitment"
                 method="publish_snapshot"
                 scope={`service:${id}`}
-                disabled={!backup}
+                disabled={!backup || encrypting}
                 args={async () => {
                   const { BlindSignalClient } =
                     await import("../../../packages/sdk/src/index");
