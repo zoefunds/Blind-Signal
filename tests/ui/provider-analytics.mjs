@@ -87,12 +87,14 @@ try{
   await expect(page.locator('.stat').filter({hasText:'Net earned'}).locator('strong')).toHaveText(money(earnings.net_earned_atomic));
   await expect(page.locator('.stat').filter({hasText:'Settled / refunded'}).locator('strong')).toHaveText(`${earnings.settled_jobs} / ${earnings.refunded_jobs}`);
   await expect(page.locator('.chart-col')).toHaveCount(earnings.payoutDays.length);
-  await page.getByLabel('Service',{exact:true}).selectOption('7');
+  await page.getByRole('combobox',{name:/^Service/}).selectOption('7');
   await expect(page.locator('.stat').filter({hasText:'Gross settled'}).locator('strong')).toHaveText(money(scoped.gross_settled_atomic));
   await page.getByLabel('Creation period').selectOption('7d');
   await expect(page.getByLabel('Creation period')).toHaveValue('7d');
+  await expect(page.locator('.skeleton-grid')).toHaveCount(0,{timeout:30000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  if(accessibility.violations.length)console.log(JSON.stringify(accessibility.violations.map(item=>({id:item.id,targets:item.nodes.map(node=>node.target)}))));
   assert.deepEqual(accessibility.violations.map(item=>item.id),[]);
   assert.deepEqual(errors,[]);
   assert(!requests.includes('SUBMIT_TRANSACTION'));

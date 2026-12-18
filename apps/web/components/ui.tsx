@@ -138,6 +138,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div
       className="skeleton-grid"
+      role="status"
       aria-label="Loading content"
       aria-busy="true"
     >
