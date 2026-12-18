@@ -1,0 +1,77 @@
+{
+  "observedAtUtc": "2026-12-18T02:26:45Z",
+  "sourceCommit": "831e749",
+  "network": "Stellar Testnet",
+  "deployments": {
+    "frontendUrl": "https://blind-signal.vercel.app/",
+    "apiUrl": "https://blind-signal-api.vercel.app/"
+  },
+  "localChecks": {
+    "pnpm test": {
+      "exitCode": 0,
+      "pinnedArtifacts": 6,
+      "realCircuitAndProofChecks": 38,
+      "nativeProtocolTests": 7,
+      "nativeRealProofVerifierTests": 1,
+      "snapshotRotationChecks": 12,
+      "rotatedWitnessProofVerified": true,
+      "trustlineReserveCases": 7
+    },
+    "pnpm build": {
+      "exitCode": 0,
+      "stellarCliVersion": "30.0.1",
+      "verifierWasmSha256": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+      "protocolWasmSha256": "8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49",
+      "nextProductionBuild": "PASS"
+    },
+    "pnpm bindings:check": "PASS: three generated files match protocol WASM",
+    "pnpm typecheck": "PASS",
+    "pnpm lint": "PASS: 137 reviewed pre-existing unused-variable findings remain in baseline",
+    "actionlint": "PASS",
+    "gitleaks git": "PASS: 252 commits scanned, zero leaks",
+    "pnpm audit --prod": {
+      "info": 0,
+      "low": 1,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "lowAdvisory": "GHSA-848j-6mx2-7j84"
+    }
+  },
+  "hostedChecks": {
+    "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test": "PASS: real public proof verification, 33 route/viewport checks, 25 extreme-width routes at 320px and 3440px, nine isolated wallet guard cases, pending-hash recovery, provider heartbeat and failure states",
+    "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y": {
+      "exitCode": 0,
+      "routes": 25,
+      "automatedWcagAAndAaViolations": 0,
+      "keyboardChecks": ["skip link", "closed drawer focus", "drawer focus", "focus wrap", "Escape restoration"]
+    },
+    "pnpm verify:deployment": {
+      "exitCode": 0,
+      "ledger": 6307356,
+      "protocolId": "CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS",
+      "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+      "officialUsdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "jobCount": "56",
+      "availableAtomic": "20000000",
+      "pendingAtomic": "0"
+    },
+    "pnpm testnet:health": {
+      "httpStatus": 200,
+      "ready": true,
+      "asOfLedger": 6307426,
+      "indexLagLedgers": 10,
+      "coverageGap": false
+    },
+    "demoProvider": {
+      "serviceId": "1",
+      "active": true,
+      "snapshotVersion": "5",
+      "providerOnline": true,
+      "authoritativeQuoteHttpStatus": 200
+    }
+  },
+  "scope": "Local commands and local Playwright invocation against the live Vercel aliases. Isolated wallet, RPC, telemetry and provider-error fixtures are labelled in their tests and did not send a payment. This is not a GitHub-hosted CI run or installed Varial negative/provider/reconnect acceptance.",
+  "passedForStatedScope": true,
+  "overallBuildGateComplete": false
+}

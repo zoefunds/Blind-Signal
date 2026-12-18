@@ -4,6 +4,8 @@ Observed on 2026-12-16 and updated 2026-12-18. This is public Testnet evidence, 
 
 ## Deployed system
 
+The [current commit-specific release gate](evidence/release-gate-2026-12-18-831e749.json) reran the real proof suite, native contracts, pinned WASM build, generated bindings, TypeScript, lint, live deployment check, hosted UI, 25-route accessibility, dependency audit and Git history secret scan against commit `831e749` and the current Vercel aliases. It reports the exact local/hosted scope and remaining installed-wallet and GitHub CI gaps.
+
 - Network: Stellar Testnet, passphrase `Test SDF Network ; September 2015`.
 - Protocol: [`CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS`](https://stellar.expert/explorer/testnet/contract/CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS).
 - Immutable Groth16 verifier: [`CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`](https://stellar.expert/explorer/testnet/contract/CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU).

@@ -21,7 +21,7 @@
 - Public historical verification walkthrough: [WebM video](evidence/media/public-verification-2026-12-17.webm) and [capture evidence](evidence/public-walkthrough-2026-12-17.json). This does not show a new wallet signature or settlement.
 - Demo recording and judge walkthrough: [DEMO.md](DEMO.md)
 - Security and limitations: [SECURITY.md](SECURITY.md), [LIMITATIONS.md](LIMITATIONS.md), [acceptance matrix](ACCEPTANCE.md), [PROGRESS.md](../PROGRESS.md)
-- Final local and hosted release gates: [cryptography/contracts/build](evidence/local-gate-2026-12-18.json) and [current live UI/accessibility regression](evidence/ui/hosted-regression-demo-2026-12-18.json). GitHub-hosted CI remains blocked by the owner billing lock.
+- Current local and hosted release gate: [commit `831e749` proof, contract, build, deployment, live UI and accessibility checks](evidence/release-gate-2026-12-18-831e749.json). GitHub-hosted CI remains blocked by the owner billing lock.
 - Minimum-rule check: [public repo, live deployment, run instructions and open gates](evidence/submission-rules-check-2026-12-17.json)
 
 ## Before submitting
