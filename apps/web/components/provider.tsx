@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Download, Upload } from "lucide-react";
 import {
   api,
@@ -548,12 +548,13 @@ export function ManageService({ id }: { id: string }) {
       />
       <ProviderNav />
       <WalletGate auth>
-        <ServiceControls id={id} />
+        <ServiceControls key={id} id={id} />
       </WalletGate>
     </>
   );
 }
 type LocalSnapshot = {
+  service_id: string;
   values: string[];
   salt: string;
   scope_tag: string;
@@ -572,6 +573,7 @@ function ServiceControls({ id }: { id: string }) {
     [backup, setBackup] = useState(false),
     [password, setPassword] = useState("");
   const worker = useRef<Worker | null>(null);
+  useEffect(() => () => worker.current?.terminate(), []);
   async function importFile(file: File) {
     setError(null);
     setSnapshot(null);
@@ -597,7 +599,7 @@ function ServiceControls({ id }: { id: string }) {
       worker.current = next;
       next.onmessage = (e) => {
         setBusy(false);
-        if (e.data.ok) setSnapshot(e.data.snapshot);
+        if (e.data.ok) setSnapshot({ ...e.data.snapshot, service_id: id });
         else setError(new Error(e.data.error));
         next.terminate();
       };
@@ -692,6 +694,11 @@ function ServiceControls({ id }: { id: string }) {
         Connect the registered provider wallet to manage this service.
       </Empty>
     );
+  const snapshotMatches =
+    snapshot?.service_id === id &&
+    snapshot.scope_tag === BigInt("0x" + s.scope_tag.$bytes).toString() &&
+    snapshot.template_id === String(s.terms.template_id) &&
+    snapshot.snapshot_version === String(BigInt(s.latest) + 1n);
   return (
     <div className="split">
       <div className="stack">
@@ -720,6 +727,11 @@ function ServiceControls({ id }: { id: string }) {
           </p>
           {snapshot && (
             <div className="stack" style={{ marginTop: 20 }}>
+              {!snapshotMatches && (
+                <p className="notice danger">
+                  This local commitment no longer matches the service and next snapshot version. Import the exact dataset again before publishing.
+                </p>
+              )}
               <Details
                 rows={[
                   ["Bounded slots", "16 validated uint32 values"],
@@ -756,11 +768,13 @@ function ServiceControls({ id }: { id: string }) {
                 Download encrypted backup
               </Button>
               <TransactionAction
+                key={`${id}:${s.latest}:${s.scope_tag.$bytes}`}
                 label="Publish snapshot commitment"
                 method="publish_snapshot"
                 scope={`service:${id}`}
-                disabled={!backup || encrypting}
+                disabled={!backup || encrypting || !snapshotMatches}
                 args={async () => {
+                  if (!snapshotMatches) throw new Error("SNAPSHOT_CONTEXT_CHANGED");
                   const { BlindSignalClient } =
                     await import("../../../packages/sdk/src/index");
                   const now = await new BlindSignalClient(manifest).ledger();

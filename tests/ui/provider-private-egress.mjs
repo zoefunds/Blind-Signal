@@ -90,6 +90,18 @@ try{
   const key=await webcrypto.subtle.deriveKey({name:'PBKDF2',salt:Buffer.from(backup.salt,'hex'),iterations:backup.iterations,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
   const decrypted=JSON.parse(new TextDecoder().decode(await webcrypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(backup.iv,'hex')},key,Buffer.from(backup.ciphertext,'hex'))));
   assert(Array.isArray(decrypted.values)&&decrypted.values.length===values.length&&decrypted.values.every((value,index)=>value===values[index]),'Local backup roundtrip mismatch');
+  await page.route(`**/api/v1/services/${serviceId}`,async route=>{
+    const response=await route.fetch();
+    const body=await response.json();
+    body.data.latest=String(BigInt(body.data.latest)+1n);
+    await route.fulfill({response,contentType:'application/json',body:JSON.stringify(body)});
+  });
+  await expect(page.getByText('This local commitment no longer matches the service and next snapshot version. Import the exact dataset again before publishing.')).toBeVisible({timeout:30000});
+  await expect(page.getByRole('button',{name:'Publish snapshot commitment'})).toBeDisabled();
+  await page.goto(`${origin}/provider/services/1`,{waitUntil:'networkidle'});
+  await expect(page.getByText('Provider wallet required')).toBeVisible();
+  await page.goto(`${origin}/provider/services/${serviceId}`,{waitUntil:'networkidle'});
+  await expect(page.getByRole('button',{name:'Publish snapshot commitment'})).toHaveCount(0);
   const leaks=observed.filter(request=>{
     const payload=request.url+'\n'+request.body;
     return payload.includes(password)||payload.includes('synthetic-private.json')||values.some(value=>payload.includes(value));
@@ -97,7 +109,7 @@ try{
   assert.deepEqual(leaks.map(request=>new URL(request.url).origin),[],'Private input in outbound browser request');
   assert(!walletRequests.includes('SUBMIT_TRANSACTION'));
   assert.equal(errors.length,0,'Browser page error during private import/export');
-  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId,mode:isolatedAuth?'PUBLIC_SERVICE_WITH_ISOLATED_AUTH_SESSION_FIXTURE':'LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER',requestCountAfterImport:observed.length,requestMethods:[...new Set(observed.map(request=>request.method))],privateValueOrPassphraseInOutboundRequest:false,shortPassphraseRejected:true,isolatedCryptoFailureShowsRetry:true,publishBlockedBeforeBackup:true,backupEncrypted:true,backupDecryptsToOriginalLocalValues:true,transactionSigningRequests:0,pageErrorCount:errors.length,limits:'Browser requests observed during one import/export run; crypto failure was injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels',passed:true};
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId,mode:isolatedAuth?'PUBLIC_SERVICE_WITH_ISOLATED_AUTH_SESSION_FIXTURE':'LOCAL_SYNTHETIC_INPUT_WITH_ISOLATED_NODE_MESSAGE_SIGNER',requestCountAfterImport:observed.length,requestMethods:[...new Set(observed.map(request=>request.method))],privateValueOrPassphraseInOutboundRequest:false,shortPassphraseRejected:true,isolatedCryptoFailureShowsRetry:true,publishBlockedBeforeBackup:true,backupEncrypted:true,backupDecryptsToOriginalLocalValues:true,isolatedSnapshotVersionDriftBlockedPublish:true,serviceNavigationClearedLocalSnapshot:true,transactionSigningRequests:0,pageErrorCount:errors.length,limits:'Browser requests observed during one import/export run; crypto failure and snapshot-version drift were injected only in the isolated test; not a proof against future compromised trusted scripts or unobserved channels',passed:true};
   await writeFile(`docs/evidence/ui/provider-private-egress${isolatedAuth?'-reproducible':''}-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence));
   await context.close();
