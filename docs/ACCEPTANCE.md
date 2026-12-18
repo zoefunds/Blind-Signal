@@ -69,6 +69,8 @@ Status is based on current evidence, not implementation intent. `PASS` means the
 
 ## Current hosted control and security recheck
 
+The [provider registration error check](evidence/ui/provider-registration-error-2026-12-18.json) authenticated an actual Testnet provider address against the local API while isolating only the provider lookup response. A 503 now shows a retry and no registration transaction action; the contract's unregistered 404 offers registration. This is a local fault-injection check of the new frontend state, not an installed wallet transaction or a production API outage. U01 remains NOT RUN for the complete interaction sweep.
+
 The [current production recheck](evidence/control-security-recheck-2026-12-17.json) passed 21 public actions, found no unlabeled or empty controls among 139 buttons, 494 links and two forms across 25 routes, and resolved all 58 unique internal destinations. It also confirmed a ready Testnet API with no index coverage gap. These checks do not execute every wallet-gated action, so U01 remains NOT RUN. A full-history Gitleaks run found one false positive on the public proving-key SHA-256; an exact historical exception was added after matching the digest to the pinned manifest. The repeat scan covered 203 commits with zero findings. O03 remains NOT RUN because GitHub-hosted CI and the installed-wallet P0/P1 cases are still open.
 
 ## Browser signing and submission boundary

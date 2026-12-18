@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { ArrowUpRight, Download, Upload } from "lucide-react";
 import {
   api,
+  ApiError,
   useApi,
   type Envelope,
   type Service,
@@ -96,9 +97,13 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
       `/v1/providers/${w.address}`,
     );
   const settled = jobs.data?.data.filter((j) => j.status === 2) ?? [];
+  const unregistered =
+    registration.error instanceof ApiError &&
+    registration.error.status === 404 &&
+    registration.error.code === "CHAIN_READ_FAILED";
   return (
     <>
-      {registration.error && (
+      {unregistered && (
         <Panel title="Register your provider identity">
           <p style={{ marginBottom: 18 }}>
             Registration binds this public wallet as the provider. You will then
@@ -117,6 +122,9 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
             onSuccess={() => void registration.refetch()}
           />
         </Panel>
+      )}
+      {registration.error && !unregistered && (
+        <ErrorBox error={registration.error} retry={() => void registration.refetch()} />
       )}
       <div className="stats" style={{ marginTop: 24 }}>
         <Stat
