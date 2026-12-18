@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import Fastify from 'fastify';
 import {z} from 'zod';
 import {readFileSync} from 'node:fs';
-import {Horizon,Keypair,Address,TransactionBuilder,scValToNative,type Transaction} from '@stellar/stellar-sdk';
+import {Horizon,Keypair,Address,TransactionBuilder,scValToNative,rpc,type Transaction} from '@stellar/stellar-sdk';
 import {database,chain,deployment,digest,type Database} from './runtime.js';
 import {authRoutes,session,checkOrigin,allowedOrigin,origin} from './auth.js';
 import {Id,Hash,wire,canonicalJson} from '../../../packages/schemas/src/index.js';
@@ -77,6 +77,35 @@ export function createApp(sql:Database=database()){
   app.get('/v1/jobs/:id',async(req)=>{const {id}=params(req);return {...await envelope(await chain.getJob(BigInt(id))),source:'AUTHORITATIVE_RPC'};});
   app.get('/v1/jobs/:id/telemetry',async(req)=>{const {id}=params(req);const [row]=await sql`SELECT provider,stage,tx_hash,updated_at FROM provider_job_telemetry WHERE deployment_id=${deployment.deploymentId} AND job_id=${id}`;return {jobId:id,source:'PROVIDER_REPORTED',stage:row?.stage??null,provider:row?.provider??null,txHash:row?.tx_hash??null,updatedAt:row?.updated_at??null,fresh:!!row&&Date.now()-new Date(row.updated_at).getTime()<90000};});
   app.get('/v1/vaults/:id',async(req)=>{const {id}=params(req);return {...await envelope(await chain.getVault(BigInt(id))),source:'AUTHORITATIVE_RPC'};});
+  app.post('/v1/vaults/:id/policy-probe',async(req,reply)=>{
+    reply.header('Cache-Control','no-store');
+    const {id}=params(req);
+    const owner=await session(sql,req,true);
+    const body=z.object({serviceId:Id,threshold:Id}).strict().parse(req.body);
+    const vault=await chain.getVault(BigInt(id));
+    if(vault.owner!==owner.address)throw Object.assign(new Error('FORBIDDEN'),{statusCode:403});
+    const serviceId=BigInt(body.serviceId),threshold=BigInt(body.threshold);
+    if(vault.allowed.includes(serviceId))throw Object.assign(new Error('SERVICE_IS_ALLOWED'),{statusCode:400});
+    const ledger=await chain.ledger();
+    if(vault.revoked||vault.expires_at<=ledger.timestamp)throw Object.assign(new Error('VAULT_INACTIVE'),{statusCode:409});
+    const service=await chain.getService(serviceId);
+    const quote=await chain.quote(serviceId,threshold);
+    const providerBalance=async()=>{
+      const account=await horizon.loadAccount(service.provider);
+      const balance=account.balances.find((entry:any)=>entry.asset_code==='USDC'&&entry.asset_issuer===ISSUER)?.balance;
+      if(balance===undefined)throw new Error('PROVIDER_USDC_BALANCE_UNAVAILABLE');
+      if(!/^[0-9]+\.[0-9]{7}$/.test(balance))throw new Error('PROVIDER_USDC_BALANCE_INVALID');
+      return (BigInt(balance.replace('.',''))).toString();
+    };
+    const before={vault:wire(vault),accounting:wire(await chain.getAccounting()),counters:wire(await chain.getCounters()),providerUsdcAtomic:await providerBalance()};
+    const tx=await chain.transaction('create_agent_job',{id:BigInt(id),quote:{service_id:quote.service_id,snapshot_version:quote.snapshot_version,root:quote.root,scope_tag:quote.scope_tag,template_id:quote.template_id,threshold:quote.threshold,price:quote.price,valid_until:quote.valid_until}},vault.agent);
+    const simulation=await chain.server.simulateTransaction(tx);
+    const rejection=rpc.Api.isSimulationError(simulation)?simulation.error:'';
+    const after={vault:wire(await chain.getVault(BigInt(id))),accounting:wire(await chain.getAccounting()),counters:wire(await chain.getCounters()),providerUsdcAtomic:await providerBalance()};
+    const unchanged=JSON.stringify(before)===JSON.stringify(after);
+    if(!/Error\(Contract, #16\)/.test(rejection)||!unchanged)throw Object.assign(new Error(!unchanged?'CONCURRENT_CHAIN_STATE_CHANGED':'UNEXPECTED_POLICY_RESULT'),{statusCode:409});
+    return {source:'TESTNET_RPC_SIMULATION',submitted:false,transactionHash:null,vaultId:id,serviceId:body.serviceId,threshold:body.threshold,contractError:'ServiceDenied',contractErrorCode:16,rawRejection:rejection,unchanged,provider:service.provider,before,after,asOfLedger:(await chain.server.getLatestLedger()).sequence};
+  });
   app.get('/v1/providers/:address',async(req)=>{const {address}=addressParams(req);return envelope(await chain.read('get_provider',{address}));});
   app.get('/v1/providers/:address/stats',async(req)=>{const {address}=addressParams(req);
     const [totals]=await sql`SELECT

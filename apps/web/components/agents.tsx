@@ -458,6 +458,10 @@ function VaultControls({ id }: { id: string }) {
             </Link>
             {isOwner ? <WalletGate auth><AgentRunControls vaultId={id} queueBlockReason={v.revoked?'This agent policy is revoked. Create a new vault to queue another run.':Number(v.expires_at)<=Date.now()/1000?'This agent policy has expired. Create a new vault to queue another run.':BigInt(v.gross_reserved_ever)>=BigInt(v.gross_cap)?'This vault has reached its lifetime allocation. Create a new vault to queue another run.':null} /></WalletGate> : <p className="notice" style={{marginTop:16}}>Connect the vault owner wallet to queue and monitor local agent runs.</p>}
           </Panel>
+          <Panel title="Test a denied purchase">
+            <p>Check this vault against a current quote from a service outside its allowlist. The contract runs in Testnet RPC simulation; no signature or payment is submitted.</p>
+            {isOwner ? <WalletGate auth><PolicyProbe vault={v} /></WalletGate> : <p className="notice">Connect the owner wallet to run this read-only policy check.</p>}
+          </Panel>
           <Panel title="Associated queries">
             {jobs.isPending ? (
               <Skeleton rows={1} />
@@ -559,6 +563,33 @@ function VaultControls({ id }: { id: string }) {
       </div>
     </>
   );
+}
+
+type PolicyProbeResult={source:string;submitted:boolean;transactionHash:null;vaultId:string;serviceId:string;threshold:string;contractError:string;contractErrorCode:number;rawRejection:string;unchanged:boolean;provider:string;before:{vault:Vault;providerUsdcAtomic:string};after:{vault:Vault;providerUsdcAtomic:string};asOfLedger:number};
+function PolicyProbe({vault}:{vault:Vault}){
+  const w=useWallet();
+  const services=useApi<Envelope<Service[]>>('/v1/services?active=true&limit=100',30000);
+  const [serviceId,setServiceId]=useState(''),[threshold,setThreshold]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState<unknown>(null),[result,setResult]=useState<PolicyProbeResult|null>(null);
+  const candidates=(services.data?.data.filter(service=>!vault.allowed.includes(service.id)&&service.terms.thresholds.length>0&&!!service.snapshot&&Number(service.snapshot.data.observed_at)+Number(service.terms.max_age)>Date.now()/1000+30)??[]).sort((a,b)=>Number(b.terms.timeout)-Number(a.terms.timeout));
+  const selected=candidates.find(service=>service.id===(serviceId||candidates[0]?.id));
+  const selectedThreshold=selected?.terms.thresholds.includes(threshold)?threshold:selected?.terms.thresholds[0]??'';
+  const inactive=vault.revoked||Number(vault.expires_at)<=Date.now()/1000;
+  async function probe(){
+    if(!selected||!selectedThreshold)return;
+    setBusy(true);setError(null);setResult(null);
+    try{setResult(await api<PolicyProbeResult>(`/v1/vaults/${vault.id}/policy-probe`,{method:'POST',headers:{'x-csrf-token':w.csrf},body:JSON.stringify({serviceId:selected.id,threshold:selectedThreshold})}));}
+    catch(caught){setError(caught);}finally{setBusy(false);}
+  }
+  return <div className="stack" style={{marginTop:18}}>
+    {services.isPending?<Skeleton rows={1}/>:services.error?<ErrorBox error={services.error} retry={()=>void services.refetch()}/>:candidates.length?<>
+      <Field label="Service outside allowlist"><select value={selected?.id??''} onChange={event=>{setServiceId(event.target.value);setThreshold('');setResult(null);}}>{candidates.map(service=><option key={service.id} value={service.id}>#{service.id} · {service.metadata?.title??`Service ${service.id}`}</option>)}</select></Field>
+      <Field label="Published threshold"><select value={selectedThreshold} onChange={event=>{setThreshold(event.target.value);setResult(null);}}>{selected?.terms.thresholds.map(value=><option key={value} value={value}>{value} {selected.metadata?.scope.unit??'units'}</option>)}</select></Field>
+      <Button className="secondary" busy={busy} disabled={inactive} onClick={()=>void probe()}>Simulate denied purchase</Button>
+      {inactive&&<p className="notice" role="status">This policy is revoked or expired. Create an active vault to test its service allowlist.</p>}
+    </>:<p className="notice">No active service with a fresh snapshot outside this vault&apos;s allowlist is available for this test.</p>}
+    {!!error&&<ErrorBox error={error} retry={()=>void probe()}/>}
+    {result&&<div className="notice policy-probe-result" role="status"><strong>Contract rejected: {result.contractError} #{result.contractErrorCode}</strong><p>Testnet RPC simulation at ledger {result.asOfLedger}. No transaction was submitted. Vault accounting and provider USDC balance were {result.unchanged?'unchanged':'changed'} before and after the check.</p><Details rows={[["Service",`#${result.serviceId}`],["Provider USDC",`${money(result.before.providerUsdcAtomic)} → ${money(result.after.providerUsdcAtomic)}`],["Vault available",`${money(result.before.vault.available)} → ${money(result.after.vault.available)}`]]}/></div>}
+  </div>;
 }
 
 type AgentRun={id:string;vault_id:string;state:string;objective:{type:string;errorCode?:string|null};trace:Array<{stage:string;serviceId?:string;threshold?:string;hash?:string;jobId?:string;answer?:boolean|null}>;stop_requested:boolean;created_at:string;updated_at:string};

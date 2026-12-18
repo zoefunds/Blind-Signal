@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {createApp} from '../apps/api/src/app.js';
+import {identity,json} from './testnet-lib.mjs';
+import {deployment,writeChain,ledgerNow,readChain} from './protocol-lib.js';
+
+const label='ui-agent-policy-2026-12-18';
+const owner=identity('buyer'),agent=identity('agent');
+const service=await readChain<any>('get_service',{id:1n});
+const vaultId=await writeChain<bigint>(owner,'create_vault',{owner:owner.publicKey(),params:{agent:agent.publicKey(),allowed:[1n],deposit:0n,per_job_max:service.terms.price,gross_cap:service.terms.price,expires_at:(await ledgerNow())+3600n}},label+'-vault');
+const app=createApp();
+try{
+  const challenge=await app.inject({method:'POST',url:'/v1/auth/challenge',payload:{address:owner.publicKey()}});
+  assert.equal(challenge.statusCode,200,challenge.body);
+  const c=challenge.json() as {nonce:string;message:string};
+  const hash=createHash('sha256').update(Buffer.concat([Buffer.from('Stellar Signed Message:\n'),Buffer.from(c.message)])).digest();
+  const signature=Buffer.from(owner.sign(hash)).toString('base64');
+  const login=await app.inject({method:'POST',url:'/v1/auth/verify',payload:{nonce:c.nonce,signature,address:owner.publicKey(),client:'cli'}});
+  assert.equal(login.statusCode,200,login.body);
+  const token=login.json().token as string;
+  const unauthenticated=await app.inject({method:'POST',url:`/v1/vaults/${vaultId}/policy-probe`,payload:{serviceId:'2',threshold:'100000'}});
+  assert.equal(unauthenticated.statusCode,401);
+  const allowed=await app.inject({method:'POST',url:`/v1/vaults/${vaultId}/policy-probe`,headers:{authorization:`Bearer ${token}`},payload:{serviceId:'1',threshold:String(service.terms.thresholds[0])}});
+  assert.equal(allowed.statusCode,400);
+  assert.equal(allowed.json().error.code,'SERVICE_IS_ALLOWED');
+  const service2=await readChain<any>('get_service',{id:2n});
+  const probe=await app.inject({method:'POST',url:`/v1/vaults/${vaultId}/policy-probe`,headers:{authorization:`Bearer ${token}`},payload:{serviceId:'2',threshold:String(service2.terms.thresholds[0])}});
+  assert.equal(probe.statusCode,200,probe.body);
+  const result=probe.json();
+  assert.equal(result.source,'TESTNET_RPC_SIMULATION');
+  assert.equal(result.submitted,false);
+  assert.equal(result.transactionHash,null);
+  assert.equal(result.contractErrorCode,16);
+  assert.equal(result.unchanged,true);
+  assert.equal(result.before.providerUsdcAtomic,result.after.providerUsdcAtomic);
+  assert.deepEqual(result.before.vault,result.after.vault);
+  const evidence={network:'Stellar Testnet',deploymentId:deployment.deploymentId,vaultId:String(vaultId),vaultCreationHash:JSON.parse(readFileSync(`docs/evidence/${label}-vault-submission.json`,'utf8')).hash,serviceId:'2',threshold:result.threshold,source:result.source,contractError:result.contractError,contractErrorCode:result.contractErrorCode,submitted:result.submitted,transactionHash:result.transactionHash,unchanged:result.unchanged,providerUsdcAtomicBefore:result.before.providerUsdcAtomic,providerUsdcAtomicAfter:result.after.providerUsdcAtomic,vaultAvailableBefore:result.before.vault.available,vaultAvailableAfter:result.after.vault.available,asOfLedger:result.asOfLedger,unauthenticatedStatus:unauthenticated.statusCode,allowedServiceStatus:allowed.statusCode,passed:true};
+  json(`docs/evidence/ui/${label}.json`,evidence);
+  console.log(JSON.stringify(evidence));
+}finally{await app.close();}

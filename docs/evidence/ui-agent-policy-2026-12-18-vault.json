@@ -1,0 +1,10 @@
+{
+  "hash": "3c13ca5d2928755bf5929024cbf325611ed82b0120d0fff9affad378b8ecec39",
+  "label": "ui-agent-policy-2026-12-18-vault",
+  "status": "SUCCESS",
+  "ledger": 6306987,
+  "createdAt": "1797558590",
+  "minResourceFee": "382673",
+  "resultXdr": "AAAAAAAFB0MAAAAAAAAAAQAAAAAAAAAYAAAAAIF15wjl05MZtfDcZ2wcHcyHmhVUdpRfoha+Bq/QbQzHAAAAAA==",
+  "returnValue": "AAAABQAAAAAAAAAM"
+}
