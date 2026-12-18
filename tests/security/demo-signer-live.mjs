@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {scValToNative,TransactionBuilder} from '@stellar/stellar-sdk';
+import {BlindSignalClient} from '../../packages/sdk/src/index.ts';
+import {assertDemoPurchaseIntent} from '../../scripts/demo-signer-guard.mjs';
+import manifest from '../../deployments/testnet.json' with {type:'json'};
+
+const hash='396f893a65d1f69a815b2ad9ec04b2086d27c738e10441626a586d5c6fc78f32';
+const client=new BlindSignalClient(manifest);
+const transaction=await client.server.getTransaction(hash);
+assert.equal(transaction.status,'SUCCESS');
+const xdr=transaction.envelopeXdr.toXDR('base64');
+const parsed=TransactionBuilder.fromXDR(xdr,manifest.networkPassphrase);
+const quote=scValToNative(parsed.operations[0].func.invokeContract.args[1]);
+const job=await client.getJob(56n);
+assert.equal(job.terms.buyer,parsed.source);
+assert.equal(quote.service_id,job.terms.service_id);
+assert.equal(quote.snapshot_version,job.terms.snapshot.data.version);
+assert.deepEqual(quote.root,job.terms.snapshot.data.root);
+assert.deepEqual(quote.scope_tag,job.terms.scope_tag);
+assert.equal(quote.template_id,job.terms.template_id);
+assert.equal(quote.threshold,job.terms.threshold);
+assert.equal(quote.price,job.terms.price);
+assertDemoPurchaseIntent(xdr,{buyer:job.terms.buyer,protocolId:manifest.protocolId,networkPassphrase:manifest.networkPassphrase,quote,abi:client.abi});
+console.log(JSON.stringify({network:'Stellar Testnet',historicalJob:'56',hash,actualFundingEnvelopeAccepted:true,quoteMatchedJobTerms:true,signatures:0,broadcasts:0,passed:true}));

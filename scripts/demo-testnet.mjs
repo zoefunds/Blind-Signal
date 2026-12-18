@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {Address,TransactionBuilder} from '@stellar/stellar-sdk';
+import {Address} from '@stellar/stellar-sdk';
 import {chromium} from '@playwright/test';
 import {BlindSignalClient} from '../packages/sdk/src/index.ts';
 import {identity,nativeToScVal,read,SAC} from './testnet-lib.mjs';
+import {assertDemoPurchaseIntent} from './demo-signer-guard.mjs';
 import manifest from '../deployments/testnet.json' with {type:'json'};
 
 const runId=process.argv[2];
@@ -26,8 +27,11 @@ assert.equal(ready.ready,true);assert.equal(ready.network,'testnet');
 assert.equal(manifest.networkPassphrase,'Test SDF Network ; September 2015');
 assert.equal(manifest.asset.issuer,'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5');
 const buyer=identity('buyer');
+let reviewedQuote;
 const client=new BlindSignalClient(manifest,{publicKey:buyer.publicKey(),networkPassphrase:manifest.networkPassphrase,signTransaction:async xdr=>{
- const tx=TransactionBuilder.fromXDR(xdr,manifest.networkPassphrase);tx.sign(buyer);return tx.toXDR();
+ assert(reviewedQuote,'DEMO_SIGNER_QUOTE_MISSING');
+ const tx=assertDemoPurchaseIntent(xdr,{buyer:buyer.publicKey(),protocolId:manifest.protocolId,networkPassphrase:manifest.networkPassphrase,quote:reviewedQuote,abi:client.abi});
+ tx.sign(buyer);return tx.toXDR();
 }});
 await client.verifyDeployment();
 const service=await client.getService(1n);
@@ -38,6 +42,7 @@ assert.equal(presence.online,true,'Provider self-reported heartbeat must be rece
 const quoteResult=await client.quote(1n,500n);
 assert.equal(quoteResult.price,5_000_000n);
 const {expiresAt:_expiresAt,fee:_fee,payout:_payout,asOfLedger:_asOfLedger,...quote}=quoteResult;
+reviewedQuote=quote;
 async function balance(address){return await read(buyer,SAC,'balance',[nativeToScVal(Address.fromString(address))]);}
 async function balances(){return {buyer:await balance(buyer.publicKey()),provider:await balance(service.provider),treasury:await balance(manifest.treasury),escrow:await balance(manifest.protocolId)};}
 const before=await balances();

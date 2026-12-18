@@ -75,6 +75,8 @@
     "demo:testnet": "node --import=tsx scripts/demo-testnet.mjs",
     "demo:reentry-test": "node tests/security/demo-reentry.mjs",
     "demo:verify": "node --import=tsx scripts/verify-demo-testnet.mjs",
+    "demo:signer-test": "node --import=tsx tests/security/demo-signer-guard.mjs",
+    "demo:signer-live": "node --import=tsx tests/security/demo-signer-live.mjs",
     "api:dev": "tsx apps/api/src/server.ts",
     "dev": "node scripts/run-stack.mjs dev",
     "demo": "node scripts/run-stack.mjs demo",
