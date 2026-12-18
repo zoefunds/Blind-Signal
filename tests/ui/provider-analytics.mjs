@@ -89,16 +89,27 @@ try{
   await expect(page.locator('.chart-col')).toHaveCount(earnings.payoutDays.length);
   await page.getByRole('combobox',{name:/^Service/}).selectOption('7');
   await expect(page.locator('.stat').filter({hasText:'Gross settled'}).locator('strong')).toHaveText(money(scoped.gross_settled_atomic));
+  const periodResponsePromise=page.waitForResponse(response=>response.url().includes(`/providers/${provider.publicKey()}/earnings?`)&&response.url().includes('window=7d')&&response.url().includes('serviceId=7'));
   await page.getByLabel('Creation period').selectOption('7d');
+  const periodResponse=await periodResponsePromise;
+  assert.equal(periodResponse.status(),200);
+  const periodEarnings=(await periodResponse.json()).data;
+  assert.equal(periodEarnings.window,'7d');
+  assert.equal(periodEarnings.serviceId,'7');
   await expect(page.getByLabel('Creation period')).toHaveValue('7d');
   await expect(page.locator('.skeleton-grid')).toHaveCount(0,{timeout:30000});
+  await expect(page.locator('.stat').filter({hasText:'Gross settled'}).locator('strong')).toHaveText(money(periodEarnings.gross_settled_atomic));
+  await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
+  await expect(page.getByText('Wallet ownership verified')).toHaveCount(0,{timeout:10000});
+  const screenshot='docs/evidence/ui/provider-earnings-390-2026-12-18.png';
+  await page.screenshot({path:screenshot,fullPage:true,animations:'disabled'});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
   if(accessibility.violations.length)console.log(JSON.stringify(accessibility.violations.map(item=>({id:item.id,targets:item.nodes.map(node=>node.target)}))));
   assert.deepEqual(accessibility.violations.map(item=>item.id),[]);
   assert.deepEqual(errors,[]);
   assert(!requests.includes('SUBMIT_TRANSACTION'));
-  const evidence={observedAtUtc:new Date().toISOString(),network:'Stellar Testnet',origin,provider:provider.publicKey(),settledJobs:earnings.settled_jobs,refundedJobs:earnings.refunded_jobs,grossSettledAtomic:earnings.gross_settled_atomic,protocolFeeAtomic:earnings.protocol_fee_atomic,netEarnedAtomic:earnings.net_earned_atomic,activeServices:stats.active_services,pendingJobs:stats.pending_jobs,chartDays:earnings.payoutDays,publicDemoProvider:{address:demoProvider,settledJobs:demoStats.data.settled_jobs,grossSettledAtomic:demoStats.data.gross_settled_atomic,netEarnedAtomic:demoStats.data.net_earned_atomic,serviceOne:{settledJobs:demoScoped.settled_jobs,grossAtomic:demoScoped.gross_settled_atomic,feeAtomic:demoScoped.protocol_fee_atomic,netAtomic:demoScoped.net_earned_atomic},independentJobSumMatches:true},independentCurrentJobSumMatches:true,hostedProviderStudioMatchesApi:true,serviceAndPeriodControlsChecked:true,invalidFilterResponses400:true,mobileOverflow:false,wcagAutomatedViolations:0,pageErrors:errors,walletBridge:'ISOLATED_NODE_MESSAGE_SIGNER_NO_TRANSACTION',transactionSigningRequests:0,passed:true};
+  const evidence={observedAtUtc:new Date().toISOString(),network:'Stellar Testnet',origin,provider:provider.publicKey(),settledJobs:earnings.settled_jobs,refundedJobs:earnings.refunded_jobs,grossSettledAtomic:earnings.gross_settled_atomic,protocolFeeAtomic:earnings.protocol_fee_atomic,netEarnedAtomic:earnings.net_earned_atomic,activeServices:stats.active_services,pendingJobs:stats.pending_jobs,chartDays:earnings.payoutDays,publicDemoProvider:{address:demoProvider,settledJobs:demoStats.data.settled_jobs,grossSettledAtomic:demoStats.data.gross_settled_atomic,netEarnedAtomic:demoStats.data.net_earned_atomic,serviceOne:{settledJobs:demoScoped.settled_jobs,grossAtomic:demoScoped.gross_settled_atomic,feeAtomic:demoScoped.protocol_fee_atomic,netAtomic:demoScoped.net_earned_atomic},independentJobSumMatches:true},independentCurrentJobSumMatches:true,hostedProviderStudioMatchesApi:true,serviceAndPeriodControlsChecked:true,invalidFilterResponses400:true,mobileOverflow:false,wcagAutomatedViolations:0,pageErrors:errors,screenshot,walletBridge:'ISOLATED_NODE_MESSAGE_SIGNER_NO_TRANSACTION',transactionSigningRequests:0,passed:true};
   await writeFile(`docs/evidence/ui/provider-analytics-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence));
 }finally{await browser.close();}

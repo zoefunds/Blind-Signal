@@ -1,0 +1,47 @@
+{
+  "observedAtUtc": "2026-12-18T00:53:07.482Z",
+  "network": "Stellar Testnet",
+  "origin": "https://blind-signal.vercel.app",
+  "provider": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+  "settledJobs": "3",
+  "refundedJobs": "0",
+  "grossSettledAtomic": "15000000",
+  "protocolFeeAtomic": "300000",
+  "netEarnedAtomic": "14700000",
+  "activeServices": "0",
+  "pendingJobs": "0",
+  "chartDays": [
+    {
+      "day": "2026-12-16",
+      "payout_atomic": "9800000"
+    },
+    {
+      "day": "2026-12-17",
+      "payout_atomic": "4900000"
+    }
+  ],
+  "publicDemoProvider": {
+    "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+    "settledJobs": "32",
+    "grossSettledAtomic": "160000000",
+    "netEarnedAtomic": "156800000",
+    "serviceOne": {
+      "settledJobs": "28",
+      "grossAtomic": "140000000",
+      "feeAtomic": "2800000",
+      "netAtomic": "137200000"
+    },
+    "independentJobSumMatches": true
+  },
+  "independentCurrentJobSumMatches": true,
+  "hostedProviderStudioMatchesApi": true,
+  "serviceAndPeriodControlsChecked": true,
+  "invalidFilterResponses400": true,
+  "mobileOverflow": false,
+  "wcagAutomatedViolations": 0,
+  "pageErrors": [],
+  "screenshot": "docs/evidence/ui/provider-earnings-390-2026-12-18.png",
+  "walletBridge": "ISOLATED_NODE_MESSAGE_SIGNER_NO_TRANSACTION",
+  "transactionSigningRequests": 0,
+  "passed": true
+}
