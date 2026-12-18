@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "observedAtUtc": "2026-12-18T01:31:19.396Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "runId": "2026-12-18-b",
+  "jobId": "56",
+  "serviceId": "1",
+  "snapshotVersion": "4",
+  "answer": true,
+  "proofDigest": "29ffb740dcf4badad3a175986c5323b013b3cb0eb309fe72d1048a3a28496dc6",
+  "funding": {
+    "hash": "396f893a65d1f69a815b2ad9ec04b2086d27c738e10441626a586d5c6fc78f32",
+    "ledger": 6306698,
+    "closedAtUtc": "2026-12-18T01:25:45Z"
+  },
+  "settlement": {
+    "hash": "9e67aaa3d08d0cca7c19a50909de999d9ed9b0bb5ccd69d184f035616ad28b57",
+    "ledger": 6306700,
+    "closedAtUtc": "2026-12-18T01:25:55Z"
+  },
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "officialAssetEffects": {
+    "buyerDebit": "0.5000000",
+    "protocolEscrowCredit": "0.5000000",
+    "protocolProviderDebit": "0.4900000",
+    "providerCredit": "0.4900000",
+    "protocolTreasuryDebit": "0.0100000",
+    "treasuryCredit": "0.0100000"
+  },
+  "proofVerifiedOnChain": true,
+  "publicBundleVerified": true,
+  "video": {
+    "path": "media/live-testnet-journey-2026-12-18-b.webm",
+    "sha256": "90e711d861182c7cf6eb0ff693f31de8fba79685595df0d951828f39fb89270d",
+    "bytes": 18564313,
+    "durationSeconds": 196.96,
+    "width": 1280,
+    "height": 720,
+    "posterPath": "media/live-testnet-journey-2026-12-18-b-poster.png",
+    "posterSha256": "cab7663a81802ab8f8941dc361854a6e513f817b41ca6d48978f5a324aaf6b16"
+  },
+  "scope": "New purchase signed by a dedicated local SDK Testnet identity; hosted provider generated the real proof and settled. Historical invalid-proof, refund and agent scenes are separately captioned. No installed wallet approval.",
+  "passed": true
+}

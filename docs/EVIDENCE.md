@@ -1,6 +1,6 @@
 # BlindSignal evidence ledger
 
-Observed on 2026-12-16 and updated 2026-12-17. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
+Observed on 2026-12-16 and updated 2026-12-18. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
 
 ## Deployed system
 
@@ -8,6 +8,10 @@ Observed on 2026-12-16 and updated 2026-12-17. This is public Testnet evidence, 
 - Protocol: [`CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS`](https://stellar.expert/explorer/testnet/contract/CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS).
 - Immutable Groth16 verifier: [`CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`](https://stellar.expert/explorer/testnet/contract/CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU).
 - Official Testnet USDC identity, derived SAC, artifact hashes and deployment transactions are in the manifest. The circuit-specific setup is single-operator Testnet-only and has not been audited.
+
+## Fresh continuous video and settlement
+
+The [196.96-second continuous recording](evidence/media/live-testnet-journey-2026-12-18-b.webm) follows new job #56 through a locally SDK-signed buyer purchase, hosted provider proof and confirmed settlement. [Read-only verifier output](evidence/live-testnet-demo-2026-12-18-b.json) checks the video SHA-256, public proof bundle against the deployed verifier, source accounts, contract state and Circle issuer-specific Horizon effects. Funding [396f893…c78f32](https://stellar.expert/explorer/testnet/tx/396f893a65d1f69a815b2ad9ec04b2086d27c738e10441626a586d5c6fc78f32) in ledger 6306698 debited the buyer 0.50 official test USDC and credited protocol escrow. Provider settlement [9e67aaa…ad28b57](https://stellar.expert/explorer/testnet/tx/9e67aaa3d08d0cca7c19a50909de999d9ed9b0bb5ccd69d184f035616ad28b57) in ledger 6306700 credited 0.49 to the provider and 0.01 to treasury. The answer was YES. Historical altered-proof simulation, refund and agent scenes are separately captioned in the video. No installed wallet approval appears in this recording. Recheck without spending using `pnpm demo:verify 2026-12-18-b`.
 
 ## Confirmed core transactions
 

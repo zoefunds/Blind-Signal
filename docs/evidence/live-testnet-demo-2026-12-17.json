@@ -23,7 +23,7 @@
   },
   "poster": {"path": "media/live-testnet-journey-poster-2026-12-17.png", "sha256": "9e894df73777aaafb9e4ef5ebab4f35e37d92598444934011da6b06ec45f6eea"},
   "scope": {
-    "newPurchase": "Dedicated local CLI signer; not installed-wallet approval",
+    "newPurchase": "Dedicated local SDK signer; not installed-wallet approval. One video caption says CLI, but the source calls the SDK directly",
     "newSettlement": "Hosted provider generated a real proof and contract settled official Testnet USDC",
     "invalidProof": "Separate historical altered-proof read-only simulation, explicitly labeled in video",
     "refund": "Separate historical confirmed job #45, explicitly labeled in video",
