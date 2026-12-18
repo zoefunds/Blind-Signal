@@ -117,6 +117,7 @@
     "ui:provider-price-live": "node --import=tsx tests/ui/provider-price-live.mjs",
     "ui:agent-policy-live": "node --import=tsx scripts/test-ui-agent-policy.ts",
     "ui:agent-policy-browser": "node --import=tsx tests/ui/agent-policy-browser.mjs",
+    "ui:agent-vault-owner-live": "node --import=tsx tests/ui/agent-vault-owner-live.mjs",
     "test:transaction-time": "node --import=tsx tests/api/transaction-close-time.mjs",
     "provider:browser-smoke": "tsx scripts/test-browser-provider-settlement.ts",
     "ui:browser-proof-live": "node --import=tsx tests/ui/live-browser-proof.mjs",

@@ -1,0 +1,75 @@
+{
+  "observedAtUtc": "2026-12-18T02:36:55.223Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "12",
+  "owner": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+  "depositAtomic": "5000000",
+  "before": {
+    "buyerAtomic": "200000000",
+    "providerAtomic": "166600000",
+    "protocolAtomic": "20000000",
+    "availableAtomic": "20000000",
+    "pendingAtomic": "0",
+    "jobCount": "56"
+  },
+  "final": {
+    "vaultAvailableAtomic": "0",
+    "vaultPendingAtomic": "0",
+    "revoked": true,
+    "buyerAtomic": "200000000",
+    "providerAtomic": "166600000",
+    "protocolAtomic": "20000000",
+    "accountingAvailableAtomic": "20000000"
+  },
+  "transactions": {
+    "deposit": {
+      "hash": "78c1413a61a47e371363523bce5874860a53f0e9b004cba36892ce1f9127f76d",
+      "ledger": 6307503,
+      "source": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+      "officialUsdcEffects": [
+        {
+          "type": "account_debited",
+          "amount": "0.5000000"
+        },
+        {
+          "type": "contract_credited",
+          "amount": "0.5000000"
+        }
+      ]
+    },
+    "revoke": {
+      "hash": "fb6e0a0873bbdf94477afe61a266e0d32568c48eafb5eee6b8a96bc074b8cb15",
+      "ledger": 6307507,
+      "source": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+      "officialUsdcEffects": []
+    },
+    "withdraw": {
+      "hash": "eab3b9dd095d3380100eac5eb2245da21ed868c8454e6270961df47b2f812688",
+      "ledger": 6307511,
+      "source": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+      "officialUsdcEffects": [
+        {
+          "type": "contract_debited",
+          "amount": "0.5000000"
+        },
+        {
+          "type": "account_credited",
+          "amount": "0.5000000"
+        }
+      ]
+    }
+  },
+  "browser": {
+    "walletBridge": "ISOLATED_NODE_SIGNER_NOT_INSTALLED_VARIAL",
+    "transactionSignatureRequests": 3,
+    "pageErrors": [],
+    "mobileOverflow": false,
+    "invalidWithdrawalBlockedBeforeSigning": true
+  },
+  "screenshot": "docs/evidence/ui/agent-vault-owner-final-390-2026-12-18.png",
+  "scope": "HOSTED_BROWSER_WITH_ISOLATED_NODE_TESTNET_SIGNER_NOT_INSTALLED_VARIAL",
+  "replaySentTransactions": 0,
+  "passed": true
+}
