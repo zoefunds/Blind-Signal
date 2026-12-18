@@ -1,0 +1,40 @@
+{
+  "observedAtUtc": "2026-12-18T01:03:29.302Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "provider": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "buyer": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "jobId": "55",
+  "serviceId": "3",
+  "fundingHash": "e78d25a07534cddb18981f068dc3d5cf415580e607f836526d19af79f0c34dd7",
+  "fundingLedger": 6306421,
+  "refundHash": "663473bd9d4214413e9d31d2477f373ff15e4d663bdd184cf923c5a50e3c3dda",
+  "refundLedger": 6306430,
+  "priceAtomic": "5000000",
+  "buyerBeforeAtomic": "205000000",
+  "buyerAfterRefundAtomic": "205000000",
+  "browser": {
+    "emptyState": true,
+    "foreignProviderDenied": true,
+    "fundedJobVisible": true,
+    "snapshotVersion": "5",
+    "deadlineVisible": true,
+    "providerTelemetryTruthful": true,
+    "localProvingLink": "/jobs/55",
+    "documentOverflow": false
+  },
+  "walletBridge": "ISOLATED_NODE_MESSAGE_SIGNER_NO_TRANSACTION",
+  "pageErrors": [],
+  "transactionSigningRequests": 0,
+  "limits": "Provider inbox used a real funded timeout-service job, then returned escrow to the original buyer. Installed Varial provider approval was not tested.",
+  "passed": true,
+  "horizonOfficialAssetEffects": {
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "buyerDebit": "0.5000000",
+    "contractCredit": "0.5000000",
+    "contractDebit": "0.5000000",
+    "originalBuyerCredit": "0.5000000"
+  },
+  "replayVerifiedAtUtc": "2026-12-18T01:05:35.444Z",
+  "replaySentTransactions": 0
+}
