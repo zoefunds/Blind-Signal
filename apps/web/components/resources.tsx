@@ -284,6 +284,7 @@ function DocContent({ topic }: { topic: string }) {
                 ],
                 ["GET", "/explorer/events", "Paginated confirmed events"],
                 ["GET", "/providers/:address/earnings", "Confirmed provider gross, fee, net and refund counts by service and creation period"],
+                ["GET", "/providers/:address/inbox", "Authenticated, paginated funded jobs and provider-reported proof stage"],
                 ["POST", "/auth/challenge", "One-time SEP-53 wallet challenge"],
                 [
                   "POST",

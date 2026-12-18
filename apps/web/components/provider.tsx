@@ -12,6 +12,8 @@ import {
   type Job,
   money,
   short,
+  time,
+  explorer,
   download,
 } from "@/lib/api";
 import {
@@ -29,7 +31,7 @@ import {
   Stat,
 } from "./ui";
 import { TransactionAction, useWallet, WalletGate } from "./session";
-import { JobsTable, Jobs } from "./jobs";
+import { JobsTable } from "./jobs";
 import { canonicalJson, parseMoney } from "../../../packages/schemas/src/index";
 import manifest from "../../../deployments/testnet.json";
 const bytes = (hex: string) =>
@@ -913,10 +915,69 @@ export function ProviderInbox() {
     <>
       <ProviderNav />
       <WalletGate auth>
-        <Jobs provider />
+        <ProviderOpenJobs />
       </WalletGate>
     </>
   );
+}
+type ProviderInboxItem = {
+  job: Job;
+  report: {
+    source: "PROVIDER_REPORTED";
+    stage: string | null;
+    txHash: string | null;
+    updatedAt: string | null;
+    fresh: boolean;
+  };
+};
+function ProviderOpenJobs() {
+  const w = useWallet(),
+    [cursor, setCursor] = useState(0),
+    q = useApi<Envelope<ProviderInboxItem[]>>(
+      `/v1/providers/${w.address}/inbox?limit=24&cursor=${cursor}`,
+      10000,
+    );
+  return <>
+    <PageTitle
+      eyebrow="Provider workspace · authenticated"
+      title="Proof inbox"
+      description="Funded obligations for this provider wallet. Each job fixes its snapshot, threshold, price and deadline. Private proving runs on your device."
+      action={<Link className="button secondary" href="/docs/provider">Local worker guide <ArrowUpRight size={16} /></Link>}
+    />
+    {q.isPending ? <Skeleton /> : q.error ? <ErrorBox error={q.error} retry={() => void q.refetch()} /> : q.data?.data.length ? (
+      <div className="grid two">
+        {q.data.data.map(({job,report})=>{
+          const expiredEstimate=Number(job.terms.expires_at)*1000<=Date.now();
+          const reportedStage=report.stage?.replaceAll("_"," ").toLowerCase();
+          return <Panel key={job.terms.id} title={`Query #${job.terms.id}`}>
+            <p style={{marginBottom:16}}><Pill tone="warning">Funded · proof required</Pill></p>
+            <Details rows={[
+              ["Service", <Link key="service" href={`/provider/services/${job.terms.service_id}`}>#{job.terms.service_id} ↗</Link>],
+              ["Question", `${job.terms.template_id===1?"Inventory":"Revenue"} ≥ ${job.terms.threshold}`],
+              ["Snapshot", `v${job.terms.snapshot.data.version}`],
+              ["Provider payout", `${money(job.terms.payout)} test USDC`],
+              ["Proof deadline", time(job.terms.expires_at)],
+            ]}/>
+            <p className="index-status">
+              {report.stage ? `${report.fresh?"Provider reports":"Last provider report"}: ${reportedStage}. This does not confirm settlement.` : "No provider proof report is available. On-chain job state remains authoritative."}
+            </p>
+            {report.txHash && <a className="text-link" href={explorer(report.txHash)} target="_blank" rel="noreferrer">Inspect reported transaction ↗</a>}
+            {expiredEstimate && <p className="notice">The browser clock suggests this deadline has passed. Open the job for the authoritative ledger state and refund path.</p>}
+            <Link className="button" style={{marginTop:18}} href={`/jobs/${job.terms.id}`}>
+              {expiredEstimate?"Review job state":"Open job & prove locally"} <ArrowUpRight size={16}/>
+            </Link>
+          </Panel>;
+        })}
+      </div>
+    ) : <Empty title="No funded provider jobs" href="/provider" label="View services">
+      New funded jobs appear here after the index confirms them. Settled and refunded jobs remain available in the public query history.
+    </Empty>}
+    <IndexStatus data={q.data} />
+    <div className="form-actions">
+      {cursor>0 && <Button className="secondary" onClick={()=>setCursor(Math.max(0,cursor-24))}>Previous</Button>}
+      {q.data?.nextCursor!=null && <Button className="secondary" onClick={()=>setCursor(q.data!.nextCursor!)}>Next</Button>}
+    </div>
+  </>;
 }
 export function ProviderDirectory() {
   const q = useApi<Envelope<{ address: string; active: boolean }[]>>(
