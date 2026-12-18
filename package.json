@@ -71,6 +71,7 @@
     "build": "pnpm contracts:build && pnpm web:build",
     "seed:testnet": "tsx scripts/seed-testnet.ts",
     "smoke:testnet": "tsx scripts/smoke-testnet.ts",
+    "smoke:reentry-test": "node tests/security/smoke-reentry.mjs",
     "api:dev": "tsx apps/api/src/server.ts",
     "dev": "node scripts/run-stack.mjs dev",
     "demo": "node scripts/run-stack.mjs demo",

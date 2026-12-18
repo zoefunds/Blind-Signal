@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {groth16} from 'snarkjs';
 import {Address} from '@stellar/stellar-sdk';
@@ -7,11 +7,17 @@ import {identity,json,read,openPrivate,server,build,rpc,nativeToScVal as sc,SAC}
 import {deployment,readChain,writeChain,ledgerNow,call} from './protocol-lib.js';
 import {fieldBytes,encodeProof,hash} from '../packages/zk/encoding.mjs';
 import type {Service,Snapshot,Quote,Job,Vault,Accounting} from '../packages/contracts/src/types.js';
+const activePath='private/active-smoke.json';
+if(existsSync(activePath)){
+  const active=JSON.parse(readFileSync(activePath,'utf8')) as {run:string};
+  throw new Error(`SMOKE_RUN_RECONCILIATION_REQUIRED:${active.run}: inspect recorded submission hashes and Testnet state before another run`);
+}
 const buyer=identity('buyer'),provider=identity('provider'),agent=identity('agent'),deployer=identity('deployer'),treasury=identity('treasury');
 const services=JSON.parse(readFileSync('fixtures/services.json','utf8')) as Array<{key:string,id:string}>;
 const run=randomBytes(5).toString('hex');
 const cases:object[]=[];
-const evidence=(name:string,extra:object={})=>{cases.push({name,status:'PASS',...extra});json(`docs/evidence/smoke-${run}.json`,{run,deploymentId:deployment.deploymentId,cases});console.log('PASS',name);};
+const evidence=(name:string,extra:object={})=>{cases.push({name,status:'PASS',...extra});json(`docs/evidence/smoke-${run}.json`,{run,deploymentId:deployment.deploymentId,cases});json(activePath,{run,deploymentId:deployment.deploymentId,startedAtUtc:startedAt,lastCompleted:name});console.log('PASS',name);};
+const startedAt=new Date().toISOString();
 const invoke=async <T>(signer:typeof buyer,name:string,args:object,step:string)=>writeChain<T>(signer,name,args,`smoke-${run}-${step}`);
 async function balances(){return Object.fromEntries(await Promise.all([['buyer',buyer.publicKey()],['provider',provider.publicKey()],['treasury',treasury.publicKey()],['escrow',deployment.protocolId]].map(async([role,address])=>[role,BigInt(await read(deployer,SAC,'balance',[sc(Address.fromString(address))]))])));}
 async function invariant(){const a=await readChain<Accounting>('get_accounting');const b=await balances();assert.equal(b.escrow,a.available+a.pending);}
@@ -42,6 +48,7 @@ async function proveAndSettle(id:bigint,key:string,expected:boolean,step:string)
   await reject(`${step}-replay`,provider,'settle_job',{id,proof,signals},9);
 }
 const startBalance=await balances();assert(startBalance.buyer>=50_000_000n,'Need at least 5 official testnet USDC for smoke funding');
+writeFileSync(activePath,JSON.stringify({run,deploymentId:deployment.deploymentId,startedAtUtc:startedAt,lastCompleted:null},null,2)+'\n',{mode:0o600,flag:'wx'});
 for(const [key,threshold,expected]of [['inventory',500n,true],['inventory',1000n,false],['revenue',1000000n,true],['revenue',2000000n,false]] as const){
   const q=await quote(key,threshold),step=`${key}-${expected?'yes':'no'}`;const before=await balances();
   const id=await invoke<bigint>(buyer,'create_direct_job',{buyer:buyer.publicKey(),quote:q},`${step}-fund`);const after=await balances();
@@ -66,4 +73,5 @@ const aj=await readChain<Job>('get_job',{id:agentTimeout});while(await ledgerNow
 await invoke(deployer,'refund_job',{id:agentTimeout},'vault-refund');const vault=await readChain<Vault>('get_vault',{id:vaultId});assert.equal(vault.available,15_000_000n);assert.equal(vault.gross_reserved_ever,10_000_000n);assert.equal(vault.pending,0n);evidence('vault-refund-keeps-gross',{vault});
 await invoke(buyer,'withdraw_vault',{id:vaultId,value:vault.available},'withdraw');await invariant();assert.equal((await readChain<Vault>('get_vault',{id:vaultId})).available,0n);evidence('owner-recovery-after-revoke');
 json('docs/evidence/latest-smoke.json',{run,filename:`smoke-${run}.json`,deploymentId:deployment.deploymentId,status:'PASS'});
+unlinkSync(activePath);
 console.log('Real protocol Testnet smoke passed:',run);process.exit(0);
