@@ -614,20 +614,20 @@ export function Demo() {
           </Panel>
         ))}
       </div>
-      <Panel title="Inspect completed acceptance evidence">
-        <p>
-          Previously confirmed live tests include both template outcomes,
-          invalid-proof and replay rejection simulations, actual refunds, and
-          constrained agent settlement.
-        </p>
-        <a
-          className="text-link"
-          href="https://github.com/zoefunds/Blind-Signal/tree/main/docs/evidence"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Read public transaction evidence ↗
-        </a>
+      <Panel title="Inspect the failure boundaries">
+        <p>These recorded Testnet checks are safe to inspect without signing. Both rejections happened during RPC simulation; neither was a failed ledger transaction or a charge.</p>
+        <div className="stack" style={{marginTop:16}}>
+          <div>
+            <h3>Tampered proof</h3>
+            <p>The protocol rejected an altered public signal with contract error #12. The funded job and balances stayed unchanged before a valid proof settled it.</p>
+            <a className="text-link" href="https://github.com/zoefunds/Blind-Signal/blob/main/docs/evidence/smoke-b6e6d34d22.json#L23-L33" target="_blank" rel="noreferrer">Inspect actual simulation evidence ↗</a>
+          </div>
+          <div>
+            <h3>Disallowed agent service</h3>
+            <p>The vault policy rejected an agent quote outside its service allowlist with contract error #16. The same smoke run checked balances before and after.</p>
+            <a className="text-link" href="https://github.com/zoefunds/Blind-Signal/blob/main/docs/evidence/smoke-b6e6d34d22.json#L312-L322" target="_blank" rel="noreferrer">Inspect policy-denial evidence ↗</a>
+          </div>
+        </div>
       </Panel>
     </>
   );
@@ -654,6 +654,10 @@ function DemoReadiness({ walletReady }: { walletReady: boolean }) {
       ]} />
       <Pill tone={providerPathAvailable ? "success" : "warning"}>{providerPathAvailable ? "Provider path currently available" : "Check readiness before funding"}</Pill>
       <p style={{ marginTop: 14, fontSize: 12 }}>If a funded query is not settled, its escrow remains refundable after the on-chain deadline. The timeout scenario intentionally has no automatic proof.</p>
+      {(network.error || service.error || provider.error || network.data?.ready === false || service.data?.data.active === false || (service.data && !fresh) || provider.data?.online === false) &&
+        <div className="notice" style={{marginTop:16}}>
+          <strong>Live path unavailable or degraded.</strong> Inspect dated public Testnet evidence while it recovers: <a className="text-link" href="https://github.com/zoefunds/Blind-Signal/blob/main/docs/evidence/provider-privacy-job-54-2026-12-18.json" target="_blank" rel="noreferrer">verified proof settlement #54, recorded 18 December 2026 ↗</a> and <a className="text-link" href="https://github.com/zoefunds/Blind-Signal/blob/main/docs/evidence/ui/provider-inbox-live-2026-12-18.json" target="_blank" rel="noreferrer">full escrow refund #55, recorded 18 December 2026 ↗</a>. These historical results do not assert that the network is currently ready.
+        </div>}
     </Panel>
   );
 }

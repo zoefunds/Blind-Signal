@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
 import {chromium,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import manifest from '../../deployments/testnet.json' with {type:'json'};
@@ -11,6 +12,13 @@ const page=await context.newPage();
 const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 try{
+  const smoke=JSON.parse(readFileSync('docs/evidence/smoke-b6e6d34d22.json','utf8'));
+  assert(smoke.cases.some(item=>item.name==='inventory-yes-invalid-proof'&&item.kind==='SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION'&&item.error.includes('#12')));
+  assert(smoke.cases.some(item=>item.name==='agent-service-denied'&&item.kind==='SIMULATION_REJECTED_NOT_LEDGER_TRANSACTION'&&item.error.includes('#16')));
+  const settlement=JSON.parse(readFileSync('docs/evidence/provider-privacy-job-54-2026-12-18.json','utf8'));
+  const refund=JSON.parse(readFileSync('docs/evidence/ui/provider-inbox-live-2026-12-18.json','utf8'));
+  assert.equal(settlement.settlement.proofVerifiedOnChain,true);
+  assert.equal(refund.buyerBeforeAtomic,refund.buyerAfterRefundAtomic);
   const readyResponse=await page.request.get(`${origin}/api/readyz`);
   const serviceResponse=await page.request.get(`${origin}/api/v1/services/${manifest.publicDemoServiceIds[0]}`);
   assert.equal(serviceResponse.status(),200);
@@ -31,6 +39,9 @@ try{
   await expect(panel.getByText(providerPathAvailable?'Provider path currently available':'Check readiness before funding')).toBeVisible({timeout:30000});
   await expect(panel.getByText('Connect and verify Stellar Testnet before funding')).toBeVisible();
   await expect(panel.getByText(/self-reported and never guarantees proof or payment/)).toBeVisible();
+  const failure=page.locator('.panel').filter({hasText:'Inspect the failure boundaries'});
+  await expect(failure.getByRole('link',{name:'Inspect actual simulation evidence ↗'})).toHaveAttribute('href',/smoke-b6e6d34d22\.json#L23-L33$/);
+  await expect(failure.getByRole('link',{name:'Inspect policy-denial evidence ↗'})).toHaveAttribute('href',/smoke-b6e6d34d22\.json#L312-L322$/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
   assert.deepEqual(accessibility.violations.map(v=>v.id),[]);
@@ -40,8 +51,11 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(panel.getByText('No recent heartbeat · settlement may be delayed')).toBeVisible({timeout:30000});
   await expect(panel.getByText('Check readiness before funding')).toBeVisible();
+  await expect(panel.getByText('Live path unavailable or degraded.')).toBeVisible();
+  await expect(panel.getByRole('link',{name:/verified proof settlement #54/})).toHaveAttribute('href',/provider-privacy-job-54-2026-12-18\.json$/);
+  await expect(panel.getByRole('link',{name:/full escrow refund #55/})).toHaveAttribute('href',/provider-inbox-live-2026-12-18\.json$/);
   assert.deepEqual(errors,[]);
-  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId:service.id,provider:service.provider,readyz:{httpStatus:readyResponse.status(),ready:ready.ready,indexLagLedgers:ready.indexLagLedgers},service:{active:service.active,snapshotVersion:service.latest,snapshotWithinRegisteredMaxAge:fresh},presence:{online:presence.online,source:presence.source,lastSeen:presence.lastSeen},uiProviderPathAvailable:providerPathAvailable,uiWalletUnconnected:true,mobileAndDesktopOverflow:false,automatedWcagViolations:0,isolatedOfflinePresenceFixturePassed:true,pageErrors:errors,noWalletSignatureOrMoneyAction:true,passed:true};
-  await writeFile('docs/evidence/ui/demo-readiness-2026-12-17.json',JSON.stringify(evidence,null,2)+'\n');
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',serviceId:service.id,provider:service.provider,readyz:{httpStatus:readyResponse.status(),ready:ready.ready,indexLagLedgers:ready.indexLagLedgers},service:{active:service.active,snapshotVersion:service.latest,snapshotWithinRegisteredMaxAge:fresh},presence:{online:presence.online,source:presence.source,lastSeen:presence.lastSeen},uiProviderPathAvailable:providerPathAvailable,uiWalletUnconnected:true,mobileAndDesktopOverflow:false,automatedWcagViolations:0,recordedSimulationLabelsVerified:true,recordedSettlementAndRefundEvidenceVerified:true,isolatedOfflinePresenceFixturePassed:true,historicalFallbackLinksVisible:true,pageErrors:errors,noWalletSignatureOrMoneyAction:true,passed:true};
+  await writeFile('docs/evidence/ui/demo-readiness-2026-12-18.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence));
 }finally{await browser.close();}
