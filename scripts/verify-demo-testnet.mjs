@@ -77,5 +77,6 @@ if(existsSync(evidencePath)){
  assert.equal(prior.funding.hash,evidence.funding.hash);
  assert.equal(prior.settlement.hash,evidence.settlement.hash);
  assert.equal(prior.video.sha256,evidence.video.sha256);
+ if(prior.video.posterSha256)assert.equal(prior.video.posterSha256,evidence.video.posterSha256);
 }else writeFileSync(evidencePath,JSON.stringify(evidence,null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify(evidence));
