@@ -1,8 +1,8 @@
 {
-  "observedAtUtc": "2026-12-18T00:00:43.406Z",
-  "origin": "http://localhost:3000",
+  "observedAtUtc": "2026-12-18T00:02:12.386Z",
+  "origin": "https://blind-signal.vercel.app",
   "network": "Stellar Testnet",
-  "scope": "LOCAL_WEB_AND_API_WITH_ISOLATED_PROVIDER_LOOKUP_RESPONSES",
+  "scope": "HOSTED_FRONTEND_WITH_ISOLATED_PROVIDER_LOOKUP_RESPONSES",
   "checks": [
     "503 provider lookup shows retry without registration action",
     "404 unregistered provider lookup offers registration"

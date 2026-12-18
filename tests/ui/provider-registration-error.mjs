@@ -43,7 +43,7 @@ try {
   await page.getByRole('alert').filter({hasText:'Service temporarily unavailable'}).getByRole('button',{name:'Try again'}).click();
   await expect(page.getByRole('button',{name:'Register provider'})).toBeVisible({timeout:30000});
   assert(!requests.includes('SUBMIT_TRANSACTION'),'read-only check must never sign a transaction');
-  const report={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',scope:'LOCAL_WEB_AND_API_WITH_ISOLATED_PROVIDER_LOOKUP_RESPONSES',checks:['503 provider lookup shows retry without registration action','404 unregistered provider lookup offers registration'],walletBridge:'ISOLATED_MESSAGE_SIGNER',transactionSigningRequests:0,passed:true};
+  const report={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',scope:origin.includes('localhost')?'LOCAL_WEB_AND_API_WITH_ISOLATED_PROVIDER_LOOKUP_RESPONSES':'HOSTED_FRONTEND_WITH_ISOLATED_PROVIDER_LOOKUP_RESPONSES',checks:['503 provider lookup shows retry without registration action','404 unregistered provider lookup offers registration'],walletBridge:'ISOLATED_MESSAGE_SIGNER',transactionSigningRequests:0,passed:true};
   await writeFile('docs/evidence/ui/provider-registration-error-2026-12-18.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));
 } finally {
