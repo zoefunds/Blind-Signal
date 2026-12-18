@@ -1,0 +1,22 @@
+{
+  "observedAtUtc": "2026-12-18T00:23:08.675Z",
+  "origin": "https://blind-signal.vercel.app",
+  "method": "headless Chromium screenshots of the actual Vercel production alias; no response interception",
+  "captures": [
+    {
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "pageErrors": [],
+      "path": "docs/evidence/ui/judge-home-1440.png"
+    },
+    {
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "pageErrors": [],
+      "path": "docs/evidence/ui/judge-home-390.png"
+    }
+  ],
+  "passed": true
+}

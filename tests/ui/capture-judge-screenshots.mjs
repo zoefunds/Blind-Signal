@@ -22,5 +22,5 @@ try{
  }
 }finally{await browser.close();}
 const evidence={observedAtUtc:new Date().toISOString(),origin,method:'headless Chromium screenshots of the actual Vercel production alias; no response interception',captures,passed:true};
-writeFileSync('docs/evidence/ui/judge-screenshots-2026-12-17.json',JSON.stringify(evidence,null,2)+'\n');
+writeFileSync(`docs/evidence/ui/judge-screenshots-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(evidence,null,2)+'\n');
 console.log(JSON.stringify(evidence));
