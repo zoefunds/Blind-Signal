@@ -603,7 +603,7 @@ export function Demo() {
         description="These actions use real Stellar Testnet contracts and official test USDC. Nothing on this page simulates a transaction."
       />
       <Panel title="Watch a verified Testnet journey">
-        <div className="panel-heading" style={{ marginBottom: 16 }}>
+        <div className="panel-heading" style={{ marginBottom: 16, flexWrap: "wrap" }}>
           <Pill tone="proof">2:56 · job #57</Pill>
           <Pill tone="success">Proof and payment confirmed</Pill>
         </div>

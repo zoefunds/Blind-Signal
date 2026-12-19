@@ -1,0 +1,28 @@
+{
+  "observedAtUtc": "2026-12-19T23:31:02Z",
+  "frontendOrigin": "https://blind-signal.vercel.app",
+  "frontendDeploymentId": "dpl_6yoNeWrJjWcdbs6f5DjaTwt7Me3p",
+  "trigger": "The first full UI run found four pixels of horizontal overflow on /demo at 320px from two nonwrapping status pills. The frontend was corrected and redeployed before the passing runs below.",
+  "commands": [
+    {
+      "command": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+      "exitCode": 0,
+      "observed": "33 standard route/viewport checks, 25 routes at each of 320px and 3440px, public proof verification, landing outcome and interaction checks, nine isolated wallet guards, pending hash and trustline recovery, provider heartbeat and failure states passed. The extreme-width run reported zero failures."
+    },
+    {
+      "command": "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y",
+      "exitCode": 0,
+      "observed": "25 routes, zero automated WCAG A/AA violations and five passing keyboard checks."
+    },
+    {
+      "command": "pnpm typecheck, pnpm web:build, pnpm lint (separate local invocations)",
+      "exitCode": 0,
+      "observed": "Root/web TypeScript, pinned browser artifacts, production Next.js build and lint passed."
+    }
+  ],
+  "walletAndRpcFixtureScope": "Wallet, pending state, trustline and provider error cases used explicitly isolated browser/RPC responses. The actual public proof and settled/refunded landing outcomes used indexed Testnet data.",
+  "financialTransactionsSubmitted": 0,
+  "installedVarialUsed": false,
+  "githubHostedCiRan": false,
+  "passed": true
+}
