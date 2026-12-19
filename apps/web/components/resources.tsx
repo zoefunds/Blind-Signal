@@ -600,6 +600,44 @@ export function Demo() {
         title="Follow the proof. Follow the payment."
         description="These actions use real Stellar Testnet contracts and official test USDC. Nothing on this page simulates a transaction."
       />
+      <Panel title="Watch a verified Testnet journey">
+        <div className="panel-heading" style={{ marginBottom: 16 }}>
+          <Pill tone="proof">2:56 · job #57</Pill>
+          <Pill tone="success">Proof and payment confirmed</Pill>
+        </div>
+        <video
+          aria-label="BlindSignal job 57 Testnet purchase, proof, settlement, and receipt walkthrough"
+          controls
+          playsInline
+          preload="metadata"
+          poster="/media/live-testnet-journey-2026-12-18-c-poster.png"
+          style={{ display: "block", width: "100%", borderRadius: 16, background: "#10251d" }}
+        >
+          <source src="/media/live-testnet-journey-2026-12-18-c.webm" type="video/webm" />
+          Your browser cannot play this WebM recording.
+        </video>
+        <p style={{ margin: "16px 0" }}>
+          A dedicated local Testnet SDK signer funded 0.50 official test USDC.
+          The provider generated a real proof and the contract released 0.49
+          to the provider and 0.01 to treasury. The continuous recording was
+          uniformly sped up by 1.16× to fit three minutes. Historical rejection,
+          refund, and agent scenes are labeled; this video does not show an
+          installed wallet approval.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <Link className="button secondary" href="/receipts/57">
+            Verify job #57 receipt <ArrowUpRight size={15} />
+          </Link>
+          <a
+            className="button secondary"
+            href="/media/live-testnet-demo-2026-12-18-c.json"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Inspect transaction evidence <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </Panel>
       <DemoReadiness walletReady={!!w.address && w.network === manifest.networkPassphrase} />
       <div className="stack">
         {steps.map(([n, title, desc, href, label]) => (

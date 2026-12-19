@@ -1,0 +1,37 @@
+{
+  "observedAtUtc": "2026-12-19T23:08:04.244Z",
+  "origin": "https://blind-signal.vercel.app",
+  "jobId": "57",
+  "viewports": [
+    {
+      "width": 390,
+      "httpStatus": 200,
+      "metadata": {
+        "durationSeconds": 175.933,
+        "width": 1280,
+        "height": 720
+      },
+      "playedSeconds": 0.9091,
+      "noOverflow": true,
+      "automatedA11yViolations": 0
+    },
+    {
+      "width": 1440,
+      "httpStatus": 200,
+      "metadata": {
+        "durationSeconds": 175.933,
+        "width": 1280,
+        "height": 720
+      },
+      "playedSeconds": 0.9241,
+      "noOverflow": true,
+      "automatedA11yViolations": 0
+    }
+  ],
+  "receiptHttpStatus": 200,
+  "evidenceHttpStatus": 200,
+  "pageErrors": [],
+  "screenshot": "docs/evidence/ui/demo-video-390-2026-12-18.png",
+  "scope": "Hosted Vercel media playback and links. No wallet signing or transaction sent.",
+  "passed": true
+}

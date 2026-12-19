@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "observedAtUtc": "2026-12-18T04:08:31.526Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "runId": "2026-12-18-c",
+  "jobId": "57",
+  "serviceId": "1",
+  "snapshotVersion": "5",
+  "answer": true,
+  "proofDigest": "8944fb5bda04c68dfd29d76a09f9b3cec6f7ded4d3e6abd67ed8f62316f4f59b",
+  "funding": {
+    "hash": "5ea550aacf595b8d7c22caf629d308760d0eafa288053594d9f6e8c38c7b1623",
+    "ledger": 6308387,
+    "closedAtUtc": "2026-12-18T03:46:30Z"
+  },
+  "settlement": {
+    "hash": "b784c55219718d2cc78744b3c45bbe9c7a39e88c7377eae7a3a96d2cc4457f2c",
+    "ledger": 6308390,
+    "closedAtUtc": "2026-12-18T03:46:45Z"
+  },
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "officialAssetEffects": {
+    "buyerDebit": "0.5000000",
+    "protocolEscrowCredit": "0.5000000",
+    "protocolProviderDebit": "0.4900000",
+    "providerCredit": "0.4900000",
+    "protocolTreasuryDebit": "0.0100000",
+    "treasuryCredit": "0.0100000"
+  },
+  "proofVerifiedOnChain": true,
+  "publicBundleVerified": true,
+  "video": {
+    "path": "media/live-testnet-journey-2026-12-18-c.webm",
+    "sha256": "f644e85a95768c766cdf753fe9b73cd5c244e61b5dbaec781a844ac0c81b7417",
+    "bytes": 4006282,
+    "durationSeconds": 175.933,
+    "width": 1280,
+    "height": 720,
+    "posterPath": "media/live-testnet-journey-2026-12-18-c-poster.png",
+    "posterSha256": "54b91bddb63cde3c9f5cd400042bada84a8efe8630e628dbd78a534eb68bc63b"
+  },
+  "videoProcessing": {
+    "sourceRecordingDurationSeconds": 204.56,
+    "sourceRecordingSha256": "2ff3fbb0ce54fd0d9fffe8de8244cdc70971cc856fc1f9490d905cc00ad68314",
+    "sourceRecordingRetainedLocally": true,
+    "edit": "Uniform 0.86x presentation time from the single continuous recording; no cuts or scene replacement",
+    "tool": "imageio-ffmpeg 0.6.0 bundled FFmpeg 7.1",
+    "fullOutputDecodePassed": true
+  },
+  "scope": "New purchase signed by a dedicated local SDK Testnet identity; hosted provider generated the real proof and settled. Historical invalid-proof, refund and agent scenes are separately captioned. No installed wallet approval.",
+  "passed": true
+}
