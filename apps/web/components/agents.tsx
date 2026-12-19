@@ -315,8 +315,8 @@ function VaultForm() {
             still settle or refund.
           </p>
         </Panel>
-        {review && (
-          <Panel title="Ready for wallet review">
+        <Panel title={review ? "Ready for wallet review" : "Wallet action"}>
+          {review ? (
             <Details
               rows={[
                 ["Agent", short(agent)],
@@ -327,17 +327,20 @@ function VaultForm() {
                 ["Expiry", new Date(expiry).toLocaleString()],
               ]}
             />
-            <TransactionAction
-              label="Create & fund vault"
-              method="create_vault"
-              args={args}
-              description={`Deposit ${deposit} test USDC into a new vault with the reviewed immutable agent policy. Test assets have no monetary value.`}
-              onSuccess={(id) =>
-                router.push(id != null ? `/agents/${String(id)}` : "/agents")
-              }
-            />
-          </Panel>
-        )}
+          ) : (
+            <p>Review the policy above to enable signing. A saved signed transaction can be resumed here after reload.</p>
+          )}
+          <TransactionAction
+            label="Create & fund vault"
+            method="create_vault"
+            args={args}
+            disabled={!review}
+            description={`Deposit ${deposit} test USDC into a new vault with the reviewed immutable agent policy. Test assets have no monetary value.`}
+            onSuccess={(id) =>
+              router.push(id != null ? `/agents/${String(id)}` : "/agents")
+            }
+          />
+        </Panel>
       </div>
     </div>
   );

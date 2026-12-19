@@ -1,0 +1,17 @@
+{
+  "observedAtUtc": "2026-12-19T23:51:31.491Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "scope": "HOSTED_VAULT_REVIEW_WITH_ISOLATED_OWNER_SIGNER_AND_BLOCKED_SEND",
+  "signedVaultResumableAfterReload": true,
+  "depositAtomic": "20000000",
+  "perJobCapAtomic": "5000000",
+  "grossCapAtomic": "50000000",
+  "approvedServicesAndExpiryVisible": true,
+  "transactionSigningRequests": 1,
+  "sendAttempts": 0,
+  "transactionsSubmitted": 0,
+  "noMobileOverflow": true,
+  "pageErrors": [],
+  "passed": true
+}

@@ -116,6 +116,8 @@
     "ui:provider-live": "node --import=tsx tests/ui/live-provider-bridge.mjs",
     "ui:provider-price-live": "node --import=tsx tests/ui/provider-price-live.mjs",
     "ui:provider-form-validation": "node tests/ui/provider-form-validation.mjs",
+    "ui:transaction-review-terms": "node tests/ui/transaction-review-terms.mjs",
+    "ui:vault-signed-reload": "node tests/ui/vault-signed-reload.mjs",
     "ui:agent-policy-live": "node --import=tsx scripts/test-ui-agent-policy.ts",
     "ui:agent-policy-browser": "node --import=tsx tests/ui/agent-policy-browser.mjs",
     "ui:agent-vault-owner-live": "node --import=tsx tests/ui/agent-vault-owner-live.mjs",

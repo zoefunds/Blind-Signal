@@ -8,12 +8,65 @@ import {
   type ReactNode,
 } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api, short, explorer } from "@/lib/api";
+import { api, short, explorer, money } from "@/lib/api";
 import { Button, ErrorBox, Modal, Details } from "./ui";
 import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 import { classifyTransactionError } from "@/lib/transaction-state";
 const NETWORK = "Test SDF Network ; September 2015";
+type ReviewRow = [string, string];
+function asRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
+}
+function publicReviewRows(method: Mutation, value: unknown): ReviewRow[] {
+  const args = asRecord(value), params = asRecord(args.params), quote = asRecord(args.quote);
+  const rows: ReviewRow[] = [];
+  if (typeof args.id === "bigint") rows.push([method === "create_agent_job" ? "Vault" : "Target ID", args.id.toString()]);
+  if (typeof quote.service_id === "bigint") rows.push(["Service", quote.service_id.toString()]);
+  if (typeof quote.threshold === "bigint") rows.push(["Threshold", quote.threshold.toString()]);
+  if (typeof quote.snapshot_version === "bigint") rows.push(["Snapshot", `v${quote.snapshot_version}`]);
+  const amount = method === "create_direct_job" || method === "create_agent_job"
+    ? quote.price : method === "create_vault" ? params.deposit
+      : method === "create_service" ? params.price
+        : method === "update_service_price" ? args.price
+          : method === "deposit_vault" || method === "withdraw_vault" ? args.value : undefined;
+  if (["create_direct_job", "create_agent_job", "create_vault", "create_service", "update_service_price", "deposit_vault", "withdraw_vault"].includes(method) &&
+      (typeof amount !== "bigint" || amount <= 0n))
+    throw new Error("REVIEW_AMOUNT_INVALID");
+  if (typeof amount === "bigint") rows.push([
+    method === "create_direct_job" || method === "create_agent_job" ? "Escrow" :
+      method === "update_service_price" || method === "create_service" ? "Future price" :
+        method === "withdraw_vault" ? "Withdrawal" : "Deposit",
+    `${money(amount)} test USDC`,
+  ]);
+  if (method === "create_vault") {
+    if (typeof params.agent === "string") rows.push(["Agent", params.agent]);
+    if (Array.isArray(params.allowed) && params.allowed.every(id => typeof id === "bigint"))
+      rows.push(["Approved services", params.allowed.map(id => id.toString()).join(", ")]);
+    if (typeof params.per_job_max === "bigint") rows.push(["Per-query cap", `${money(params.per_job_max)} test USDC`]);
+    if (typeof params.gross_cap === "bigint") rows.push(["Lifetime gross cap", `${money(params.gross_cap)} test USDC`]);
+    if (typeof params.expires_at === "bigint") rows.push(["Policy expiry", new Date(Number(params.expires_at) * 1000).toISOString()]);
+  }
+  if (method === "create_service") {
+    if (Array.isArray(params.thresholds) && params.thresholds.every(tier => typeof tier === "bigint"))
+      rows.push(["Threshold tiers", params.thresholds.map(tier => tier.toString()).join(", ")]);
+    if (typeof params.timeout === "bigint") rows.push(["Proof timeout", `${params.timeout} seconds`]);
+    if (typeof params.max_age === "bigint") rows.push(["Maximum snapshot age", `${params.max_age} seconds`]);
+  }
+  if (method === "set_service_active" && typeof args.active === "boolean")
+    rows.push(["New availability", args.active ? "Active" : "Inactive"]);
+  return rows;
+}
+function signedArgs(method: Mutation, values: unknown[]): Record<string, unknown> {
+  const [first, second] = values;
+  if (method === "create_direct_job") return { quote: second };
+  if (method === "create_agent_job") return { id: first, quote: second };
+  if (method === "create_vault" || method === "create_service") return { params: second };
+  if (method === "deposit_vault" || method === "withdraw_vault") return { id: first, value: second };
+  if (method === "update_service_price") return { id: first, price: second };
+  if (method === "set_service_active") return { id: first, active: second };
+  return { id: first };
+}
 function savedTransaction(raw: string | null): { hash: string; scope: string | null; signedXdr: string | null; stage: "SIGNED" | "PENDING" } | null {
   if (!raw) return null;
   try {
@@ -364,24 +417,52 @@ export function TransactionAction({
     [savedScope, setSavedScope] = useState<string | null>(null),
     [canRetry, setCanRetry] = useState(false),
     [status, setStatus] = useState(""),
-    [intent, setIntent] = useState<object | null>(null);
+    [intent, setIntent] = useState<object | null>(null),
+    [reviewRows, setReviewRows] = useState<ReviewRow[]>([]),
+    [signedVerified, setSignedVerified] = useState(false);
   const key = `bs-pending:${manifest.deploymentId}:${wallet.address}:${method}`;
   const ownsPending = savedScope === scope;
   useEffect(() => {
+    let active = true;
     const prior = savedTransaction(localStorage.getItem(key));
+    setError(null);
+    setReviewRows([]);
+    setSignedVerified(false);
+    setFee("");
     if (prior) {
       setHash(prior.hash);
       setSavedScope(prior.scope);
       setStatus(prior.stage);
       setCanRetry(false);
+      if (prior.signedXdr) void (async () => {
+        try {
+          const { Address, TransactionBuilder, scValToNative } = await import("@stellar/stellar-sdk");
+          const signed = TransactionBuilder.fromXDR(prior.signedXdr!, NETWORK) as import("@stellar/stellar-sdk").Transaction;
+          const signedHash = Array.from(signed.hash(), byte => byte.toString(16).padStart(2, "0")).join("");
+          const op = signed.operations[0];
+          if (signedHash !== prior.hash || signed.source !== wallet.address || signed.signatures.length === 0 ||
+              signed.operations.length !== 1 || op.type !== "invokeHostFunction" || op.func.type !== "hostFunctionTypeInvokeContract" ||
+              Address.fromScAddress(op.func.invokeContract.contractAddress).toString() !== manifest.protocolId ||
+              op.func.invokeContract.functionName.toString() !== method)
+            throw new Error("SAVED_TRANSACTION_MISMATCH");
+          const rows = publicReviewRows(method, signedArgs(method, op.func.invokeContract.args.map(scValToNative)));
+          if (active) {
+            setReviewRows(rows);
+            setFee((Number(signed.fee) / 1e7).toFixed(7));
+            setSignedVerified(true);
+          }
+        } catch {
+          if (active) setError(new Error("The saved signed transaction could not be validated for this wallet and action. It will not be submitted."));
+        }
+      })();
     } else {
       setHash("");
       setSavedScope(null);
       setStatus("");
       setIntent(null);
-      setFee("");
       setCanRetry(false);
     }
+    return () => { active = false; };
   }, [key]);
   async function review() {
     if (!wallet.address) {
@@ -389,10 +470,10 @@ export function TransactionAction({
       return;
     }
     setOpen(true);
-    setError(null);
     setBusy(true);
     try {
       if (hash && (status === "PENDING" || status === "SIGNED")) return;
+      setError(null);
       if (status === "FAILED") setHash("");
       const signer = await wallet.signer();
       const value = await args();
@@ -402,6 +483,7 @@ export function TransactionAction({
       const prepared = await c.buildMutation(method, value, signer.publicKey);
       setFee((Number(prepared.transaction.fee) / 1e7).toFixed(7));
       setIntent(value);
+      setReviewRows(publicReviewRows(method, value));
       setStatus("REVIEW");
     } catch (e) {
       setError(e);
@@ -422,6 +504,7 @@ export function TransactionAction({
         localStorage.setItem(key, JSON.stringify({ hash: signedHash, scope, signedXdr, stage: "SIGNED" }));
         setHash(signedHash);
         setSavedScope(scope);
+        setSignedVerified(true);
       });
       setStatus("SIGNED");
       setCanRetry(false);
@@ -587,7 +670,9 @@ export function TransactionAction({
         open={open}
         onOpenChange={setOpen}
         title={status === "SUCCESS" ? "Confirmed on Testnet" : label}
-        description={description}
+        description={hash && (status === "SIGNED" || status === "PENDING")
+          ? "This is a saved signed transaction. Review its validated public terms below; current service or form values may differ. A purchase is checked again against live terms before submission."
+          : description}
       >
         <p className="notice">
           STELLAR TESTNET · Test assets have no monetary value.
@@ -597,12 +682,13 @@ export function TransactionAction({
           rows={[
             ["Signer", short(wallet.address)],
             [
-              "Network fee estimate",
-              fee ? `${fee} XLM` : "Preparing simulation…",
+              status === "SIGNED" || status === "PENDING" ? "Signed network fee" : "Network fee estimate",
+              fee ? `${fee} XLM` : status === "SIGNED" || status === "PENDING" ? "Unavailable until signed XDR validates" : "Preparing simulation…",
             ],
             ["Deployment", short(manifest.deploymentId)],
             ["Contract", manifest.protocolId],
             ["Action", method],
+            ...reviewRows,
           ]}
         />
         {hash && (
@@ -618,7 +704,7 @@ export function TransactionAction({
         {status === "SIGNED" ? (
           <>
             <p className="notice" role="status">Your wallet returned a signature. No transaction has been submitted by BlindSignal. Review the amount, signer and contract above, then submit explicitly. A wallet can return a signature even if its prompt closes unexpectedly.</p>
-            <Button busy={busy} disabled={!ownsPending} onClick={() => void rebroadcast()}>
+            <Button busy={busy} disabled={!ownsPending || !signedVerified} onClick={() => void rebroadcast()}>
               Submit signed transaction on Testnet
             </Button>
             <Button className="secondary" disabled={busy} onClick={() => void discardSigned()}>Check if safe to discard</Button>

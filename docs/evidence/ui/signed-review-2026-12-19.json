@@ -1,0 +1,29 @@
+{
+  "observedAtUtc": "2026-12-19T23:52:13Z",
+  "origin": "https://blind-signal.vercel.app",
+  "deploymentId": "dpl_45bAS4b2w3hJKKTHmi1qzuyVZJvW",
+  "network": "Stellar Testnet",
+  "test": "WEB_ORIGIN=https://blind-signal.vercel.app node tests/ui/signed-submit-gate.mjs",
+  "walletBridge": "ISOLATED_NODE_HELD_BUYER_SIGNER_NOT_INSTALLED_VARIAL",
+  "sendBoundary": "Browser intercepted and aborted the one sendTransaction attempt after the separate site Submit click",
+  "checks": [
+    "Actual 0.50 test USDC escrow shown in the prepared purchase review",
+    "Saved signed XDR reloaded and the same 0.50 escrow shown from its decoded public terms",
+    "Saved review used neutral historical terms copy and a signed network fee decoded from XDR",
+    "No sendTransaction before the separate Submit click",
+    "Wallet network switch after signing blocked submission",
+    "Saved signed XDR for a different operation disabled Submit and displayed a validation warning",
+    "An unexpired signature could not be discarded; an expired different-operation signature was cleared only after hash and account-sequence checks"
+  ],
+  "transactionSigningRequests": 1,
+  "interceptedSendAttempts": 1,
+  "transactionsBroadcast": 0,
+  "newTestnetJobs": 0,
+  "adjacentGuards": [
+    "Hosted nine-case isolated wallet guard suite passed, including wrong networks, insufficient official USDC, rejection and account switches",
+    "Hosted seven-case isolated pending-hash recovery suite passed",
+    "Hosted isolated trustline signed-submit gate passed with Horizon POST intercepted"
+  ],
+  "limitations": "The test does not establish installed Varial prompt behavior or explain job #52's historical signature. No financial acceptance status changes.",
+  "passed": true
+}

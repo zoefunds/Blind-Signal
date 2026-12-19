@@ -51,6 +51,7 @@ try{
  await page.getByRole('button',{name:'Review & purchase'}).click();
  const dialog=page.getByRole('dialog',{name:'Review & purchase'});
  await expect(dialog.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});
+ await expect(dialog.locator('.details div').filter({has:page.getByText('Escrow',{exact:true})}).locator('dd')).toHaveText('0.5 test USDC');
  await dialog.getByRole('button',{name:'Review in wallet & sign'}).click();
  await expect(dialog.getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeVisible({timeout:45000});
  assert.equal(signingRequests,1);
@@ -65,7 +66,10 @@ try{
  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
  await page.getByRole('button',{name:'Review signed transaction'}).click();
  const restored=page.getByRole('dialog',{name:'Review & purchase'});
- await expect(restored.getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeVisible();
+ await expect(restored.getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeEnabled();
+ await expect(restored).toContainText('current service or form values may differ');
+ await expect(restored.locator('.details div').filter({has:page.getByText('Escrow',{exact:true})}).locator('dd')).toHaveText('0.5 test USDC');
+ await expect(restored.locator('.details div').filter({has:page.getByText('Signed network fee',{exact:true})}).locator('dd')).toContainText('XLM');
  walletNetwork='Public Global Stellar Network ; September 2015';
  await restored.getByRole('button',{name:'Submit signed transaction on Testnet'}).click();
  await expect(restored).toContainText('Select Stellar Testnet');
@@ -95,12 +99,14 @@ try{
  await page.getByRole('button',{name:'1,000 units',exact:true}).click();
  await page.getByRole('button',{name:'Review signed transaction'}).click();
  const expiredDialog=page.getByRole('dialog',{name:'Review & purchase'});
+ await expect(expiredDialog.getByRole('button',{name:'Submit signed transaction on Testnet'})).toBeDisabled();
+ await expect(expiredDialog).toContainText('could not be validated for this wallet and action');
  await expiredDialog.getByRole('button',{name:'Check if safe to discard'}).click();
  await expect(expiredDialog).toBeHidden().catch(async error=>{console.error('safe-discard-error',await expiredDialog.locator('[role="alert"]').allTextContents());throw error;});
  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
  assert.equal(sendRequests,1,'safe expiry release must not broadcast');
  const secondResponse=await fetch(`${manifest.rpcUrl}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash:signedHash}})});
  assert.equal((await secondResponse.json()).result.status,'NOT_FOUND');
- console.log(JSON.stringify({origin,mode:'isolated Node-held signer; sendTransaction blocked by browser route',signingRequests,sendRequests,stagedAfterReload:true,wrongNetworkAfterSigningBlocked:true,earlyDiscardBlocked:true,expiredHashAndSequenceCheckedBeforeRelease:true,explicitSubmitAttempted:true,unbroadcastHash:signedHash,rpcStatus:'NOT_FOUND',passed:true}));
+ console.log(JSON.stringify({origin,mode:'isolated Node-held signer; sendTransaction blocked by browser route',signingRequests,sendRequests,stagedAfterReload:true,signedEscrowVisibleAfterReload:true,wrongMethodSignedXdrDisabled:true,wrongNetworkAfterSigningBlocked:true,earlyDiscardBlocked:true,expiredHashAndSequenceCheckedBeforeRelease:true,explicitSubmitAttempted:true,unbroadcastHash:signedHash,rpcStatus:'NOT_FOUND',passed:true}));
  await context.close();
 }finally{await browser.close();}

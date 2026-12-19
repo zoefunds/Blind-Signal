@@ -1,0 +1,15 @@
+{
+  "observedAtUtc": "2026-12-19T23:51:51.373Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "scope": "HOSTED_PROVIDER_PRICE_REVIEW_WITH_ISOLATED_NODE_SIGNER_AND_INTERCEPTED_RPC_SEND",
+  "serviceId": "7",
+  "reviewedFuturePriceAtomic": "5000001",
+  "signedFuturePriceRemainedAfterReload": true,
+  "transactionSigningRequests": 1,
+  "sendAttempts": 0,
+  "transactionsSubmitted": 0,
+  "noMobileOverflow": true,
+  "pageErrors": [],
+  "passed": true
+}
