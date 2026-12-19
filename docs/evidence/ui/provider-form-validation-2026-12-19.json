@@ -1,0 +1,17 @@
+{
+  "observedAtUtc": "2026-12-19T23:17:36.788Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "scope": "HOSTED_PROVIDER_FORM_WITH_ISOLATED_MESSAGE_SIGNER",
+  "checks": [
+    "duplicate 16-slot labels blocked at first step",
+    "eight-decimal USDC price blocked at policy step",
+    "duplicate tiers blocked at policy step",
+    "valid terms reach immutable review"
+  ],
+  "metadataPosts": 0,
+  "transactionSigningRequests": 0,
+  "noMobileOverflow": true,
+  "pageErrors": [],
+  "passed": true
+}

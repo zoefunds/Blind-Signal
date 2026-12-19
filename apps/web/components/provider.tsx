@@ -346,7 +346,7 @@ function ServiceForm() {
     [timeout, setTimeoutValue] = useState("600"),
     [maxAge, setMaxAge] = useState("86400"),
     [error, setError] = useState<unknown>(null);
-  async function createArgs() {
+  function validateScope() {
     const names = slots.split("\n").map((s) => s.trim());
     if (
       names.length !== 16 ||
@@ -356,6 +356,9 @@ function ServiceForm() {
       throw new Error("Use exactly 16 unique slot labels, one per line.");
     if (!scopeName.trim())
       throw new Error("Enter an explicit SKU or revenue period.");
+    return names;
+  }
+  function validatePolicy() {
     const thresholds = tiers.split(",").map((s) => {
       if (!/^[1-9][0-9]*$/.test(s.trim()))
         throw new Error("Thresholds must be positive integer values.");
@@ -384,6 +387,17 @@ function ServiceForm() {
       );
     if (title.trim().length < 3)
       throw new Error("Enter a title with at least three characters.");
+    let priceAtomic: bigint;
+    try {
+      priceAtomic = parseMoney(price);
+    } catch {
+      throw new Error("Enter a positive test USDC price with at most seven decimal places.");
+    }
+    return { thresholds, priceAtomic };
+  }
+  async function createArgs() {
+    const names = validateScope();
+    const { thresholds, priceAtomic } = validatePolicy();
     const scope = {
       version: 1,
       template: Number(template),
@@ -417,7 +431,7 @@ function ServiceForm() {
         scope_hash: bytes(scopeHash),
         metadata_hash: bytes(saved.hash),
         thresholds,
-        price: parseMoney(price),
+        price: priceAtomic,
         timeout: BigInt(timeout),
         max_age: BigInt(maxAge),
       },
@@ -548,16 +562,13 @@ function ServiceForm() {
               <Button
                 onClick={() => {
                   setError(null);
-                  if (
-                    step === 1 &&
-                    (!scopeName.trim() || slots.split("\n").length !== 16)
-                  ) {
-                    setError(
-                      new Error("Provide a scope and exactly 16 slot labels."),
-                    );
-                    return;
+                  try {
+                    validateScope();
+                    if (step === 2) validatePolicy();
+                    setStep(step + 1);
+                  } catch (cause) {
+                    setError(cause);
                   }
-                  setStep(step + 1);
                 }}
               >
                 Continue
