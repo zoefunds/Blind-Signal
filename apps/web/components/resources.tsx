@@ -556,6 +556,8 @@ export function Support() {
 }
 export function Demo() {
   const w = useWallet();
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoAttempt, setVideoAttempt] = useState(0);
   const steps = [
     [
       "01",
@@ -606,16 +608,32 @@ export function Demo() {
           <Pill tone="success">Proof and payment confirmed</Pill>
         </div>
         <video
+          key={videoAttempt}
           aria-label="BlindSignal job 57 Testnet purchase, proof, settlement, and receipt walkthrough"
           controls
           playsInline
           preload="metadata"
+          onError={() => setVideoFailed(true)}
+          onLoadedMetadata={() => setVideoFailed(false)}
           poster="/media/live-testnet-journey-2026-12-18-c-poster.png"
           style={{ display: "block", width: "100%", borderRadius: 16, background: "#10251d" }}
         >
           <source src="/media/live-testnet-journey-2026-12-18-c.webm" type="video/webm" />
           Your browser cannot play this WebM recording.
         </video>
+        {videoFailed && (
+          <div className="notice" role="alert" style={{ marginTop: 16 }}>
+            The recording could not load. Check your connection and retry, or
+            inspect the confirmed receipt and transaction evidence below.
+            <Button
+              className="secondary"
+              style={{ marginTop: 12 }}
+              onClick={() => { setVideoFailed(false); setVideoAttempt((attempt) => attempt + 1); }}
+            >
+              Retry recording
+            </Button>
+          </div>
+        )}
         <p style={{ margin: "16px 0" }}>
           A dedicated local Testnet SDK signer funded 0.50 official test USDC.
           The provider generated a real proof and the contract released 0.49

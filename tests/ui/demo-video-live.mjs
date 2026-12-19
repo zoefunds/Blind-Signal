@@ -55,9 +55,26 @@ try{
  assert.equal(receiptResponse.status(),200);
  const evidenceResponse=await page.request.get(`${origin}/media/live-testnet-demo-2026-12-18-c.json`);
  assert.equal(evidenceResponse.status(),200);
+ await context.close();
+ const outageContext=await browser.newContext({viewport:{width:390,height:844}});
+ const mediaPattern='**/media/live-testnet-journey-2026-12-18-c.webm';
+ let interceptedMedia=0;
+ await outageContext.route(mediaPattern,route=>{interceptedMedia++;return route.fulfill({status:503,body:'ISOLATED_VIDEO_OUTAGE'});});
+ const outagePage=await outageContext.newPage();
+ outagePage.on('pageerror',error=>pageErrors.push(error.message));
+ await outagePage.goto(`${origin}/demo`,{waitUntil:'networkidle',timeout:90000});
+ const videoError=outagePage.getByRole('alert').filter({hasText:'The recording could not load'});
+ await expect(videoError).toBeVisible({timeout:30000});
+ assert(interceptedMedia>0,'VIDEO_REQUEST_NOT_INTERCEPTED');
+ await expect(outagePage.getByRole('link',{name:'Verify job #57 receipt'})).toBeVisible();
+ await expect(outagePage.getByRole('link',{name:'Inspect transaction evidence'})).toBeVisible();
+ await outageContext.unroute(mediaPattern);
+ await videoError.getByRole('button',{name:'Retry recording'}).click();
+ await expect(videoError).toHaveCount(0,{timeout:30000});
+ await expect.poll(()=>outagePage.locator('video').evaluate(element=>element.readyState)).toBeGreaterThanOrEqual(1);
  assert.deepEqual(pageErrors,[]);
- const result={observedAtUtc:new Date().toISOString(),origin,jobId:'57',viewports,receiptHttpStatus:receiptResponse.status(),evidenceHttpStatus:evidenceResponse.status(),pageErrors,screenshot:'docs/evidence/ui/demo-video-390-2026-12-18.png',scope:'Hosted Vercel media playback and links. No wallet signing or transaction sent.',passed:true};
+ const result={observedAtUtc:new Date().toISOString(),origin,jobId:'57',viewports,receiptHttpStatus:receiptResponse.status(),evidenceHttpStatus:evidenceResponse.status(),mediaFailureRecovery:'ISOLATED_503_THEN_RETRY_LOADED',pageErrors,screenshot:'docs/evidence/ui/demo-video-390-2026-12-18.png',scope:'Hosted Vercel media playback and links; one isolated 503 video response and retry. No wallet signing or transaction sent.',passed:true};
  writeFileSync('docs/evidence/ui/demo-video-live-2026-12-18.json',JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify(result));
- await context.close();
+ await outageContext.close();
 }finally{await browser.close();}
