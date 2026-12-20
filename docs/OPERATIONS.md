@@ -13,6 +13,12 @@ pnpm testnet:health
 
 The first command checks the live RPC network, contract config and official Testnet USDC SAC. The second calls the hosted API's `/readyz`; a healthy response requires the database, deployment, fresh index cursor, no coverage gap and no more than 180 ledgers of lag. `/healthz` only confirms that the API process responds. The provider's heartbeat is a separate availability hint and never proof of settlement. A pending job remains funded until a confirmed settlement or expiry refund.
 
+## Local buyer identity after job #52
+
+The default local `buyer` identity now uses a separate Testnet account from the installed Varial wallet. [Creation, official trustline, funding and isolation evidence](evidence/automation-buyer-isolation-2026-12-20.json) records the public hashes. `pnpm test:automation-buyer-isolation` checks the distinct addresses, official Circle trustline and spendable test USDC without signing. `scripts/fund-rotated-buyer.mjs` saved its signed 5-test-USDC envelope before the one transfer and reconciles the same hash on replay; it must not create a fresh transfer after an ambiguous result.
+
+The earlier encrypted `buyer` file was moved within ignored `private/` to `legacy-buyer.enc.json` because old vaults #2, #3, #4 and #7 still have available test USDC. The normal `identity()` helper refuses to load `legacy-buyer` for signing and rejects any default buyer that matches its public address. Do not run historical money scripts against those old vaults through a local signer. The old key still exists locally, so this change does not identify the signer of job #52 or establish exclusive control of the installed wallet. Installed-wallet financial acceptance remains paused.
+
 ## Local public stack
 
 ```sh

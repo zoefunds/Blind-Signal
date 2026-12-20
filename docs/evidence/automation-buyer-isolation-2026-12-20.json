@@ -1,0 +1,20 @@
+{
+  "observedAtUtc": "2026-12-20T10:01:11Z",
+  "network": "Stellar Testnet",
+  "installedWalletAddress": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "automationBuyer": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+  "newAccount": {
+    "friendbotHash": "c434954e7d38ce5c4b8c6fff99d9229ec8910e863451d685323795f8e6dda4f3",
+    "friendbotLedger": 6347419,
+    "officialUsdcTrustlineHash": "8c74cb5d156bf66470be448cb11c40aa00b172c11794480ca6aea7f1e2e2a4e8",
+    "trustlineLedger": 6347420,
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "funding": "rotated-automation-buyer-2026-12-20.json",
+  "readOnlyIsolationCommand": "pnpm test:automation-buyer-isolation",
+  "readOnlyIsolationPassed": true,
+  "legacyIdentityHelperRefusedSigning": true,
+  "oldVaultsWithAvailableOfficialTestUsdc": [2, 3, 4, 7],
+  "oldVaultAvailableAtomicEach": "5000000",
+  "limits": "The old encrypted local identity is retained for existing vault recovery. The normal identity helper refuses to load it, but this is not proof that no other local holder could sign. Job #52's signing mechanism remains unknown; installed-wallet financial testing stays paused. No old-wallet transaction was submitted during this rotation."
+}

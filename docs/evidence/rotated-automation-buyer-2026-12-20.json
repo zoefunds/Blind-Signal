@@ -1,0 +1,38 @@
+{
+  "network": "Stellar Testnet",
+  "oldInstalledWalletAddress": "GA4B4MIYIDM3D5YYM2O3JHJGKLF32Y6BM7DHOOGRGWAJ4VYGB7QIFBZY",
+  "newAutomationBuyer": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+  "fundingSource": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+  "officialAsset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "amount": "5.0000000",
+  "hash": "1cf8f2690f68f0ee10488eb38da95d91209b2643ca9b00d3d6a4978829ee5d90",
+  "ledger": 6347443,
+  "closedAtUtc": "2026-12-20T10:01:11Z",
+  "successful": true,
+  "before": {
+    "source": "17.1500000",
+    "buyer": "0.0000000"
+  },
+  "after": {
+    "source": "12.1500000",
+    "buyer": "5.0000000"
+  },
+  "officialAssetEffects": [
+    {
+      "type": "account_credited",
+      "account": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+      "amount": "5.0000000"
+    },
+    {
+      "type": "account_debited",
+      "account": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "amount": "5.0000000"
+    }
+  ],
+  "resumedSavedSignedHash": true,
+  "broadcastCount": 0,
+  "evidenceContainsPrivateKey": false
+}

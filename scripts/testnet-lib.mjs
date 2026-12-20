@@ -27,8 +27,10 @@ export function openPrivate(path) {
 }
 // Dedicated ephemeral testnet identities only. Files never leave ignored private/.
 // Local wrapping key has filesystem protection; a host compromise defeats it.
+// The historical buyer key overlaps the installed wallet; normal local signing must never load it.
 export function identity(name) {
   if (!/^[a-z-]+$/.test(name)) throw new Error('IDENTITY_NAME');
+  if (name === 'legacy-buyer') throw new Error('LEGACY_BUYER_LOCAL_SIGNING_DISABLED');
   mkdirSync('private', { recursive: true, mode: 0o700 });
   const wrapPath = 'private/wrapping-key';
   if (!existsSync(wrapPath)) writeFileSync(wrapPath, randomBytes(32), { mode: 0o600, flag: 'wx' });
@@ -40,6 +42,10 @@ export function identity(name) {
     writeFileSync(path, JSON.stringify({ publicKey: kp.publicKey(), iv: iv.toString('hex'), tag: cipher.getAuthTag().toString('hex'), ciphertext: ciphertext.toString('hex') }), { mode: 0o600, flag: 'wx' });
   }
   const stored = JSON.parse(readFileSync(path, 'utf8'));
+  if (name === 'buyer' && existsSync('private/legacy-buyer.enc.json')) {
+    const legacy = JSON.parse(readFileSync('private/legacy-buyer.enc.json', 'utf8'));
+    if (stored.publicKey === legacy.publicKey) throw new Error('BUYER_MUST_NOT_SHARE_INSTALLED_WALLET_ADDRESS');
+  }
   const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(stored.iv, 'hex'));
   decipher.setAuthTag(Buffer.from(stored.tag, 'hex'));
   return Keypair.fromSecret(Buffer.concat([decipher.update(Buffer.from(stored.ciphertext, 'hex')), decipher.final()]).toString('utf8'));
