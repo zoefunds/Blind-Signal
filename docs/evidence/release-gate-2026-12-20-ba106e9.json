@@ -1,0 +1,34 @@
+{
+  "recordedAtUtc": "2026-12-20T16:11:18Z",
+  "sourceCommit": "ba106e9",
+  "network": "Stellar Testnet",
+  "frontendOrigin": "https://blind-signal.vercel.app",
+  "frontendDeploymentId": "dpl_FeLhvZFmQPdk5dxYDQgR8ex9AHgt",
+  "commands": [
+    {"command":"pnpm test","exitCode":0,"observed":"Six pinned artifacts; 38 real circuit/proof checks; checked browser prover artifacts; seven protocol and one real-proof verifier native tests; agent signer/planner/report-integrity negatives; snapshot rotation, rotated witness and seven trustline reserve cases."},
+    {"command":"pnpm build","exitCode":0,"observed":"Stellar CLI 30.0.1 rebuilt the verifier, spike and protocol WASM; pinned browser proving artifacts and optimized Next.js production build passed."},
+    {"command":"pnpm bindings:check","exitCode":0,"observed":"Three generated bindings matched the rebuilt protocol WASM."},
+    {"command":"pnpm typecheck","exitCode":0,"observed":"Root and web TypeScript checks passed."},
+    {"command":"pnpm lint","exitCode":0,"observed":"Passed with 137 existing unused-variable findings in the tracked baseline."},
+    {"command":"actionlint","exitCode":0,"observed":"Workflow static validation passed."},
+    {"command":"WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test","exitCode":0,"observed":"33 standard route/viewport checks; 25 routes at 320px and 3440px with zero failures; actual settled job #63 and refunded job #55 landing outcomes; public proof verification; isolated wallet guards, pending/trustline recovery and provider heartbeat/failure states."},
+    {"command":"TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y","exitCode":0,"observed":"25 routes with zero automated WCAG A/AA violations; skip link, drawer focus/wrap and Escape checks passed."},
+    {"command":"pnpm verify:deployment","exitCode":0,"observed":"Exact Testnet contracts and official Circle USDC SAC verified at ledger 6351877; 63 jobs, seven services, 16 vaults, 20,000,000 atomic available and zero pending protocol accounting."},
+    {"command":"pnpm testnet:health","exitCode":0,"observed":"Hosted API ready at ledger 6351878 with six-ledger index lag, no stale index or coverage gap."},
+    {"command":"pnpm audit --prod --audit-level high","exitCode":0,"observed":"One low advisory; zero moderate, high or critical advisories reported."},
+    {"command":"gitleaks git --no-banner --redact","exitCode":0,"observed":"284 commits scanned, zero leak findings."}
+  ],
+  "rebuiltWasmSha256": {
+    "verifier": "f3fb1fd675fce406c287c129c6ae697ec4fd147393c85e82c413ee7eca206afc",
+    "protocol": "8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49"
+  },
+  "testGeneratedHistoricalEvidenceRestored": true,
+  "newFinancialTransactionsDuringGate": 0,
+  "scopeLimits": [
+    "Commands ran locally against public Vercel aliases; the repository owner's billing lock still prevents GitHub-hosted CI from starting.",
+    "Wallet, pending-state, telemetry and outage negatives used isolated test harnesses and do not establish installed Varial behavior.",
+    "Automated accessibility does not replace manual screen-reader review."
+  ],
+  "passedForStatedScope": true,
+  "fullBuildAcceptanceComplete": false
+}
