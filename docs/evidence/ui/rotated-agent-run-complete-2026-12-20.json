@@ -1,0 +1,17 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "vaultId": "13",
+  "runId": "01837a08-2463-437b-8f48-67c1607de92c",
+  "jobId": "59",
+  "mode": "ISOLATED_OWNER_MESSAGE_SIGNER_READ_ONLY_COMPLETION",
+  "messageSignatures": 1,
+  "transactionSignatures": 0,
+  "runCompleted": true,
+  "receiptProofVerifiedInBrowser": true,
+  "overflow": false,
+  "automatedWcagViolations": 0,
+  "pageErrors": [],
+  "screenshot": "docs/evidence/ui/rotated-agent-run-59-390-2026-12-20.png",
+  "passed": true
+}

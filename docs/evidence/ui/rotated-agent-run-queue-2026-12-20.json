@@ -1,0 +1,14 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "vaultId": "13",
+  "runId": "01837a08-2463-437b-8f48-67c1607de92c",
+  "mode": "ISOLATED_OWNER_MESSAGE_SIGNER_REAL_HOSTED_QUEUE",
+  "messageSignatures": 1,
+  "transactionSignatures": 0,
+  "hadSavedRun": false,
+  "overflow": false,
+  "automatedWcagViolations": 0,
+  "pageErrors": [],
+  "passed": true
+}
