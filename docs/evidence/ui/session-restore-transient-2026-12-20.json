@@ -1,0 +1,14 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "mode": "ISOLATED_MESSAGE_SIGNER_AND_SESSION_503_429_INJECTION",
+  "oneFailureRetried": true,
+  "sustainedFailureChecks": 3,
+  "explicitRetryRestored": true,
+  "oneRateLimitRetried": true,
+  "messageSignatures": 1,
+  "transactionSignatures": 0,
+  "overflow": false,
+  "pageErrors": [],
+  "passed": true
+}

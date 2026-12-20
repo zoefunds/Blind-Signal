@@ -20,9 +20,11 @@ export function createApp(sql:Database=database()){
     reply.header('X-Content-Type-Options','nosniff').header('Referrer-Policy','same-origin');
     if(allowedOrigin(req.headers.origin))reply.header('Access-Control-Allow-Origin',req.headers.origin!).header('Vary','Origin').header('Access-Control-Allow-Credentials','true');
     if(req.method==='OPTIONS'){checkOrigin(req);reply.header('Access-Control-Allow-Methods','GET,POST,OPTIONS').header('Access-Control-Allow-Headers','content-type,x-csrf-token,authorization').code(204).send();return;}
-    const bucket=Math.floor(Date.now()/60000);const key=digest(`${req.ip}:${req.url.split('?')[0].startsWith('/v1/auth')?'auth':'general'}`);
+    const bucket=Math.floor(Date.now()/60000);
+    const authAttempt=/^\/v1\/auth\/(challenge|verify)$/.test(req.url.split('?')[0]);
+    const key=digest(`${req.ip}:${authAttempt?'auth-attempt':'general'}`);
     const [rate]=await sql`INSERT INTO rate_buckets(key,bucket,hits) VALUES(${key},${bucket},1) ON CONFLICT(key) DO UPDATE SET bucket=EXCLUDED.bucket,hits=CASE WHEN rate_buckets.bucket=EXCLUDED.bucket THEN rate_buckets.hits+1 ELSE 1 END RETURNING hits`;
-    if(rate.hits>(req.url.startsWith('/v1/auth')?15:180))throw Object.assign(new Error('RATE_LIMIT'),{statusCode:429});
+    if(rate.hits>(authAttempt?15:180))throw Object.assign(new Error('RATE_LIMIT'),{statusCode:429});
   });
   app.setErrorHandler((caught,req,reply)=>{const error=caught instanceof Error?caught:new Error('INTERNAL_ERROR');const status=error instanceof z.ZodError?400:(error as any).statusCode??(/NotFound|#1\)/.test(error.message)?404:503);reply.code(status).send({error:{code:error instanceof z.ZodError?'VALIDATION_ERROR':error.message.split(':')[0],message:status>=500?'Service temporarily unavailable. Retry after checking network status.':error.message,requestId:req.id},...(error instanceof z.ZodError?{issues:error.issues.map(i=>({path:i.path,message:i.message}))}:{})});});
   const envelope=async(data:unknown)=>{const [cursor]=await sql`SELECT ledger,heartbeat,coverage_gap FROM indexer_cursors WHERE deployment_id=${deployment.deploymentId}`;return {data:wire(data),deploymentId:deployment.deploymentId,asOfLedger:Number(cursor?.ledger??deployment.deploymentLedger),indexedAt:cursor?.heartbeat??null,coverageGap:cursor?.coverage_gap??true,stale:!cursor||Date.now()-new Date(cursor.heartbeat).getTime()>600000};};

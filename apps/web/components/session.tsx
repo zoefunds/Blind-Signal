@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api, short, explorer, money } from "@/lib/api";
+import { api, ApiError, short, explorer, money } from "@/lib/api";
 import { Button, ErrorBox, Modal, Details } from "./ui";
 import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
@@ -85,6 +85,7 @@ type Wallet = {
   network: string;
   authenticated: boolean;
   restoring: boolean;
+  sessionCheckUnavailable: boolean;
   csrf: string;
   connect: () => Promise<void>;
   authenticate: () => Promise<void>;
@@ -104,6 +105,7 @@ export function Providers({ children }: { children: ReactNode }) {
     [network, setNetwork] = useState(""),
     [authenticated, setAuth] = useState(false),
     [restoring, setRestoring] = useState(true),
+    [sessionCheckUnavailable, setSessionCheckUnavailable] = useState(false),
     [csrf, setCsrf] = useState(""),
     [message, notify] = useState(""),
     [error, setError] = useState<unknown>(null),
@@ -133,17 +135,31 @@ export function Providers({ children }: { children: ReactNode }) {
           notify("Wallet account changed. Review the action again. Previous account data was cleared.");
           return;
         }
-        let session: { address: string };
-        try { session = await api<{ address: string }>("/v1/auth/session"); }
-        catch {
+        let session: { address: string } | null = null;
+        try {
+          let lastError: unknown;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try { session = await api<{ address: string }>("/v1/auth/session"); lastError = null; break; }
+            catch (caught) {
+              lastError = caught;
+              if (caught instanceof ApiError && caught.status < 500 && caught.status !== 429) break;
+              if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+            }
+          }
+          if (!session) throw lastError ?? new Error("SESSION_CHECK_UNAVAILABLE");
+        }
+        catch (caught) {
           if (active) {
             setAuth(false);
             setCsrf("");
-            sessionStorage.removeItem("bs-csrf");
+            const transient = !(caught instanceof ApiError) || caught.status >= 500 || caught.status === 429;
+            setSessionCheckUnavailable(transient);
+            if (!transient) sessionStorage.removeItem("bs-csrf");
           }
           return;
         }
         if (!active) return;
+        setSessionCheckUnavailable(false);
         const matches = session.address === a.address;
         setAuth(matches);
         setCsrf(matches ? sessionStorage.getItem("bs-csrf") ?? "" : "");
@@ -154,6 +170,7 @@ export function Providers({ children }: { children: ReactNode }) {
         setAddress("");
         setAuth(false);
         setCsrf("");
+        setSessionCheckUnavailable(false);
         sessionStorage.removeItem("bs-wallet");
         sessionStorage.removeItem("bs-csrf");
       } finally {
@@ -173,6 +190,7 @@ export function Providers({ children }: { children: ReactNode }) {
       client.clear();
       setAuth(false);
       setCsrf("");
+      setSessionCheckUnavailable(false);
       sessionStorage.removeItem("bs-csrf");
       notify("Wallet account changed. Review the action again. Previous account data was cleared.");
     }
@@ -289,6 +307,7 @@ export function Providers({ children }: { children: ReactNode }) {
     setCsrf(session.csrfToken);
     sessionStorage.setItem("bs-csrf", session.csrfToken);
     setAuth(true);
+    setSessionCheckUnavailable(false);
     notify("Wallet ownership verified");
   }
   async function disconnect() {
@@ -300,6 +319,7 @@ export function Providers({ children }: { children: ReactNode }) {
     setAddress("");
     setAuth(false);
     setCsrf("");
+    setSessionCheckUnavailable(false);
     sessionStorage.removeItem("bs-wallet");
     sessionStorage.removeItem("bs-csrf");
     client.clear();
@@ -313,6 +333,7 @@ export function Providers({ children }: { children: ReactNode }) {
           network,
           authenticated,
           restoring,
+          sessionCheckUnavailable,
           csrf,
           connect,
           authenticate,
@@ -359,6 +380,11 @@ export function WalletGate({
   const [error, setError] = useState<unknown>(null),
     [busy, setBusy] = useState(false);
   if (w.restoring) return <div className="empty" role="status">Checking saved wallet…</div>;
+  if (w.sessionCheckUnavailable) return <div className="empty" role="status">
+    <h2>Session check unavailable</h2>
+    <p>Your wallet session could not be checked right now. Your wallet has not been asked to sign again.</p>
+    <Button onClick={() => window.location.reload()}>Retry session check</Button>
+  </div>;
   if (w.address && (!auth || w.authenticated)) return children;
   return (
     <div className="empty">
@@ -425,7 +451,7 @@ export function TransactionAction({
   useEffect(() => {
     let active = true;
     const prior = savedTransaction(localStorage.getItem(key));
-    setError(null);
+    if (!open) setError(null);
     setReviewRows([]);
     setSignedVerified(false);
     setFee("");
@@ -465,6 +491,10 @@ export function TransactionAction({
     return () => { active = false; };
   }, [key]);
   async function review() {
+    if (wallet.restoring) {
+      setError(new Error("Checking the saved wallet. Retry when the account check finishes."));
+      return;
+    }
     if (!wallet.address) {
       await wallet.connect();
       return;
@@ -659,7 +689,7 @@ export function TransactionAction({
     <>
       <Button
         className={danger ? "danger-button" : ""}
-        disabled={disabled && !(hash && (status === "PENDING" || status === "SIGNED"))}
+        disabled={wallet.restoring || (disabled && !(hash && (status === "PENDING" || status === "SIGNED")))}
         onClick={() => void review()}
       >
         {hash && (status === "PENDING" || status === "SIGNED")

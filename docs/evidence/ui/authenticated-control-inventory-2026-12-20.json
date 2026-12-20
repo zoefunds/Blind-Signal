@@ -1,0 +1,1229 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "mode": "ISOLATED_MESSAGE_SIGNERS_REAL_HOSTED_AUTHENTICATED_VIEWS",
+  "roles": [
+    {
+      "role": "buyer",
+      "address": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+      "messageSignatures": 1,
+      "transactionSignatures": 0,
+      "authSessionStatusCodes": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "routes": [
+        {
+          "route": "/agents/16",
+          "buttons": [
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+              "disabled": false
+            },
+            {
+              "label": "Queue agent run",
+              "disabled": true
+            },
+            {
+              "label": "Simulate denied purchase",
+              "disabled": false
+            },
+            {
+              "label": "Deposit",
+              "disabled": false
+            },
+            {
+              "label": "Withdraw",
+              "disabled": false
+            },
+            {
+              "label": "Review deposit",
+              "disabled": false
+            },
+            {
+              "label": "Revoke this agent",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "#1 ↗",
+              "href": "/marketplace/1"
+            },
+            {
+              "label": "Runner setup, policy enforcement & recovery →",
+              "href": "/docs/agents"
+            },
+            {
+              "label": "Testnet transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c"
+            },
+            {
+              "label": "job #62",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Testnet transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c"
+            },
+            {
+              "label": "job #62",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Query #62SettledInventory ≥ 1000FundingAgent vaultPrice0.5 test USDCResultNOCreated2026-12-20 13:50:51 UTCOpen query ↗",
+              "href": "/jobs/62"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/agents/new",
+          "buttons": [
+            {
+              "label": "Review policy",
+              "disabled": false
+            },
+            {
+              "label": "Create & fund vault",
+              "disabled": true
+            }
+          ],
+          "links": [],
+          "overflow": false
+        },
+        {
+          "route": "/jobs",
+          "buttons": [
+            {
+              "label": "All public queries",
+              "disabled": false
+            },
+            {
+              "label": "My purchases",
+              "disabled": false
+            },
+            {
+              "label": "Agent-signed",
+              "disabled": false
+            },
+            {
+              "label": "Provider jobs",
+              "disabled": false
+            },
+            {
+              "label": "Next",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "New query",
+              "href": "/marketplace"
+            },
+            {
+              "label": "Query #62SettledInventory ≥ 1000FundingAgent vaultPrice0.5 test USDCResultNOCreated2026-12-20 13:50:51 UTCOpen query ↗",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Query #61SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-20 12:49:26 UTCOpen query ↗",
+              "href": "/jobs/61"
+            },
+            {
+              "label": "Query #60SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-20 12:46:11 UTCOpen query ↗",
+              "href": "/jobs/60"
+            },
+            {
+              "label": "Query #59SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-20 12:30:56 UTCOpen query ↗",
+              "href": "/jobs/59"
+            },
+            {
+              "label": "Query #58SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-20 10:14:46 UTCOpen query ↗",
+              "href": "/jobs/58"
+            },
+            {
+              "label": "Query #57SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-18 03:46:30 UTCOpen query ↗",
+              "href": "/jobs/57"
+            },
+            {
+              "label": "Query #56SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-18 01:25:45 UTCOpen query ↗",
+              "href": "/jobs/56"
+            },
+            {
+              "label": "Query #55RefundedInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultRefundedCreated2026-12-18 01:02:40 UTCOpen query ↗",
+              "href": "/jobs/55"
+            },
+            {
+              "label": "Query #54SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 23:36:00 UTCOpen query ↗",
+              "href": "/jobs/54"
+            },
+            {
+              "label": "Query #53SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-17 21:30:09 UTCOpen query ↗",
+              "href": "/jobs/53"
+            },
+            {
+              "label": "Query #52SettledInventory ≥ 1000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-17 19:09:24 UTCOpen query ↗",
+              "href": "/jobs/52"
+            },
+            {
+              "label": "Query #51SettledInventory ≥ 1000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-17 19:01:09 UTCOpen query ↗",
+              "href": "/jobs/51"
+            },
+            {
+              "label": "Query #50SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 16:24:19 UTCOpen query ↗",
+              "href": "/jobs/50"
+            },
+            {
+              "label": "Query #49SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 14:17:24 UTCOpen query ↗",
+              "href": "/jobs/49"
+            },
+            {
+              "label": "Query #48SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 13:54:14 UTCOpen query ↗",
+              "href": "/jobs/48"
+            },
+            {
+              "label": "Query #47SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 13:24:29 UTCOpen query ↗",
+              "href": "/jobs/47"
+            },
+            {
+              "label": "Query #46SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 13:15:14 UTCOpen query ↗",
+              "href": "/jobs/46"
+            },
+            {
+              "label": "Query #45RefundedInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultRefundedCreated2026-12-17 13:03:19 UTCOpen query ↗",
+              "href": "/jobs/45"
+            },
+            {
+              "label": "Query #44RefundedInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultRefundedCreated2026-12-17 08:57:59 UTCOpen query ↗",
+              "href": "/jobs/44"
+            },
+            {
+              "label": "Query #43SettledRevenue ≥ 500000FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 07:40:19 UTCOpen query ↗",
+              "href": "/jobs/43"
+            },
+            {
+              "label": "Query #42SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 07:36:59 UTCOpen query ↗",
+              "href": "/jobs/42"
+            },
+            {
+              "label": "Query #41RefundedInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultRefundedCreated2026-12-17 02:36:29 UTCOpen query ↗",
+              "href": "/jobs/41"
+            },
+            {
+              "label": "Query #40SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 02:35:19 UTCOpen query ↗",
+              "href": "/jobs/40"
+            },
+            {
+              "label": "Query #39SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 23:53:04 UTCOpen query ↗",
+              "href": "/jobs/39"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/jobs/62",
+          "buttons": [
+            {
+              "label": "Copy: 0d0a156d8777b53da02cd43073af6bd5ff82c33a1bf8d65f3f37ac50d1286b62",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 0098419609362e0ecd28aae38e39100195f28a7f11602265b13218aa5bccc848",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a",
+              "disabled": false
+            },
+            {
+              "label": "Copy: eaa8d03dc92e3271f9eac2a990a9c933772fb0c617b970fc33e2de63252fdb25",
+              "disabled": false
+            },
+            {
+              "label": "Independently verify public proof",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+              "disabled": false
+            },
+            {
+              "label": "Export receipt JSON",
+              "disabled": false
+            },
+            {
+              "label": "Copy receipt URL: https://blind-signal.vercel.app/receipts/62",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "← All queries",
+              "href": "/jobs"
+            },
+            {
+              "label": "Open public receipt",
+              "href": "/receipts/62"
+            },
+            {
+              "label": "0e95044…f86cd5c ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c"
+            },
+            {
+              "label": "722c32e…aafca5a ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/722c32e96e2c7ffd5779e23cafbeb31069f877abf7ba6578afa66830faafca5a"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/receipts/62",
+          "buttons": [
+            {
+              "label": "Copy: 0d0a156d8777b53da02cd43073af6bd5ff82c33a1bf8d65f3f37ac50d1286b62",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 0098419609362e0ecd28aae38e39100195f28a7f11602265b13218aa5bccc848",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 7ecb3d5e0ff92a83452bc49a63132d936e39df48a5e7f16afdd61d62659aec9a",
+              "disabled": false
+            },
+            {
+              "label": "Copy: eaa8d03dc92e3271f9eac2a990a9c933772fb0c617b970fc33e2de63252fdb25",
+              "disabled": false
+            },
+            {
+              "label": "Independently verify public proof",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+              "disabled": false
+            },
+            {
+              "label": "Export receipt JSON",
+              "disabled": false
+            },
+            {
+              "label": "Copy receipt URL: https://blind-signal.vercel.app/receipts/62",
+              "disabled": false
+            },
+            {
+              "label": "Print receipt",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "← All queries",
+              "href": "/jobs"
+            },
+            {
+              "label": "0e95044…f86cd5c ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c"
+            },
+            {
+              "label": "722c32e…aafca5a ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/722c32e96e2c7ffd5779e23cafbeb31069f877abf7ba6578afa66830faafca5a"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/profile",
+          "buttons": [
+            {
+              "label": "Save changes",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Disconnect wallet",
+              "disabled": false
+            },
+            {
+              "label": "Export preferences",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Balances & funding →",
+              "href": "/onboarding"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/settings",
+          "buttons": [
+            {
+              "label": "Save changes",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Disconnect wallet",
+              "disabled": false
+            },
+            {
+              "label": "Export preferences",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Balances & funding →",
+              "href": "/onboarding"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/notifications",
+          "buttons": [
+            {
+              "label": "Mark all as read",
+              "disabled": false
+            },
+            {
+              "label": "Previous",
+              "disabled": true
+            },
+            {
+              "label": "Next",
+              "disabled": true
+            }
+          ],
+          "links": [
+            {
+              "label": "View query →",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/722c32e96e2c7ffd5779e23cafbeb31069f877abf7ba6578afa66830faafca5a"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/61"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/67f6ecba80390eaf9361980cf21083fda89b2b61cb3275f9acc984ea85849063"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/61"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/280797d747e4800f31f8607b486691dff30c2390e6d162eb8a36f9f2059b002b"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/60"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/24fe018f5ffe41ebde058927b0bd8d295f4ec2b410079ddbbf9a0206400fab67"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/60"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/abbf716589854605237b79ae3cd9c5e7cb8819153c9e69647be46ae6d11cd49a"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/59"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/8b2270672ddf8c02704d98b894829b53576f99143306e74f477454439b976832"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/59"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/b52a125525fcafa53d1d0089314fc4c71cca057058973e1292d50ca900cabd35"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/58"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/5ccb15fe4f47ec3e2bffa85f3321da459eddf3d50556bf5d7ebde2cb0b1f2dc2"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/58"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/b93c1518057c03cdc1024280cd31943022034fb018fb28ccfa3d3c8df4ed6718"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/marketplace/1",
+          "buttons": [
+            {
+              "label": "100 units",
+              "disabled": false
+            },
+            {
+              "label": "500 units",
+              "disabled": false
+            },
+            {
+              "label": "1,000 units",
+              "disabled": false
+            },
+            {
+              "label": "2,000 units",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 12909da4700d4256d08e3ad60d4c5c729f61e049b8554f64e76751ba13f6ed25",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 0d0a156d8777b53da02cd43073af6bd5ff82c33a1bf8d65f3f37ac50d1286b62",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 114ff4a815c3a37b9bca89a5f3bff5d048d4342d86658c453d02ac5cd1002d63",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 01dfee5af6d1424d7ad02b712d8c566d314001b121e004407d07f12dcbf36c0b",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 2338847860082927317c5cf4b97ac87d4fa2fb17c17cd18db66a02b920bbd999",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 256f1c23aa6963c1ad13967724bd82acc3e5e8c131e5387aaadce60b728c531c",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 15643b90e7b8982ed4ab2a449bd37108bea7d94ab65268239e6be9edd14e44e1",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 072cba4d0897c03ecc97f933d92e93b32687a537e548750ded232499c8cf3adb",
+              "disabled": false
+            },
+            {
+              "label": "Copy: 1ce140d406a4b791ad6930779a3919019e3283078a8bf4bbc58fe47cc1e86840",
+              "disabled": false
+            },
+            {
+              "label": "Review & purchase",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "← Back to marketplace",
+              "href": "/marketplace"
+            },
+            {
+              "label": "Need test tokens? Set up your wallet →",
+              "href": "/onboarding"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/onboarding",
+          "buttons": [
+            {
+              "label": "XLM account ready",
+              "disabled": true
+            },
+            {
+              "label": "USDC trustline ready",
+              "disabled": true
+            },
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Refresh balance",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Open Circle faucet",
+              "href": "https://faucet.circle.com/"
+            },
+            {
+              "label": "Explore marketplace",
+              "href": "/marketplace"
+            }
+          ],
+          "overflow": false
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "provider",
+      "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "messageSignatures": 1,
+      "transactionSignatures": 0,
+      "authSessionStatusCodes": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "routes": [
+        {
+          "route": "/provider",
+          "buttons": [],
+          "links": [
+            {
+              "label": "Publish service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "Overview",
+              "href": "/provider"
+            },
+            {
+              "label": "Proof inbox",
+              "href": "/provider/inbox"
+            },
+            {
+              "label": "Earnings",
+              "href": "/provider/earnings"
+            },
+            {
+              "label": "New service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "Manage ↗",
+              "href": "/provider/services/6"
+            },
+            {
+              "label": "Manage ↗",
+              "href": "/provider/services/5"
+            },
+            {
+              "label": "Manage ↗",
+              "href": "/provider/services/4"
+            },
+            {
+              "label": "Manage ↗",
+              "href": "/provider/services/3"
+            },
+            {
+              "label": "Manage ↗",
+              "href": "/provider/services/2"
+            },
+            {
+              "label": "Manage ↗",
+              "href": "/provider/services/1"
+            },
+            {
+              "label": "Local provider setup & recovery →",
+              "href": "/docs/provider"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/provider/inbox",
+          "buttons": [],
+          "links": [
+            {
+              "label": "Overview",
+              "href": "/provider"
+            },
+            {
+              "label": "Proof inbox",
+              "href": "/provider/inbox"
+            },
+            {
+              "label": "Earnings",
+              "href": "/provider/earnings"
+            },
+            {
+              "label": "New service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "Local worker guide",
+              "href": "/docs/provider"
+            },
+            {
+              "label": "View services",
+              "href": "/provider"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/provider/earnings",
+          "buttons": [],
+          "links": [
+            {
+              "label": "Publish service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "Overview",
+              "href": "/provider"
+            },
+            {
+              "label": "Proof inbox",
+              "href": "/provider/inbox"
+            },
+            {
+              "label": "Earnings",
+              "href": "/provider/earnings"
+            },
+            {
+              "label": "New service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "Query #62SettledInventory ≥ 1000FundingAgent vaultPrice0.5 test USDCResultNOCreated2026-12-20 13:50:51 UTCOpen query ↗",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Query #61SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-20 12:49:26 UTCOpen query ↗",
+              "href": "/jobs/61"
+            },
+            {
+              "label": "Query #60SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-20 12:46:11 UTCOpen query ↗",
+              "href": "/jobs/60"
+            },
+            {
+              "label": "Query #59SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-20 12:30:56 UTCOpen query ↗",
+              "href": "/jobs/59"
+            },
+            {
+              "label": "Query #58SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-20 10:14:46 UTCOpen query ↗",
+              "href": "/jobs/58"
+            },
+            {
+              "label": "Query #57SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-18 03:46:30 UTCOpen query ↗",
+              "href": "/jobs/57"
+            },
+            {
+              "label": "Query #56SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-18 01:25:45 UTCOpen query ↗",
+              "href": "/jobs/56"
+            },
+            {
+              "label": "Query #54SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 23:36:00 UTCOpen query ↗",
+              "href": "/jobs/54"
+            },
+            {
+              "label": "Query #53SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-17 21:30:09 UTCOpen query ↗",
+              "href": "/jobs/53"
+            },
+            {
+              "label": "Query #52SettledInventory ≥ 1000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-17 19:09:24 UTCOpen query ↗",
+              "href": "/jobs/52"
+            },
+            {
+              "label": "Query #51SettledInventory ≥ 1000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-17 19:01:09 UTCOpen query ↗",
+              "href": "/jobs/51"
+            },
+            {
+              "label": "Query #50SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 16:24:19 UTCOpen query ↗",
+              "href": "/jobs/50"
+            },
+            {
+              "label": "Query #48SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 13:54:14 UTCOpen query ↗",
+              "href": "/jobs/48"
+            },
+            {
+              "label": "Query #47SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 13:24:29 UTCOpen query ↗",
+              "href": "/jobs/47"
+            },
+            {
+              "label": "Query #46SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 13:15:14 UTCOpen query ↗",
+              "href": "/jobs/46"
+            },
+            {
+              "label": "Query #43SettledRevenue ≥ 500000FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 07:40:19 UTCOpen query ↗",
+              "href": "/jobs/43"
+            },
+            {
+              "label": "Query #42SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 07:36:59 UTCOpen query ↗",
+              "href": "/jobs/42"
+            },
+            {
+              "label": "Query #40SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-17 02:35:19 UTCOpen query ↗",
+              "href": "/jobs/40"
+            },
+            {
+              "label": "Query #39SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 23:53:04 UTCOpen query ↗",
+              "href": "/jobs/39"
+            },
+            {
+              "label": "Query #35SettledInventory ≥ 1000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-16 18:15:34 UTCOpen query ↗",
+              "href": "/jobs/35"
+            },
+            {
+              "label": "Query #34SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-16 18:02:54 UTCOpen query ↗",
+              "href": "/jobs/34"
+            },
+            {
+              "label": "Query #32SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 13:03:14 UTCOpen query ↗",
+              "href": "/jobs/32"
+            },
+            {
+              "label": "Query #31SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 12:55:59 UTCOpen query ↗",
+              "href": "/jobs/31"
+            },
+            {
+              "label": "Query #30SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 12:55:54 UTCOpen query ↗",
+              "href": "/jobs/30"
+            },
+            {
+              "label": "Query #29SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 12:54:29 UTCOpen query ↗",
+              "href": "/jobs/29"
+            },
+            {
+              "label": "Query #28SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 12:53:19 UTCOpen query ↗",
+              "href": "/jobs/28"
+            },
+            {
+              "label": "Query #15SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 04:20:03 UTCOpen query ↗",
+              "href": "/jobs/15"
+            },
+            {
+              "label": "Query #14SettledRevenue ≥ 100000FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-16 04:07:43 UTCOpen query ↗",
+              "href": "/jobs/14"
+            },
+            {
+              "label": "Query #13SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-16 04:02:08 UTCOpen query ↗",
+              "href": "/jobs/13"
+            },
+            {
+              "label": "Query #12SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-16 03:03:48 UTCOpen query ↗",
+              "href": "/jobs/12"
+            },
+            {
+              "label": "Query #11SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-16 02:58:53 UTCOpen query ↗",
+              "href": "/jobs/11"
+            },
+            {
+              "label": "Query #10SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-16 02:08:48 UTCOpen query ↗",
+              "href": "/jobs/10"
+            },
+            {
+              "label": "Query #9SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-15 22:00:23 UTCOpen query ↗",
+              "href": "/jobs/9"
+            },
+            {
+              "label": "Query #8SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-15 21:37:08 UTCOpen query ↗",
+              "href": "/jobs/8"
+            },
+            {
+              "label": "Query #6SettledInventory ≥ 500FundingAgent vaultPrice0.5 test USDCResultYESCreated2026-12-15 20:52:43 UTCOpen query ↗",
+              "href": "/jobs/6"
+            },
+            {
+              "label": "Query #4SettledRevenue ≥ 2000000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-15 20:50:48 UTCOpen query ↗",
+              "href": "/jobs/4"
+            },
+            {
+              "label": "Query #3SettledRevenue ≥ 1000000FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-15 20:50:13 UTCOpen query ↗",
+              "href": "/jobs/3"
+            },
+            {
+              "label": "Query #2SettledInventory ≥ 1000FundingDirect walletPrice0.5 test USDCResultNOCreated2026-12-15 20:49:43 UTCOpen query ↗",
+              "href": "/jobs/2"
+            },
+            {
+              "label": "Query #1SettledInventory ≥ 500FundingDirect walletPrice0.5 test USDCResultYESCreated2026-12-15 20:49:08 UTCOpen query ↗",
+              "href": "/jobs/1"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/provider/services/new",
+          "buttons": [
+            {
+              "label": "Continue",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Overview",
+              "href": "/provider"
+            },
+            {
+              "label": "Proof inbox",
+              "href": "/provider/inbox"
+            },
+            {
+              "label": "Earnings",
+              "href": "/provider/earnings"
+            },
+            {
+              "label": "New service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "Understand public disclosure →",
+              "href": "/docs/privacy"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/provider/services/1",
+          "buttons": [
+            {
+              "label": "Update future price",
+              "disabled": false
+            },
+            {
+              "label": "Deactivate service",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Overview",
+              "href": "/provider"
+            },
+            {
+              "label": "Proof inbox",
+              "href": "/provider/inbox"
+            },
+            {
+              "label": "Earnings",
+              "href": "/provider/earnings"
+            },
+            {
+              "label": "New service",
+              "href": "/provider/services/new"
+            },
+            {
+              "label": "View proof inbox →",
+              "href": "/provider/inbox"
+            },
+            {
+              "label": "Worker instructions →",
+              "href": "/docs/provider"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/profile",
+          "buttons": [
+            {
+              "label": "Save changes",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+              "disabled": false
+            },
+            {
+              "label": "Disconnect wallet",
+              "disabled": false
+            },
+            {
+              "label": "Export preferences",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Balances & funding →",
+              "href": "/onboarding"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/settings",
+          "buttons": [
+            {
+              "label": "Save changes",
+              "disabled": false
+            },
+            {
+              "label": "Copy: GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+              "disabled": false
+            },
+            {
+              "label": "Disconnect wallet",
+              "disabled": false
+            },
+            {
+              "label": "Export preferences",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "Balances & funding →",
+              "href": "/onboarding"
+            }
+          ],
+          "overflow": false
+        },
+        {
+          "route": "/notifications",
+          "buttons": [
+            {
+              "label": "Mark all as read",
+              "disabled": false
+            },
+            {
+              "label": "Previous",
+              "disabled": true
+            },
+            {
+              "label": "Next",
+              "disabled": false
+            }
+          ],
+          "links": [
+            {
+              "label": "View query →",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/722c32e96e2c7ffd5779e23cafbeb31069f877abf7ba6578afa66830faafca5a"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/62"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/61"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/67f6ecba80390eaf9361980cf21083fda89b2b61cb3275f9acc984ea85849063"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/61"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/280797d747e4800f31f8607b486691dff30c2390e6d162eb8a36f9f2059b002b"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/60"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/24fe018f5ffe41ebde058927b0bd8d295f4ec2b410079ddbbf9a0206400fab67"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/60"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/abbf716589854605237b79ae3cd9c5e7cb8819153c9e69647be46ae6d11cd49a"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/59"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/8b2270672ddf8c02704d98b894829b53576f99143306e74f477454439b976832"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/59"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/b52a125525fcafa53d1d0089314fc4c71cca057058973e1292d50ca900cabd35"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/58"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/5ccb15fe4f47ec3e2bffa85f3321da459eddf3d50556bf5d7ebde2cb0b1f2dc2"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/58"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/b93c1518057c03cdc1024280cd31943022034fb018fb28ccfa3d3c8df4ed6718"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/57"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/b784c55219718d2cc78744b3c45bbe9c7a39e88c7377eae7a3a96d2cc4457f2c"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/57"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/5ea550aacf595b8d7c22caf629d308760d0eafa288053594d9f6e8c38c7b1623"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/56"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/9e67aaa3d08d0cca7c19a50909de999d9ed9b0bb5ccd69d184f035616ad28b57"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/56"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/396f893a65d1f69a815b2ad9ec04b2086d27c738e10441626a586d5c6fc78f32"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/55"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/663473bd9d4214413e9d31d2477f373ff15e4d663bdd184cf923c5a50e3c3dda"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/55"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/e78d25a07534cddb18981f068dc3d5cf415580e607f836526d19af79f0c34dd7"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/54"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/afe8c148c13dff35b4b3397c7bf856a9a38ee4a110b09d28805560e9bd975fcd"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/54"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/a60c6a18576590fd75b445dc3eb6d5d8fd08f933ad68b2256798dbc622e3e396"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/53"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/c0f60360e9a3b3626c1fb8f1c7a0348fb3269df182458c35f35c32b6024858ad"
+            },
+            {
+              "label": "View query →",
+              "href": "/jobs/53"
+            },
+            {
+              "label": "Transaction ↗",
+              "href": "https://stellar.expert/explorer/testnet/tx/ba7456c40fe0660ad0847b5cc31dfef770b3cbbcacc739d6cc78006d1e04fc73"
+            }
+          ],
+          "overflow": false
+        }
+      ],
+      "pageErrors": []
+    }
+  ],
+  "limitation": "Control inventory and accessibility shape only; financial controls require separate explicit action tests.",
+  "passed": true
+}
