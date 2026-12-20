@@ -1,0 +1,42 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "runId": "10c6431b-1d25-4e31-82ec-0ba04e2ee8c4",
+  "vaultId": "16",
+  "jobId": "62",
+  "vaultCreationHash": "9651bf2e720361b4db65d263e7973eddddb6205fd2e5bd8bf4bf0745892079af",
+  "vaultCreationLedger": 6350129,
+  "agentFundingHash": "0e95044ded6a640c6da0b6586c25e9547176bc7eaacd0694a931365c6f86cd5c",
+  "agentFundingLedger": 6350199,
+  "providerSettlementHash": "722c32e96e2c7ffd5779e23cafbeb31069f877abf7ba6578afa66830faafca5a",
+  "providerSettlementLedger": 6350201,
+  "owner": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+  "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+  "serviceId": "1",
+  "objective": {
+    "type": "inventory",
+    "vaultId": "16",
+    "templateId": 1,
+    "scopeTag": "0012909da4700d4256d08e3ad60d4c5c729f61e049b8554f64e76751ba13f6ed",
+    "threshold": "1000",
+    "maxPriceAtomic": "5000000",
+    "maxSteps": 3,
+    "maxTimeSeconds": 300,
+    "allowedServiceIds": [
+      "1"
+    ]
+  },
+  "answer": false,
+  "priceAtomic": "5000000",
+  "providerCreditAtomic": "4900000",
+  "treasuryCreditAtomic": "100000",
+  "proofDigest": "eaa8d03dc92e3271f9eac2a990a9c933772fb0c617b970fc33e2de63252fdb25",
+  "proofVerifiedOnChain": true,
+  "publicBundleVerified": true,
+  "vaultAvailableAtomic": "0",
+  "vaultPendingAtomic": "0",
+  "vaultGrossReservedEverAtomic": "5000000",
+  "buyerNotDebitedByAgentFundingTx": true,
+  "mode": "READ_ONLY_NO_SIGNING_OR_BROADCAST",
+  "passed": true
+}

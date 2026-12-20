@@ -377,7 +377,9 @@ function DocContent({ topic }: { topic: string }) {
       </p>
       <pre className="code">pnpm agent:listen --vault &lt;id&gt;</pre>
       <pre className="code">{`pnpm cli agent demo --vault <vault-id> \\
-  --objective inventory --run-id <stable-run-id> --yes
+  --objective inventory --scope-tag <public-scope-hex> \\
+  --threshold 500 --max-price-atomic 5000000 \\
+  --service-ids 1 --run-id <stable-run-id> --yes
 pnpm cli receipt verify --job <confirmed-job-id>`}</pre>
       <h2>Recovery</h2>
       <p>
@@ -386,7 +388,7 @@ pnpm cli receipt verify --job <confirmed-job-id>`}</pre>
         available funds after revocation. Refunds never reset lifetime gross
         allocation.
       </p>
-      <pre className="code">pnpm agent:run --vault &lt;id&gt; --objective inventory --run-id &lt;stable-id&gt;</pre>
+      <p>For a manual retry, use the same run ID and identical objective fields. The runner reconciles its saved hash before considering another action.</p>
       <Link className="button" href="/agents/new">
         Create a constrained vault →
       </Link>

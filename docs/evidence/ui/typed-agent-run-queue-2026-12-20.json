@@ -1,0 +1,27 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "vaultId": "16",
+  "runId": "10c6431b-1d25-4e31-82ec-0ba04e2ee8c4",
+  "mode": "ISOLATED_OWNER_MESSAGE_SIGNER_REAL_HOSTED_TYPED_QUEUE",
+  "objective": {
+    "type": "inventory",
+    "vaultId": "16",
+    "templateId": 1,
+    "scopeTag": "0012909da4700d4256d08e3ad60d4c5c729f61e049b8554f64e76751ba13f6ed",
+    "threshold": "1000",
+    "maxPriceAtomic": "5000000",
+    "maxSteps": 3,
+    "maxTimeSeconds": 300,
+    "allowedServiceIds": [
+      "1"
+    ]
+  },
+  "messageSignatures": 1,
+  "transactionSignatures": 0,
+  "hadSavedRun": false,
+  "overflow": false,
+  "automatedWcagViolations": 0,
+  "pageErrors": [],
+  "passed": true
+}

@@ -1,7 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import {z} from 'zod';
-import {Id,canonicalJson} from '../../../packages/schemas/src/index.js';
+import {Id,AgentObjective,canonicalJson} from '../../../packages/schemas/src/index.js';
+import {selectAgentQuote} from '../../../packages/agent/src/planner.js';
 import {session} from './auth.js';
 import {chain,deployment,type Database} from './runtime.js';
 
@@ -11,7 +12,7 @@ const TraceEvent=z.object({
   serviceId:Id.optional(),threshold:Id.optional(),hash:z.string().regex(/^[a-f0-9]{64}$/).optional(),
   jobId:Id.optional(),answer:z.boolean().nullable().optional(),
 }).strict();
-const Report=z.object({state:z.enum(['RUNNING','COMPLETED','FAILED','STOPPED','NEEDS_RECONCILIATION']),trace:z.array(TraceEvent).max(40),errorCode:z.enum(['AGENT_POLICY_DENIED','NO_POLICY_COMPLIANT_SERVICE','PENDING_RECONCILE_REQUIRED','RUNNER_EXITED','RUN_STOPPED']).optional()}).strict();
+const Report=z.object({state:z.enum(['RUNNING','COMPLETED','FAILED','STOPPED','NEEDS_RECONCILIATION']),trace:z.array(TraceEvent).max(40),errorCode:z.enum(['AGENT_POLICY_DENIED','AGENT_OBJECTIVE_INVALID','AGENT_TIME_LIMIT','NO_POLICY_COMPLIANT_SERVICE','PENDING_RECONCILE_REQUIRED','RUNNER_EXITED','RUN_STOPPED']).optional()}).strict();
 const runParams=(req:FastifyRequest)=>z.object({id:RunId}).parse(req.params).id;
 const vaultParams=(req:FastifyRequest)=>z.object({id:Id}).parse(req.params).id;
 const notFound=()=>Object.assign(new Error('AGENT_RUN_NOT_FOUND'),{statusCode:404});
@@ -41,13 +42,22 @@ export function agentRunRoutes(app:FastifyInstance,sql:Database){
   });
   app.post('/v1/vaults/:id/agent-runs',async(req)=>{
     const id=vaultParams(req),vault=await ownerVault(req,id,true);
-    const {objective}=z.object({objective:z.enum(['inventory','revenue'])}).strict().parse(req.body);
+    const {objective}=z.object({objective:AgentObjective}).strict().parse(req.body);
     const ledger=await chain.ledger();
     if(vault.revoked||vault.expires_at<=ledger.timestamp)throw conflict('VAULT_POLICY_INACTIVE');
     if(vault.gross_reserved_ever>=vault.gross_cap)throw conflict('VAULT_GROSS_CAP_EXHAUSTED');
+    if(objective.vaultId!==id||objective.templateId!==(objective.type==='inventory'?1:2)||
+       objective.allowedServiceIds.some(serviceId=>!vault.allowed.includes(BigInt(serviceId)))||
+       BigInt(objective.maxPriceAtomic)>vault.per_job_max||
+       BigInt(objective.maxPriceAtomic)>vault.available||
+       vault.gross_reserved_ever+BigInt(objective.maxPriceAtomic)>vault.gross_cap)throw conflict('AGENT_OBJECTIVE_OUTSIDE_VAULT');
+    try{await selectAgentQuote(chain,vault,objective);}catch(error){
+      if(error instanceof Error&&['AGENT_POLICY_DENIED','NO_POLICY_COMPLIANT_SERVICE','AGENT_TIME_LIMIT'].includes(error.message))throw conflict(error.message);
+      throw error;
+    }
     const runId=randomUUID();
     try{
-      await sql`INSERT INTO agent_runs(id,deployment_id,owner,vault_id,state,objective,trace) VALUES(${runId},${deployment.deploymentId},${vault.owner},${id},'QUEUED',${sql.json({type:objective})},'[]'::jsonb)`;
+      await sql`INSERT INTO agent_runs(id,deployment_id,owner,vault_id,state,objective,trace) VALUES(${runId},${deployment.deploymentId},${vault.owner},${id},'QUEUED',${sql.json(objective)},'[]'::jsonb)`;
     }catch(error){if((error as {code?:string}).code==='23505')throw conflict('AGENT_RUN_ALREADY_ACTIVE');throw error;}
     return {id:runId,vaultId:id,objective,state:'QUEUED',source:'OWNER_REQUESTED',runnerCommand:`pnpm agent:listen --vault ${id}`};
   });

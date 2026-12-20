@@ -5,7 +5,7 @@ import {
 import { spawn } from 'node:child_process';
 import { Horizon, Keypair, TransactionBuilder, type Transaction } from '@stellar/stellar-sdk';
 import { BlindSignalClient, type Mutation, type Signer } from '@blindsignal/sdk';
-import { Id, wire } from '../../../packages/schemas/src/index.ts';
+import { AgentObjective, Id, wire } from '../../../packages/schemas/src/index.ts';
 import { identity } from '../../../scripts/testnet-lib.mjs';
 import manifest from '../../../deployments/testnet.json' with { type: 'json' };
 
@@ -29,7 +29,9 @@ Usage: pnpm cli <command> [options] [--json]
   receipt verify --job ID
   purchase --service ID --threshold ID --wallet NAME --intent ID --yes
   refund --job ID --wallet NAME --intent ID --yes
-  agent demo --vault ID --objective inventory|revenue --run-id ID --yes
+  agent demo --vault ID --objective inventory|revenue --scope-tag HEX --threshold ID
+    --max-price-atomic ATOMIC --service-ids ID[,ID] [--max-steps 1..6]
+    [--max-time-seconds 30..900] --run-id ID --yes
 
 Purchase/refund use an EXISTING encrypted local Testnet identity in private/NAME.enc.json.
 Use a stable --intent to reconcile the same transaction after interruption.
@@ -40,7 +42,7 @@ const raw = process.argv.slice(2);
 const json = raw.includes('--json');
 const options = new Map<string, string | true>();
 const positionals: string[] = [];
-const valued = new Set(['--template', '--service', '--threshold', '--job', '--wallet', '--intent', '--vault', '--objective', '--run-id']);
+const valued = new Set(['--template', '--service', '--threshold', '--job', '--wallet', '--intent', '--vault', '--objective', '--run-id', '--scope-tag', '--max-price-atomic', '--service-ids', '--max-steps', '--max-time-seconds']);
 const switches = new Set(['--json', '--fresh', '--yes', '--resubmit-same', '--help']);
 function parseArguments() {
   for (let i = 0; i < raw.length; i++) {
@@ -199,8 +201,17 @@ async function agentDemo() {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(runId)) throw new Error('RUN_ID_INVALID');
   if (!options.has('--yes')) throw new Error('EXPLICIT_TESTNET_SPEND_CONFIRMATION_REQUIRED:--yes');
   if (!existsSync('private/agent.enc.json')) throw new Error('LOCAL_AGENT_WALLET_NOT_FOUND');
-  const child = spawn(process.execPath, ['--import=tsx', 'apps/agent/src/runner.ts',
-    '--vault', vault, '--objective', objective, '--run-id', runId], { stdio: 'inherit' });
+  const typed=options.has('--scope-tag')?AgentObjective.parse({
+    type:objective,vaultId:vault,templateId:objective==='inventory'?1:2,
+    scopeTag:option('--scope-tag'),threshold:option('--threshold'),maxPriceAtomic:option('--max-price-atomic'),
+    maxSteps:options.has('--max-steps')?Number(option('--max-steps')):6,
+    maxTimeSeconds:options.has('--max-time-seconds')?Number(option('--max-time-seconds')):300,
+    allowedServiceIds:option('--service-ids').split(','),
+  }):null;
+  if(!typed&&!existsSync(`private/agent-runs/${runId}.json`))throw new Error('AGENT_OBJECTIVE_FIELDS_REQUIRED');
+  const args=['--import=tsx','apps/agent/src/runner.ts','--vault',vault,'--objective',objective,'--run-id',runId];
+  if(typed)args.push('--scope-tag',typed.scopeTag,'--threshold',typed.threshold,'--max-price-atomic',typed.maxPriceAtomic,'--service-ids',typed.allowedServiceIds.join(','),'--max-steps',String(typed.maxSteps),'--max-time-seconds',String(typed.maxTimeSeconds));
+  const child = spawn(process.execPath, args, { stdio: 'inherit' });
   await new Promise<void>((resolve, reject) => {
     child.on('error', reject);
     child.on('exit', (code) => { process.exitCode = code ?? 1; resolve(); });

@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {identity} from '../../../scripts/testnet-lib.mjs';
 import {deployment} from '../../../scripts/protocol-lib.js';
 import {BlindSignalClient} from '../../../packages/sdk/src/index.ts';
+import {AgentObjective} from '../../../packages/schemas/src/index.ts';
 
 const argv=process.argv.slice(2),at=argv.indexOf('--vault');
 if(at<0||!/^(0|[1-9][0-9]*)$/.test(argv[at+1]??''))throw new Error('Usage: pnpm agent:listen --vault <id> [--once]');
@@ -34,9 +35,15 @@ async function login(){
 }
 async function request<T>(method:string,path:string,body?:object):Promise<T>{
   if(!token)await login();
-  for(let attempt=0;attempt<2;attempt++){
-    const response=await fetch(base+path,{method,headers:{authorization:`Bearer ${token}`,...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(30000)});
-    if(response.status===401&&attempt===0){await login();continue;}
+  const ambiguousClaim=path==='/v1/agent-runs/claim';
+  let authRetry=false;
+  for(let attempt=0;attempt<4;attempt++){
+    let response:Response;
+    try{response=await fetch(base+path,{method,headers:{authorization:`Bearer ${token}`,...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(30000)});}
+    catch(error){if(ambiguousClaim)throw new Error('AGENT_CLAIM_RESPONSE_AMBIGUOUS: inspect hosted run state before retrying');if(attempt<3){await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));continue;}throw error;}
+    if(response.status===401&&!authRetry){authRetry=true;await login();continue;}
+    if([502,503,504].includes(response.status)&&ambiguousClaim)throw new Error('AGENT_CLAIM_RESPONSE_AMBIGUOUS: inspect hosted run state before retrying');
+    if([502,503,504].includes(response.status)&&attempt<3){await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));continue;}
     if(!response.ok)throw new Error(`AGENT_API_${response.status}:${path}`);
     return await response.json() as T;
   }
@@ -60,9 +67,15 @@ function traceFor(runId:string):TraceEvent[]|null{
   }catch(error){if(error instanceof SyntaxError)return null;throw error;}
 }
 const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
-async function handle(run:{id:string;vault_id:string;objective:{type:string}}){
-  if(run.vault_id!==vaultId||!/^[a-f0-9-]{36}$/.test(run.id)||!['inventory','revenue'].includes(run.objective.type))throw new Error('CLAIMED_RUN_INVALID');
-  const args=['--import=tsx','apps/agent/src/runner.ts','--vault',vaultId,'--objective',run.objective.type,'--run-id',run.id];
+async function handle(run:{id:string;vault_id:string;objective:unknown}){
+  if(run.vault_id!==vaultId||!/^[a-f0-9-]{36}$/.test(run.id))throw new Error('CLAIMED_RUN_INVALID');
+  const parsed=AgentObjective.safeParse(run.objective);
+  if(!parsed.success||parsed.data.vaultId!==vaultId){
+    await request('POST',`/v1/agent-runs/${run.id}/report`,{state:'FAILED',trace:[],errorCode:'AGENT_OBJECTIVE_INVALID'});
+    console.log(JSON.stringify({runId:run.id,vaultId,state:'FAILED',errorCode:'AGENT_OBJECTIVE_INVALID'}));
+    return;
+  }
+  const args=['--import=tsx','apps/agent/src/runner.ts','--vault',vaultId,'--objective-b64',Buffer.from(JSON.stringify(parsed.data)).toString('base64url'),'--run-id',run.id];
   const child=spawn(process.execPath,args,{cwd:process.cwd(),stdio:['ignore','inherit','pipe'],env:process.env});
   activeChild=child;
   let exited=false,exitCode:number|null=null,stopped=false,stderr='';
@@ -91,19 +104,26 @@ async function handle(run:{id:string;vault_id:string;objective:{type:string}}){
         child.once('exit',()=>{clearTimeout(timer);resolve();});
       });
     }
+    // A failed status/control poll must never make a submitted hash disappear
+    // from the hosted run. Preserve the original ID for reconciliation.
+    try{
+      const trace=traceFor(run.id)??currentTrace;
+      const submitted=trace.some(event=>event.stage==='SUBMITTED');
+      await request('POST',`/v1/agent-runs/${run.id}/report`,{state:submitted?'NEEDS_RECONCILIATION':'FAILED',trace,errorCode:submitted?'PENDING_RECONCILE_REQUIRED':'RUNNER_EXITED'});
+    }catch(reportError){console.error(JSON.stringify({runId:run.id,stage:'REPORT_AFTER_API_FAILURE_FAILED',message:String(reportError)}));}
     throw error;
   }finally{
     activeChild=null;
   }
   const trace=traceFor(run.id)??currentTrace,submitted=trace.some(event=>event.stage==='SUBMITTED'),confirmedFailure=trace.some(event=>event.stage==='TRANSACTION_FAILED');
   const state=stopped?(submitted?'NEEDS_RECONCILIATION':'STOPPED'):exitCode===0?'COMPLETED':submitted&&!confirmedFailure?'NEEDS_RECONCILIATION':'FAILED';
-  const errorCode=state==='NEEDS_RECONCILIATION'?'PENDING_RECONCILE_REQUIRED':stopped?'RUN_STOPPED':stderr.includes('AGENT_POLICY_DENIED')?'AGENT_POLICY_DENIED':stderr.includes('NO_POLICY_COMPLIANT_SERVICE')?'NO_POLICY_COMPLIANT_SERVICE':exitCode===0?undefined:'RUNNER_EXITED';
+  const errorCode=state==='NEEDS_RECONCILIATION'?'PENDING_RECONCILE_REQUIRED':stopped?'RUN_STOPPED':stderr.includes('AGENT_POLICY_DENIED')?'AGENT_POLICY_DENIED':stderr.includes('AGENT_TIME_LIMIT')?'AGENT_TIME_LIMIT':stderr.includes('NO_POLICY_COMPLIANT_SERVICE')?'NO_POLICY_COMPLIANT_SERVICE':exitCode===0?undefined:'RUNNER_EXITED';
   await request('POST',`/v1/agent-runs/${run.id}/report`,{state,trace,...(errorCode?{errorCode}:{})});
   console.log(JSON.stringify({runId:run.id,vaultId,state,traceLength:trace.length}));
 }
 console.log(JSON.stringify({status:'LISTENING',network:'testnet',vaultId,agent:key.publicKey(),api:base}));
 while(!shutdown){
-  const {run}=await request<{run:null|{id:string;vault_id:string;objective:{type:string}}}>('POST','/v1/agent-runs/claim',{vaultId});
+  const {run}=await request<{run:null|{id:string;vault_id:string;objective:unknown}}>('POST','/v1/agent-runs/claim',{vaultId});
   if(run)await handle(run);
   if(once||shutdown)break;
   await sleep(5000);

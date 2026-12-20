@@ -30,7 +30,7 @@ import {
   Stat,
 } from "./ui";
 import { TransactionAction, useWallet, WalletGate } from "./session";
-import { parseMoney } from "../../../packages/schemas/src/index";
+import { AgentObjective, parseMoney } from "../../../packages/schemas/src/index";
 import { JobsTable } from "./jobs";
 export function Agents() {
   return (
@@ -459,7 +459,7 @@ function VaultControls({ id }: { id: string }) {
             <Link href="/docs/agents" className="text-link">
               Runner setup, policy enforcement & recovery →
             </Link>
-            {isOwner ? <WalletGate auth><AgentRunControls vaultId={id} queueBlockReason={v.revoked?'This agent policy is revoked. Create a new vault to queue another run.':Number(v.expires_at)<=Date.now()/1000?'This agent policy has expired. Create a new vault to queue another run.':BigInt(v.gross_reserved_ever)>=BigInt(v.gross_cap)?'This vault has reached its lifetime allocation. Create a new vault to queue another run.':null} /></WalletGate> : <p className="notice" style={{marginTop:16}}>Connect the vault owner wallet to queue and monitor local agent runs.</p>}
+            {isOwner ? <WalletGate auth><AgentRunControls vault={v} queueBlockReason={v.revoked?'This agent policy is revoked. Create a new vault to queue another run.':Number(v.expires_at)<=Date.now()/1000?'This agent policy has expired. Create a new vault to queue another run.':BigInt(v.gross_reserved_ever)>=BigInt(v.gross_cap)?'This vault has reached its lifetime allocation. Create a new vault to queue another run.':null} /></WalletGate> : <p className="notice" style={{marginTop:16}}>Connect the vault owner wallet to queue and monitor local agent runs.</p>}
           </Panel>
           <Panel title="Test a denied purchase">
             <p>Check this vault against a current quote from a service outside its allowlist. The contract runs in Testnet RPC simulation; no signature or payment is submitted.</p>
@@ -603,12 +603,27 @@ function PolicyProbe({vault}:{vault:Vault}){
   </div>;
 }
 
-type AgentRun={id:string;vault_id:string;state:string;objective:{type:string;errorCode?:string|null};trace:Array<{stage:string;serviceId?:string;threshold?:string;hash?:string;jobId?:string;answer?:boolean|null}>;stop_requested:boolean;created_at:string;updated_at:string};
-function AgentRunControls({vaultId,queueBlockReason}:{vaultId:string;queueBlockReason:string|null}){
+type AgentRun={id:string;vault_id:string;state:string;objective:{type:string;threshold?:string;maxPriceAtomic?:string;maxSteps?:number;maxTimeSeconds?:number;allowedServiceIds?:string[];errorCode?:string|null};trace:Array<{stage:string;serviceId?:string;threshold?:string;hash?:string;jobId?:string;answer?:boolean|null}>;stop_requested:boolean;created_at:string;updated_at:string};
+function AgentRunControls({vault,queueBlockReason}:{vault:Vault;queueBlockReason:string|null}){
   const w=useWallet();
-  const [objective,setObjective]=useState<"inventory"|"revenue">("inventory"),
+  const vaultId=vault.id;
+  const [selectedServiceId,setSelectedServiceId]=useState(""),[threshold,setThreshold]=useState(""),
+    [maxPriceInput,setMaxPriceInput]=useState(""),[maxSteps,setMaxSteps]=useState(6),[maxTimeSeconds,setMaxTimeSeconds]=useState(300),
     [cursor,setCursor]=useState(0),[busy,setBusy]=useState(""),[error,setError]=useState<unknown>(null);
+  const services=useApi<Envelope<Service[]>>('/v1/services?active=true&limit=100',30000);
   const runs=useApi<{data:AgentRun[];nextCursor:number|null;source:string}>(`/v1/vaults/${vaultId}/agent-runs?limit=10&cursor=${cursor}`,5000);
+  const candidates=(services.data?.data??[]).filter(service=>vault.allowed.includes(service.id)&&service.active&&!!service.snapshot&&Number(service.snapshot.data.observed_at)+Number(service.terms.max_age)>Date.now()/1000+30);
+  const selected=candidates.find(service=>service.id===selectedServiceId)??candidates[0];
+  const selectedThreshold=selected?.terms.thresholds.includes(threshold)?threshold:selected?.terms.thresholds[0]??"";
+  const priceText=maxPriceInput|| (selected?money(selected.terms.price):"");
+  let maxPriceAtomic:bigint|null=null;
+  try{if(priceText)maxPriceAtomic=parseMoney(priceText);}catch{maxPriceAtomic=null;}
+  const remaining=BigInt(vault.gross_cap)-BigInt(vault.gross_reserved_ever);
+  const priceError=!priceText?"Choose a service first.":maxPriceAtomic===null?"Enter a positive amount with at most seven decimals.":maxPriceAtomic>BigInt(vault.per_job_max)||maxPriceAtomic>BigInt(vault.available)||maxPriceAtomic>remaining?"The ceiling exceeds this vault’s available or permitted budget.":null;
+  const eligible=selected&&selectedThreshold&&maxPriceAtomic!==null?candidates.filter(service=>service.terms.template_id===selected.terms.template_id&&service.scope_tag.$bytes===selected.scope_tag.$bytes&&service.terms.thresholds.includes(selectedThreshold)&&BigInt(service.terms.price)<=maxPriceAtomic).sort((a,b)=>BigInt(a.terms.price)<BigInt(b.terms.price)?-1:BigInt(a.terms.price)>BigInt(b.terms.price)?1:BigInt(a.id)<BigInt(b.id)?-1:1).slice(0,6):[];
+  const runObjective=selected&&selectedThreshold&&maxPriceAtomic!==null?{type:selected.terms.template_id===1?'inventory':'revenue',vaultId,templateId:selected.terms.template_id,scopeTag:selected.scope_tag.$bytes,threshold:selectedThreshold,maxPriceAtomic:String(maxPriceAtomic),maxSteps,maxTimeSeconds,allowedServiceIds:eligible.map(service=>service.id).sort((a,b)=>BigInt(a)<BigInt(b)?-1:1)}:null;
+  const parsedObjective=runObjective?AgentObjective.safeParse(runObjective):null;
+  const localBlock=queueBlockReason??(services.isPending?"Loading approved services…":services.error?"Approved services are unavailable. Retry before queuing.":!selected?"No fresh approved service is available for this vault.":priceError??(eligible.length===0?"No approved service fits this threshold and price ceiling.":parsedObjective&&!parsedObjective.success?"This service has invalid public policy fields. Choose another service.":null));
   async function action(path:string,body:object){
     setBusy(path);setError(null);
     try{await api(path,{method:'POST',headers:{'x-csrf-token':w.csrf},body:JSON.stringify(body)});setCursor(0);await runs.refetch();}
@@ -617,13 +632,22 @@ function AgentRunControls({vaultId,queueBlockReason}:{vaultId:string;queueBlockR
   const label=(state:string)=>({QUEUED:'Waiting for local runner',RUNNING:'Agent running',COMPLETED:'Run completed',FAILED:'Run failed',STOPPED:'Stopped before purchase',NEEDS_RECONCILIATION:'Original hash needs reconciliation'}[state]??state);
   return <div className="stack" style={{marginTop:20}}>
     <p className="notice">Start the command above on your own computer with the vault&apos;s local agent identity. A queued request can only spend within the on-chain allowlist, per-query limit, lifetime cap and available balance.</p>
-    <Field label="Run objective"><select value={objective} onChange={event=>setObjective(event.target.value as "inventory"|"revenue")}><option value="inventory">Inventory threshold</option><option value="revenue">Revenue threshold</option></select></Field>
-    <Button busy={busy!==""} disabled={!!queueBlockReason} onClick={()=>void action(`/v1/vaults/${vaultId}/agent-runs`,{objective})}>Queue agent run</Button>
-    {queueBlockReason&&<p className="notice" role="status">{queueBlockReason}</p>}
+    {services.isPending?<Skeleton rows={2}/>:services.error?<ErrorBox error={services.error} retry={()=>void services.refetch()}/>:candidates.length?<>
+      <Field label="Target scope"><select value={selected?.id??""} onChange={event=>{setSelectedServiceId(event.target.value);setThreshold("");setMaxPriceInput("");}}>{candidates.map(service=><option key={service.id} value={service.id}>{service.metadata?.title??`Service #${service.id}`} · {service.terms.template_id===1?'Inventory':'Revenue'} · #{service.id}</option>)}</select></Field>
+      <Field label="Required threshold"><select value={selectedThreshold} onChange={event=>setThreshold(event.target.value)}>{selected?.terms.thresholds.map(value=><option key={value} value={value}>{value} {selected.metadata?.scope.unit??'units'}</option>)}</select></Field>
+      <Field label="Maximum price in test USDC"><input inputMode="decimal" value={priceText} onChange={event=>setMaxPriceInput(event.target.value)} aria-invalid={!!priceError} /></Field>
+      <div className="grid two">
+        <Field label="Maximum quote attempts"><select value={maxSteps} onChange={event=>setMaxSteps(Number(event.target.value))}><option value={1}>1 attempt</option><option value={3}>3 attempts</option><option value={6}>6 attempts</option></select></Field>
+        <Field label="Maximum run time"><select value={maxTimeSeconds} onChange={event=>setMaxTimeSeconds(Number(event.target.value))}><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={900}>15 minutes</option></select></Field>
+      </div>
+      <p className="notice">The agent will compare up to {maxSteps} fresh quotes from {eligible.length} approved {eligible.length===1?'service':'services'} with this exact scope and threshold, choosing the lowest price. No purchase exceeds {priceText||'your ceiling'} test USDC.</p>
+    </>:null}
+    <Button busy={busy!==""} disabled={!!localBlock||!parsedObjective?.success} onClick={()=>{if(parsedObjective?.success)void action(`/v1/vaults/${vaultId}/agent-runs`,{objective:parsedObjective.data});}}>Queue agent run</Button>
+    {localBlock&&<p className="notice" role="status">{localBlock}</p>}
     {!!error&&<ErrorBox error={error} retry={()=>void runs.refetch()}/>}
     {runs.isPending?<Skeleton rows={1}/>:runs.error?<ErrorBox error={runs.error} retry={()=>void runs.refetch()}/>:runs.data?.data.length?<div className="stack" aria-label="Agent run history" style={{minWidth:0}}>{runs.data.data.map(run=><article className="agent-run-card" key={run.id}>
       <div className="agent-run-card-header"><strong>{label(run.state)}</strong><time dateTime={run.created_at}>{new Date(run.created_at).toLocaleString()}</time></div>
-      <p className="agent-run-id"><span>{run.objective.type} objective</span><span className="mono">{run.id}</span></p>
+      <p className="agent-run-id"><span>{run.objective.type} objective{run.objective.threshold?` · threshold ${run.objective.threshold}`:''}{run.objective.maxPriceAtomic?` · ceiling ${money(run.objective.maxPriceAtomic)} test USDC`:''}</span><span className="mono">{run.id}</span></p>
       {run.objective.errorCode&&<p role="status">Agent report: {run.objective.errorCode.replaceAll('_',' ').toLowerCase()}.</p>}
       {run.trace.length?<ol>{run.trace.map((event,index)=><li key={`${run.id}-${index}`}><span>{event.stage.replaceAll('_',' ').toLowerCase()}</span>{event.serviceId&&<> · service #{event.serviceId}</>}{event.threshold&&<> · threshold {event.threshold}</>}{event.jobId&&<> · <Link className="text-link" href={`/jobs/${event.jobId}`}>job #{event.jobId}</Link></>}{event.hash&&<> · <a className="text-link" href={explorer(event.hash)} target="_blank" rel="noreferrer">Testnet transaction ↗</a></>}</li>)}</ol>:<p>Waiting for the local runner to report a step. No transaction has been inferred.</p>}
       {(run.state==='QUEUED'||run.state==='RUNNING')&&<Button className="secondary" busy={busy!==""} onClick={()=>void action(`/v1/agent-runs/${run.id}/stop`,{})}>Request stop</Button>}

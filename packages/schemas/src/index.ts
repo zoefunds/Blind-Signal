@@ -5,6 +5,18 @@ export const AddressSchema=z.string().regex(/^[GC][A-Z2-7]{55}$/);
 export const Hash=z.string().regex(/^[0-9a-f]{64}$/);
 export const FIELD=21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 export const Field=z.string().regex(/^(0|[1-9][0-9]*)$/).refine(s=>/^(0|[1-9][0-9]*)$/.test(s)&&BigInt(s)<FIELD);
+export const AgentObjective=z.strictObject({
+  type:z.enum(['inventory','revenue']),
+  vaultId:Id,
+  templateId:z.union([z.literal(1),z.literal(2)]),
+  scopeTag:Hash.refine(value=>BigInt(`0x${value}`)<FIELD),
+  threshold:Id,
+  maxPriceAtomic:Atomic,
+  maxSteps:z.number().int().min(1).max(6),
+  maxTimeSeconds:z.number().int().min(30).max(900),
+  allowedServiceIds:z.array(Id).min(1).max(6).refine(ids=>ids.every((id,index)=>index===0||BigInt(ids[index-1])<BigInt(id))),
+});
+export type AgentObjective=z.infer<typeof AgentObjective>;
 export function parseMoney(value:string):bigint{
   if(!/^(0|[1-9][0-9]*)(\.[0-9]{1,7})?$/.test(value))throw new Error('INVALID_MONEY');
   const [whole,fraction='']=value.split('.');const n=BigInt(whole)*10_000_000n+BigInt(fraction.padEnd(7,'0'));
