@@ -33,10 +33,32 @@ export function preferenceRoutes(app: FastifyInstance, sql: Database) {
   });
   app.get("/v1/me/notifications", async (req) => {
     const { address } = await session(sql, req);
+    const query = z.object({
+      cursor: z.string().max(512).optional(),
+      limit: z.coerce.number().int().min(1).max(100).default(20),
+    }).strict().parse(req.query);
+    let beforeLedger: number | null = null;
+    let beforeId: string | null = null;
+    if (query.cursor) {
+      try {
+        const decoded = z.tuple([
+          z.number().int().nonnegative().safe(),
+          z.string().min(1).max(200),
+        ]).parse(JSON.parse(Buffer.from(query.cursor, "base64url").toString("utf8")));
+        [beforeLedger, beforeId] = decoded;
+      } catch {
+        throw Object.assign(new Error("INVALID_NOTIFICATION_CURSOR"), { statusCode: 400 });
+      }
+    }
     const [preference] = await sql`SELECT notifications_seen_ledger FROM user_preferences WHERE deployment_id=${deployment.deploymentId} AND address=${address}`;
-    const rows =
-      await sql`SELECT e.id,e.tx_hash,e.ledger,e.data FROM chain_events e JOIN chain_objects j ON j.deployment_id=e.deployment_id AND j.kind='job' AND j.id=e.data->'data'->>'id' WHERE e.deployment_id=${deployment.deploymentId} AND (j.data->'terms'->>'buyer'=${address} OR j.data->'terms'->>'provider'=${address}) AND e.data->'data'->>'kind' IN ('job_funded','settled','refunded') ORDER BY e.ledger DESC LIMIT 100`;
-    return { data: rows, readThroughLedger: Number(preference?.notifications_seen_ledger ?? 0), source: "INDEXED_CHAIN" };
+    const readThroughLedger = Number(preference?.notifications_seen_ledger ?? 0);
+    const rows = await sql`SELECT e.id,e.tx_hash,e.ledger,e.data FROM chain_events e JOIN chain_objects j ON j.deployment_id=e.deployment_id AND j.kind='job' AND j.id=e.data->'data'->>'id' WHERE e.deployment_id=${deployment.deploymentId} AND (j.data->'terms'->>'buyer'=${address} OR j.data->'terms'->>'provider'=${address}) AND e.data->'data'->>'kind' IN ('job_funded','settled','refunded') AND (${beforeLedger}::bigint IS NULL OR (e.ledger,e.id) < (${beforeLedger}::bigint,${beforeId}::text)) ORDER BY e.ledger DESC,e.id DESC LIMIT ${query.limit+1}`;
+    const [unread] = await sql`SELECT EXISTS(SELECT 1 FROM chain_events e JOIN chain_objects j ON j.deployment_id=e.deployment_id AND j.kind='job' AND j.id=e.data->'data'->>'id' WHERE e.deployment_id=${deployment.deploymentId} AND (j.data->'terms'->>'buyer'=${address} OR j.data->'terms'->>'provider'=${address}) AND e.data->'data'->>'kind' IN ('job_funded','settled','refunded') AND e.ledger>${readThroughLedger}) AS has_unread`;
+    const hasMore = rows.length > query.limit;
+    const data = rows.slice(0, query.limit);
+    const last = data.at(-1);
+    const nextCursor = hasMore && last ? Buffer.from(JSON.stringify([Number(last.ledger), last.id])).toString("base64url") : null;
+    return { data, readThroughLedger, hasUnread: unread.has_unread === true, hasMore, nextCursor, source: "INDEXED_CHAIN" };
   });
   app.post("/v1/me/notifications/read", async (req) => {
     const { address } = await session(sql, req, true);

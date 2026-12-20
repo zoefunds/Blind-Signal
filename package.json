@@ -126,6 +126,7 @@
     "provider:browser-smoke": "tsx scripts/test-browser-provider-settlement.ts",
     "ui:browser-proof-live": "node --import=tsx tests/ui/live-browser-proof.mjs",
     "ui:checked-artifact-live": "node --import=tsx tests/ui/checked-artifact-live.mjs",
-    "ui:account-live": "node --import=tsx tests/ui/account-workspace-live.mjs"
+    "ui:account-live": "node --import=tsx tests/ui/account-workspace-live.mjs",
+    "ui:notifications-pagination-live": "node --import=tsx tests/ui/notifications-pagination-live.mjs"
   }
 }

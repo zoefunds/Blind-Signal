@@ -615,6 +615,7 @@ export function Notifications() {
 }
 function NotificationList() {
   const w = useWallet(),
+    [cursors, setCursors] = useState<string[]>([]),
     q = useApi<{
       data: {
         id: string;
@@ -623,7 +624,10 @@ function NotificationList() {
         data: { data: { id: string; kind: string } };
       }[];
       readThroughLedger: number;
-    }>("/v1/me/notifications", 15000),
+      hasUnread: boolean;
+      hasMore: boolean;
+      nextCursor: string | null;
+    }>(`/v1/me/notifications?limit=20${cursors.length ? `&cursor=${encodeURIComponent(cursors[cursors.length - 1])}` : ""}`, 15000),
     [error, setError] = useState<unknown>(null),
     [marking, setMarking] = useState(false);
   return (
@@ -633,7 +637,7 @@ function NotificationList() {
         <Button
           className="secondary"
           busy={marking}
-          disabled={!q.data?.data.some((n) => n.ledger > q.data.readThroughLedger)}
+          disabled={!q.data?.hasUnread}
           onClick={async () => {
             setMarking(true);
             setError(null);
@@ -658,7 +662,7 @@ function NotificationList() {
         <Skeleton />
       ) : q.error ? (
         <ErrorBox error={q.error} retry={() => void q.refetch()} />
-      ) : !q.data?.data.length ? (
+      ) : !q.data?.data.length && !cursors.length ? (
         <Empty
           title="You’re all caught up"
           href="/marketplace"
@@ -668,6 +672,7 @@ function NotificationList() {
         </Empty>
       ) : (
         <div className="stack">
+          {!q.data?.data.length && <p className="notice">No notifications remain on this page. Return to the previous page.</p>}
           {q.data.data.map((n) => (
             <Panel key={n.id}>
               <div className="panel-heading">
@@ -694,6 +699,11 @@ function NotificationList() {
               </a>
             </Panel>
           ))}
+          <div className="form-actions" aria-label="Notification pages">
+            <Button className="secondary" disabled={!cursors.length} onClick={() => setCursors((previous) => previous.slice(0, -1))}>Previous</Button>
+            <span>Page {cursors.length + 1}</span>
+            <Button className="secondary" disabled={!q.data.hasMore || !q.data.nextCursor} onClick={() => { if (q.data.nextCursor) setCursors((previous) => [...previous, q.data!.nextCursor!]); }}>Next</Button>
+          </div>
         </div>
       )}
     </>
