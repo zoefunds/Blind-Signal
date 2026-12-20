@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import {identity} from '../../scripts/testnet-lib.mjs';
 import manifest from '../../deployments/testnet.json' with {type:'json'};
 
@@ -29,7 +30,7 @@ try {
   await page.goto(`${origin}/notifications`,{waitUntil:'networkidle',timeout:90_000});
   await page.locator('#main-content').getByRole('button',{name:'Connect wallet'}).click();
   await page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'}).click();
-  await expect(page.getByRole('heading',{name:'Notifications'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Mark all as read'})).toBeVisible();
 
   const get=async path=>{const response=await page.request.get(`${origin}/api${path}`);return {status:response.status(),body:await response.json()};};
   const first=await get('/v1/me/notifications?limit=1');
@@ -54,8 +55,10 @@ try {
   await page.getByRole('button',{name:'Previous'}).click();
   await expect(page.getByText('Page 1')).toBeVisible();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  assert.deepEqual(accessibility.violations.map(violation=>violation.id),[]);
   assert.deepEqual(errors,[]);
-  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',walletBridge:'ISOLATED_NODE_MESSAGE_SIGNER_NOT_INSTALLED_VARIAL',provider:provider.publicKey(),firstEventId:first.body.data[0].id,secondEventId:second.body.data[0].id,hasUnread:first.body.hasUnread,apiLimitOne:true,distinctKeysetPages:true,invalidCursorRejected:true,uiNextPrevious:true,mobileOverflow:false,pageErrors:errors,noFinancialSignatureOrTransaction:true,passed:true};
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',walletBridge:'ISOLATED_NODE_MESSAGE_SIGNER_NOT_INSTALLED_VARIAL',provider:provider.publicKey(),firstEventId:first.body.data[0].id,secondEventId:second.body.data[0].id,hasUnread:first.body.hasUnread,apiLimitOne:true,distinctKeysetPages:true,invalidCursorRejected:true,uiNextPrevious:true,mobileOverflow:false,automatedAccessibilityViolations:accessibility.violations.length,pageErrors:errors,noFinancialSignatureOrTransaction:true,passed:true};
   await writeFile('docs/evidence/ui/notifications-pagination-2026-12-20.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence));
 } finally { await browser.close(); }
