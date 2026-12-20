@@ -37,6 +37,8 @@ try {
   assert.equal(first.status,200);
   assert.equal(first.body.data.length,1);
   assert.equal(first.body.hasMore,true,'provider needs at least two real events');
+  assert('readThroughEventId' in first.body);
+  assert.equal(typeof first.body.data[0].unread,'boolean');
   assert.equal(typeof first.body.nextCursor,'string');
   const second=await get(`/v1/me/notifications?limit=1&cursor=${encodeURIComponent(first.body.nextCursor)}`);
   assert.equal(second.status,200);
@@ -58,7 +60,7 @@ try {
   const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
   assert.deepEqual(accessibility.violations.map(violation=>violation.id),[]);
   assert.deepEqual(errors,[]);
-  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',walletBridge:'ISOLATED_NODE_MESSAGE_SIGNER_NOT_INSTALLED_VARIAL',provider:provider.publicKey(),firstEventId:first.body.data[0].id,secondEventId:second.body.data[0].id,hasUnread:first.body.hasUnread,apiLimitOne:true,distinctKeysetPages:true,invalidCursorRejected:true,uiNextPrevious:true,mobileOverflow:false,automatedAccessibilityViolations:accessibility.violations.length,pageErrors:errors,noFinancialSignatureOrTransaction:true,passed:true};
+  const evidence={observedAtUtc:new Date().toISOString(),origin,network:'Stellar Testnet',walletBridge:'ISOLATED_NODE_MESSAGE_SIGNER_NOT_INSTALLED_VARIAL',provider:provider.publicKey(),firstEventId:first.body.data[0].id,secondEventId:second.body.data[0].id,hasUnread:first.body.hasUnread,eventMarkerApiPresent:true,apiLimitOne:true,distinctKeysetPages:true,invalidCursorRejected:true,uiNextPrevious:true,mobileOverflow:false,automatedAccessibilityViolations:accessibility.violations.length,pageErrors:errors,noFinancialSignatureOrTransaction:true,passed:true};
   await writeFile('docs/evidence/ui/notifications-pagination-2026-12-20.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence));
 } finally { await browser.close(); }

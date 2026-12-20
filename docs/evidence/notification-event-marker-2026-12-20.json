@@ -1,0 +1,33 @@
+{
+  "observedAtUtc": "2026-12-20T09:55:41Z",
+  "sourceCommit": "6d86360",
+  "network": "Stellar Testnet",
+  "migration": "0009_notification_event_marker.sql",
+  "hostedColumnVerified": true,
+  "deployments": {
+    "backend": "dpl_Bm9coLezWXzv6ibvX66jamVn6KkM",
+    "frontend": "dpl_2BUcVCNwVJT5ZLF5URPu3bLXTeWf"
+  },
+  "isolatedPostgresTest": {
+    "command": "pnpm test:notification-marker",
+    "result": "PASS",
+    "syntheticSameLedgerLateEventUnread": true,
+    "secondMarkClearedUnread": true,
+    "legacyLedgerOnlyMarkerPreserved": true,
+    "financialTransactions": 0
+  },
+  "hostedBrowserTest": {
+    "command": "pnpm ui:notifications-pagination-live",
+    "result": "PASS",
+    "evidence": "ui/notifications-pagination-2026-12-20.json",
+    "usesRealIndexedProviderEvents": true,
+    "walletSigning": "isolated message authentication only",
+    "financialTransactions": 0
+  },
+  "hostedHealth": {
+    "ready": true,
+    "indexLagLedgers": 9,
+    "coverageGap": false
+  },
+  "limits": "The same-ledger late-arrival case uses synthetic events in an isolated local PostgreSQL database. No synthetic events were inserted into the hosted public read model. Installed Varial notification interaction is still unverified."
+}
