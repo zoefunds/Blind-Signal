@@ -3,6 +3,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import {z} from 'zod';
 import {Id,AgentObjective,canonicalJson} from '../../../packages/schemas/src/index.js';
 import {selectAgentQuote} from '../../../packages/agent/src/planner.js';
+import {assertAgentRunCompletion} from '../../../packages/agent/src/report-integrity.js';
 import {session} from './auth.js';
 import {chain,deployment,type Database} from './runtime.js';
 
@@ -94,20 +95,26 @@ export function agentRunRoutes(app:FastifyInstance,sql:Database){
   app.post('/v1/agent-runs/:id/report',async(req)=>{
     const id=runParams(req),prior=await agentRun(req,id,true),report=Report.parse(req.body);
     if(prior.state!=='RUNNING')throw conflict('AGENT_RUN_NOT_ACTIVE');
+    const previous=prior.trace as unknown[];
+    if(report.trace.length<previous.length||canonicalJson(report.trace.slice(0,previous.length))!==canonicalJson(previous))throw conflict('AGENT_TRACE_NOT_APPEND_ONLY');
     const submitted=report.trace.some(event=>event.stage==='SUBMITTED');
     if(report.state==='NEEDS_RECONCILIATION'&&!submitted)throw conflict('RECONCILIATION_HASH_REQUIRED');
     if((report.state==='STOPPED'||report.state==='FAILED')&&submitted&&!report.trace.some(event=>event.stage==='TRANSACTION_FAILED'))throw conflict('SUBMITTED_HASH_REQUIRES_RECONCILIATION');
+    const {errorCode:_priorErrorCode,...ownedObjective}=prior.objective as Record<string,unknown>;
     if(report.state==='COMPLETED'){
       const terminal=[...report.trace].reverse().find(event=>event.stage==='ANSWER_CONFIRMED'||event.stage==='REFUNDED');
       if(!terminal?.jobId)throw conflict('CONFIRMED_JOB_REQUIRED');
       const job=await chain.getJob(BigInt(terminal.jobId));
-      if(job.terms.funding.tag!=='Vault'||job.terms.funding.values[0]!==BigInt(prior.vault_id)||
-         job.status!==(terminal.stage==='ANSWER_CONFIRMED'?2:3)||
-         (terminal.answer!==undefined&&terminal.answer!==job.answer))throw conflict('AGENT_TERMINAL_CHAIN_MISMATCH');
+      const hash=report.trace.find(event=>event.stage==='SUBMITTED')?.hash;
+      if(!hash)throw conflict('AGENT_TERMINAL_TRACE_MISMATCH');
+      const transaction=await chain.server.getTransaction(hash);
+      if(transaction.status!=='SUCCESS'||!transaction.returnValue)throw conflict('AGENT_TERMINAL_TRANSACTION_MISMATCH');
+      try{
+        const transactionJobId=chain.abi.spec.funcResToNative('create_agent_job',transaction.returnValue) as bigint;
+        assertAgentRunCompletion({objective:ownedObjective,runCreatedAt:new Date(prior.created_at),vaultId:prior.vault_id,agent:(await chain.getVault(BigInt(prior.vault_id))).agent,job,trace:report.trace,transactionXdr:transaction.envelopeXdr.toXDR('base64'),transactionJobId,protocolId:deployment.protocolId,networkPassphrase:deployment.networkPassphrase});
+      }catch(error){throw conflict(error instanceof Error&&error.message.startsWith('AGENT_')?error.message:'AGENT_TERMINAL_TRANSACTION_MISMATCH');}
     }
-    const previous=prior.trace as unknown[];
-    if(report.trace.length<previous.length||canonicalJson(report.trace.slice(0,previous.length))!==canonicalJson(previous))throw conflict('AGENT_TRACE_NOT_APPEND_ONLY');
-    const [updated]=await sql`UPDATE agent_runs SET state=${report.state},trace=${sql.json(report.trace)},objective=${sql.json({...prior.objective,errorCode:report.errorCode??null})},updated_at=now() WHERE id=${id} AND deployment_id=${deployment.deploymentId} AND state=${prior.state} AND trace=${sql.json(previous)} RETURNING id,state,trace,stop_requested`;
+    const [updated]=await sql`UPDATE agent_runs SET state=${report.state},trace=${sql.json(report.trace)},objective=${sql.json(report.errorCode?{...ownedObjective,errorCode:report.errorCode}:ownedObjective)},updated_at=now() WHERE id=${id} AND deployment_id=${deployment.deploymentId} AND state=${prior.state} AND trace=${sql.json(previous)} RETURNING id,state,trace,stop_requested`;
     if(!updated)throw conflict('AGENT_RUN_CHANGED');
     return {id,state:updated.state,traceLength:updated.trace.length,stopRequested:updated.stop_requested,source:'AGENT_REPORTED'};
   });

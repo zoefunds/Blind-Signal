@@ -89,7 +89,7 @@
     "agent:run": "tsx apps/agent/src/runner.ts",
     "agent:listen": "tsx apps/agent/src/listener.ts",
     "agent:signer-test": "node --import=tsx tests/security/agent-signer-guard.mjs",
-    "agent:planner-test": "node --import=tsx tests/agent/objective-schema.mjs && node --import=tsx tests/agent/planner.mjs",
+    "agent:planner-test": "node --import=tsx tests/agent/objective-schema.mjs && node --import=tsx tests/agent/planner.mjs && node --import=tsx tests/agent/report-integrity.mjs",
     "agent:signer-verify": "node --import=tsx scripts/verify-constrained-agent-run.ts",
     "testnet:refresh-snapshots": "tsx scripts/refresh-snapshots.ts",
     "testnet:sync-rotated-snapshots": "tsx scripts/sync-provider-rotated-snapshots.ts",
