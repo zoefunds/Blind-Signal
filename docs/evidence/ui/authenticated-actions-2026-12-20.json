@@ -1,0 +1,35 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "mode": "ISOLATED_MESSAGE_SIGNERS_NO_TRANSACTION_SIGNING",
+  "roles": [
+    {
+      "role": "buyer",
+      "address": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+      "checks": [
+        "My purchases fetched role-filtered Testnet jobs",
+        "Agent-signed fetched role-filtered Testnet jobs",
+        "Provider jobs fetched role-filtered Testnet jobs",
+        "All public queries reset the role filter",
+        "Receipt #62 proof verified in browser",
+        "Published threshold selection updated"
+      ],
+      "messageSignatures": 1,
+      "transactionSignatures": 0,
+      "pageErrors": []
+    },
+    {
+      "role": "provider",
+      "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "checks": [
+        "Seven-day provider earnings fetched from hosted API",
+        "Service #6 earnings filter fetched from hosted API",
+        "Incomplete service form did not advance or publish"
+      ],
+      "messageSignatures": 1,
+      "transactionSignatures": 0,
+      "pageErrors": []
+    }
+  ],
+  "passed": true
+}

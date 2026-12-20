@@ -182,7 +182,7 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
         <Panel title="Confirmed settlement history">
           <div className="form-grid" style={{ marginBottom: 20 }}>
             <Field label="Service">
-              <select value={serviceFilter} onChange={(event) => setServiceFilter(event.target.value)}>
+              <select aria-label="Service" value={serviceFilter} onChange={(event) => setServiceFilter(event.target.value)}>
                 <option value="">All services</option>
                 {services.data?.data.map((service) => <option key={service.id} value={service.id}>{service.metadata?.title ?? `Service #${service.id}`} · #{service.id}</option>)}
               </select>
