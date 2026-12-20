@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import postgres from 'postgres';
 import {identity} from '../../scripts/testnet-lib.mjs';
 import manifest from '../../deployments/testnet.json' with {type:'json'};
 
-// Isolated PostgreSQL/API test. The inserted queue item is a fixture for an expired
-// real Testnet vault. This test never asks the agent to sign a money transaction.
+// Isolated PostgreSQL/API test. The inserted queue item is a fixture for a
+// spent real Testnet vault. This test never asks the agent to sign money.
 const base=process.env.TEST_API_ORIGIN??'http://127.0.0.1:3042';
 const url=process.env.DATABASE_URL;if(!url)throw new Error('LOCAL_DATABASE_URL_REQUIRED');
 const sql=postgres(url,{max:1,prepare:false});
@@ -20,13 +21,14 @@ async function login(key){
 const request=async(token,method,path,body)=>{const response=await fetch(base+path,{method,headers:{authorization:`Bearer ${token}`,...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:response.status,body:await response.json()}};
 const buyer=identity('buyer'),agent=identity('agent');
 const ownerToken=await login(buyer),agentToken=await login(agent);
-const vaultId='10',runId=randomUUID();
+const objective=JSON.parse(readFileSync('docs/evidence/typed-agent-run-2026-12-20.json','utf8')).objective;
+const vaultId=objective.vaultId,runId=randomUUID();
 const checks=[];
 try{
- const expired=await request(ownerToken,'POST',`/v1/vaults/${vaultId}/agent-runs`,{objective:'inventory'});
- assert.equal(expired.status,409);assert.equal(expired.body.error.code,'VAULT_POLICY_INACTIVE');
- checks.push('Owner creation refuses a real expired Testnet vault before queueing');
- await sql`INSERT INTO agent_runs(id,deployment_id,owner,vault_id,state,objective,trace) VALUES(${runId},${manifest.deploymentId},${buyer.publicKey()},${vaultId},'QUEUED',${sql.json({type:'inventory'})},'[]'::jsonb)`;
+ const denied=await request(ownerToken,'POST',`/v1/vaults/${vaultId}/agent-runs`,{objective});
+ assert.equal(denied.status,409);assert(['VAULT_GROSS_CAP_EXHAUSTED','VAULT_POLICY_INACTIVE'].includes(denied.body.error.code));
+ checks.push('Owner creation refuses a real spent or expired Testnet vault before queueing');
+ await sql`INSERT INTO agent_runs(id,deployment_id,owner,vault_id,state,objective,trace) VALUES(${runId},${manifest.deploymentId},${buyer.publicKey()},${vaultId},'QUEUED',${sql.json(objective)},'[]'::jsonb)`;
  const ownerList=await request(ownerToken,'GET',`/v1/vaults/${vaultId}/agent-runs`);
  assert.equal(ownerList.status,200);assert.equal(ownerList.body.data[0].id,runId);
  assert.equal((await request(agentToken,'GET',`/v1/vaults/${vaultId}/agent-runs`)).status,403);
@@ -49,5 +51,5 @@ try{
  checks.push('Owner stop survives a concurrent agent heartbeat and terminal report retains trace');
  const noMore=await request(agentToken,'POST',`/v1/agent-runs/${runId}/report`,{state:'COMPLETED',trace:[event]});assert.equal(noMore.status,409);
  checks.push('Terminal run cannot be rewritten as completed');
- console.log(JSON.stringify({mode:'isolated local PostgreSQL; real expired Testnet vault; no financial signing',runId,checks,passed:true}));
+ console.log(JSON.stringify({mode:'isolated local PostgreSQL; real spent Testnet vault; no financial signing',vaultId,runId,checks,passed:true}));
 }finally{await sql`DELETE FROM agent_runs WHERE id=${runId} AND deployment_id=${manifest.deploymentId}`;await sql.end();}

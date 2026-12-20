@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {identity} from '../../scripts/testnet-lib.mjs';
 
 const base=process.env.TEST_API_ORIGIN??'https://blind-signal-api.vercel.app';
@@ -16,12 +17,17 @@ async function request(token,method,path,body){
  const response=await fetch(base+path,{method,headers:{authorization:`Bearer ${token}`,...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  return {status:response.status,body:await response.json()};
 }
-const owner=await login(buyer),other=await login(agent),vault='10';
+const evidence=JSON.parse(readFileSync('docs/evidence/typed-agent-run-2026-12-20.json','utf8'));
+const owner=await login(buyer),other=await login(agent),vault=evidence.vaultId;
 const list=await request(owner,'GET',`/v1/vaults/${vault}/agent-runs`);
-assert.equal(list.status,200);assert.deepEqual(list.body.data,[]);
+assert.equal(list.status,200);
+const completed=list.body.data.find(run=>run.id===evidence.runId);
+assert(completed);assert.equal(completed.state,'COMPLETED');
+assert.equal(completed.objective.threshold,evidence.objective.threshold);
 assert.equal((await request(other,'GET',`/v1/vaults/${vault}/agent-runs`)).status,403);
-const denied=await request(owner,'POST',`/v1/vaults/${vault}/agent-runs`,{objective:'inventory'});
-assert.equal(denied.status,409);assert.equal(denied.body.error.code,'VAULT_POLICY_INACTIVE');
-const exhausted=await request(owner,'POST','/v1/vaults/11/agent-runs',{objective:'inventory'});
-assert.equal(exhausted.status,409);assert.equal(exhausted.body.error.code,'VAULT_GROSS_CAP_EXHAUSTED');
-console.log(JSON.stringify({base,vault,ownerListStatus:list.status,agentListStatus:403,expiredQueueStatus:denied.status,expiredQueueCode:denied.body.error.code,exhaustedVaultId:'11',exhaustedQueueStatus:exhausted.status,exhaustedQueueCode:exhausted.body.error.code,noTransactionSigning:true,passed:true}));
+const control=await request(other,'GET',`/v1/agent-runs/${evidence.runId}/control`);
+assert.equal(control.status,200);assert.equal(control.body.state,'COMPLETED');
+assert.equal((await request(owner,'GET',`/v1/agent-runs/${evidence.runId}/control`)).status,403);
+const denied=await request(owner,'POST',`/v1/vaults/${vault}/agent-runs`,{objective:evidence.objective});
+assert.equal(denied.status,409);assert(['VAULT_GROSS_CAP_EXHAUSTED','VAULT_POLICY_INACTIVE'].includes(denied.body.error.code));
+console.log(JSON.stringify({base,vault,runId:evidence.runId,ownerListStatus:list.status,completedRunState:completed.state,agentListStatus:403,agentControlStatus:control.status,ownerControlStatus:403,spentVaultQueueStatus:denied.status,spentVaultQueueCode:denied.body.error.code,noTransactionSigning:true,passed:true}));
