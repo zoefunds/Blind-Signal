@@ -1,0 +1,28 @@
+{
+  "observedAtUtc": "2026-12-20T12:25:29.994Z",
+  "origin": "https://blind-signal.vercel.app",
+  "network": "Stellar Testnet",
+  "scope": "Hosted UI regression after rotation of the local automation buyer identity",
+  "observedChecks": [
+    "Transaction and trustline intent isolation",
+    "SDK signed-envelope recovery",
+    "33 standard route and viewport smoke checks",
+    "Landing navigation, live outcome, and API-backed interaction checks",
+    "25 routes at 320px and 3440px without overflow",
+    "Nine isolated wallet guard cases",
+    "Pending transaction and trustline recovery with intercepted financial POSTs",
+    "Provider heartbeat and failure monitors at 320px and 390px"
+  ],
+  "firstResponsiveAttempt": "Timed out awaiting /jobs rows at 3440px; direct revisit returned 24 real rows and the targeted and full rerun responsive sweeps both passed",
+  "fullSuiteExitCode": "Unavailable because the command session handle expired after the last monitor wrote a passing result",
+  "finalMonitorRetest": {
+    "command": "node tests/ui/provider-failure-monitor.mjs",
+    "exitCode": 0,
+    "passed": true,
+    "automatedWcagViolations": 0,
+    "pageErrors": []
+  },
+  "financialBroadcastsByHarness": 0,
+  "installedVarialFinancialApproval": "NOT_TESTED",
+  "overallBuildGate": "OPEN"
+}

@@ -28,6 +28,8 @@ if(prior?.hash){
  const transaction=await client.server.getTransaction(hash);
  if(transaction.status!=='SUCCESS')throw new Error(`ORIGINAL_DEPOSIT_RECONCILIATION_REQUIRED:${transaction.status}`);
  if(prior.stage==='CONFIRMED'){
+  const vault=await client.getVault(id);
+  if(vault.owner!==owner.publicKey())throw new Error('HISTORICAL_VAULT_OWNER_MISMATCH: archived deposit belongs to a different buyer identity');
   console.log(JSON.stringify({network:'Stellar Testnet',stage:'RECONCILED',vaultId:String(id),hash,noNewSignature:true}));
   process.exit(0);
  }

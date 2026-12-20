@@ -20,6 +20,8 @@ if(saved?.creationHash){
  vaultId=client.abi.spec.funcResToNative('create_vault',tx.returnValue!) as bigint;
  if(saved.stage==='CONFIRMED'){
   assert.equal(saved.vaultId,String(vaultId));
+  const vault=await client.getVault(vaultId);
+  if(vault.owner!==owner.publicKey())throw new Error('HISTORICAL_VAULT_OWNER_MISMATCH: archived vault belongs to a different buyer identity');
   console.log(JSON.stringify({network:'Stellar Testnet',stage:'RECONCILED',vaultId:String(vaultId),creationHash,noNewSignature:true}));
   process.exit(0);
  }
