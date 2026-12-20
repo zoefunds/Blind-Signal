@@ -1,0 +1,49 @@
+{
+  "recordedAtUtc": "2026-12-20T14:14:38Z",
+  "sourceCommit": "16e737a2ff97a112fb58293fae145bf2bc08431b",
+  "frontend": "https://blind-signal.vercel.app",
+  "frontendDeploymentId": "dpl_5atjGKZ3mmMdoiZddGpmLYYSQAnd",
+  "api": "https://blind-signal-api.vercel.app",
+  "apiDeploymentId": "dpl_5SdpApXwQaNyvvw7yJT4ntsaMuL4",
+  "commands": [
+    {
+      "command": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+      "exitCode": 0,
+      "observed": "33 route/viewport public smoke checks; 25 extreme-width routes at 320px and 3440px; marketplace, proof, wallet-guard, transaction recovery and provider monitor cases passed"
+    },
+    {
+      "command": "TEST_WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:a11y",
+      "exitCode": 0,
+      "observed": "25 routes, zero automated WCAG A/AA violations, five keyboard focus checks passed"
+    },
+    {
+      "command": "pnpm verify:deployment",
+      "exitCode": 0,
+      "ledger": 6350482,
+      "jobs": "62",
+      "services": "7",
+      "vaults": "16",
+      "accountingAvailableAtomic": "20000000",
+      "accountingPendingAtomic": "0",
+      "exactTestnetContractsAndOfficialUsdcSac": true
+    },
+    {
+      "command": "pnpm testnet:health",
+      "exitCode": 0,
+      "httpStatus": 200,
+      "indexLagLedgers": 7,
+      "coverageGap": false
+    }
+  ],
+  "realPublicOutcomesChecked": {
+    "settledJobId": "62",
+    "settlementHash": "722c32e96e2c7ffd5779e23cafbeb31069f877abf7ba6578afa66830faafca5a",
+    "publicProofVerifiedOnChain": true,
+    "refundedJobId": "55"
+  },
+  "financialSignatureOrBroadcastBySuites": false,
+  "installedVarialFinancialAcceptance": "NOT_RUN",
+  "allButtonsAcceptance": "NOT_RUN",
+  "hostedGithubCi": "BLOCKED_ACCOUNT_BILLING_LOCK",
+  "passedForObservedScope": true
+}
