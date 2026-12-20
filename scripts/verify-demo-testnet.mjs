@@ -17,7 +17,7 @@ const state=JSON.parse(readFileSync(statePath,'utf8'));
 assert.equal(state.stage,'VIDEO_RECORDED_VERIFIED');
 assert(/^[a-f0-9]{64}$/.test(state.fundingHash));
 assert(/^[a-f0-9]{64}$/.test(state.settlementHash));
-assert(existsSync(videoPath));
+if(!existsSync(videoPath))throw new Error('PUBLIC_VIDEO_NOT_STAGED: review and copy the recorded video to docs/evidence/media before running demo:verify');
 const sha256=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const client=new BlindSignalClient(manifest);
 await client.verifyDeployment();

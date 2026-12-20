@@ -1,0 +1,46 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "jobId": "58",
+  "fundingHash": "b93c1518057c03cdc1024280cd31943022034fb018fb28ccfa3d3c8df4ed6718",
+  "fundingLedger": 6347606,
+  "settlementHash": "5ccb15fe4f47ec3e2bffa85f3321da459eddf3d50556bf5d7ebde2cb0b1f2dc2",
+  "settlementLedger": 6347608,
+  "serviceId": "1",
+  "snapshotVersion": "8",
+  "priceAtomic": "5000000",
+  "payoutAtomic": "4900000",
+  "feeAtomic": "100000",
+  "answer": true,
+  "proofDigest": "24020baca750a2d6d674a83bc737eb204440b7dca24f95cc290c78393ba8cd03",
+  "proofVerifiedOnChain": true,
+  "publicBundleVerified": true,
+  "officialAssetEffects": {
+    "buyerDebit": "0.5000000",
+    "escrowCredit": "0.5000000",
+    "providerCredit": "0.4900000",
+    "treasuryCredit": "0.0100000"
+  },
+  "balances": {
+    "buyer": {
+      "address": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+      "beforeAtomic": "50000000",
+      "afterAtomic": "45000000",
+      "deltaAtomic": "-5000000"
+    },
+    "provider": {
+      "address": "GALCPA72FM57TDXEMPWJMZD2TEBCV42KHNDVSJFYBQRJVIQHMLERQCVH",
+      "beforeAtomic": "121500000",
+      "afterAtomic": "126400000",
+      "deltaAtomic": "4900000"
+    },
+    "treasury": {
+      "address": "GBZAC5O7YOF345TCOYGAIPIG2K4TPCFDGATVMEI6N5OXSD64ZLOQOD6D",
+      "beforeAtomic": "3800000",
+      "afterAtomic": "3900000",
+      "deltaAtomic": "100000"
+    }
+  },
+  "mode": "READ_ONLY_NO_SIGNING_OR_BROADCAST",
+  "passed": true
+}
