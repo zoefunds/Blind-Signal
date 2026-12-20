@@ -621,6 +621,7 @@ function NotificationList() {
         id: string;
         tx_hash: string;
         ledger: number;
+        unread: boolean;
         data: { data: { id: string; kind: string } };
       }[];
       readThroughLedger: number;
@@ -680,8 +681,8 @@ function NotificationList() {
                   Query #{n.data.data.id} ·{" "}
                   {n.data.data.kind.replaceAll("_", " ")}
                 </h2>
-                <Pill tone={n.ledger > q.data.readThroughLedger ? "warning" : "success"}>
-                  {n.ledger > q.data.readThroughLedger ? "New" : "Read"}
+                <Pill tone={n.unread ? "warning" : "success"}>
+                  {n.unread ? "New" : "Read"}
                 </Pill>
               </div>
               <p>Recorded at ledger {n.ledger.toLocaleString()}.</p>
