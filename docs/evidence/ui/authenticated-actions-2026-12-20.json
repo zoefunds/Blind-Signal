@@ -16,6 +16,7 @@
       ],
       "messageSignatures": 1,
       "transactionSignatures": 0,
+      "metadataWrites": 0,
       "pageErrors": []
     },
     {
@@ -24,10 +25,11 @@
       "checks": [
         "Seven-day provider earnings fetched from hosted API",
         "Service #6 earnings filter fetched from hosted API",
-        "Incomplete service form did not advance or publish"
+        "Service wizard validated eight fields inline including markup rejection, retained entered values across steps, passed automated WCAG A/AA, and never published"
       ],
       "messageSignatures": 1,
       "transactionSignatures": 0,
+      "metadataWrites": 0,
       "pageErrors": []
     }
   ],

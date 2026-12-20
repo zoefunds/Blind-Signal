@@ -331,6 +331,7 @@ export function NewService() {
   );
 }
 function ServiceForm() {
+  type ServiceField = "scopeName" | "slots" | "title" | "description" | "tiers" | "price" | "timeout" | "maxAge";
   const w = useWallet(),
     router = useRouter(),
     [step, setStep] = useState(1),
@@ -345,7 +346,15 @@ function ServiceForm() {
     [price, setPrice] = useState("0.50"),
     [timeout, setTimeoutValue] = useState("600"),
     [maxAge, setMaxAge] = useState("86400"),
+    [fieldErrors, setFieldErrors] = useState<Partial<Record<ServiceField, string>>>({}),
     [error, setError] = useState<unknown>(null);
+  function clearField(field: ServiceField) {
+    setFieldErrors(previous => ({ ...previous, [field]: undefined }));
+  }
+  function invalid(field: ServiceField, message: string): never {
+    setFieldErrors(previous => ({ ...previous, [field]: message }));
+    throw new Error(message);
+  }
   function validateScope() {
     const names = slots.split("\n").map((s) => s.trim());
     if (
@@ -353,15 +362,19 @@ function ServiceForm() {
       new Set(names).size !== 16 ||
       names.some((s) => !s || s.length > 64)
     )
-      throw new Error("Use exactly 16 unique slot labels, one per line.");
+      invalid("slots", "Use exactly 16 unique slot labels, one per line.");
+    if (names.some(name => /[<>]/.test(name)))
+      invalid("slots", "Slot labels cannot contain HTML markup characters.");
     if (!scopeName.trim())
-      throw new Error("Enter an explicit SKU or revenue period.");
+      invalid("scopeName", "Enter an explicit SKU or revenue period.");
+    if (/[<>]/.test(scopeName))
+      invalid("scopeName", "The SKU or revenue period cannot contain HTML markup characters.");
     return names;
   }
   function validatePolicy() {
     const thresholds = tiers.split(",").map((s) => {
       if (!/^[1-9][0-9]*$/.test(s.trim()))
-        throw new Error("Thresholds must be positive integer values.");
+        invalid("tiers", "Thresholds must be positive integer values.");
       return BigInt(s.trim());
     });
     if (
@@ -371,27 +384,24 @@ function ServiceForm() {
         (t, i) => t > 68719476720n || (i > 0 && t <= thresholds[i - 1]),
       )
     )
-      throw new Error(
+      invalid("tiers",
         "Use 1–8 strictly increasing threshold tiers within the 16-slot bound.",
       );
-    if (
-      !/^\d+$/.test(timeout) ||
-      !/^\d+$/.test(maxAge) ||
-      BigInt(timeout) < 30n ||
-      BigInt(timeout) > 86400n ||
-      BigInt(maxAge) < BigInt(timeout) ||
-      BigInt(maxAge) > 2592000n
-    )
-      throw new Error(
-        "Timeout must be 30–86400 seconds; maximum age must cover it and be at most 30 days.",
-      );
+    if (!/^\d+$/.test(timeout) || BigInt(timeout) < 30n || BigInt(timeout) > 86400n)
+      invalid("timeout", "Proof timeout must be 30–86400 seconds.");
+    if (!/^\d+$/.test(maxAge) || BigInt(maxAge) < BigInt(timeout) || BigInt(maxAge) > 2592000n)
+      invalid("maxAge", "Maximum snapshot age must cover the proof timeout and be at most 30 days.");
     if (title.trim().length < 3)
-      throw new Error("Enter a title with at least three characters.");
+      invalid("title", "Enter a title with at least three characters.");
+    if (/[<>]/.test(title))
+      invalid("title", "The title cannot contain HTML markup characters.");
+    if (/[<>]/.test(description))
+      invalid("description", "The description cannot contain HTML markup characters.");
     let priceAtomic: bigint;
     try {
       priceAtomic = parseMoney(price);
     } catch {
-      throw new Error("Enter a positive test USDC price with at most seven decimal places.");
+      invalid("price", "Enter a positive test USDC price with at most seven decimal places.");
     }
     return { thresholds, priceAtomic };
   }
@@ -454,11 +464,12 @@ function ServiceForm() {
                   <option value="2">Revenue threshold · USD cents</option>
                 </select>
               </Field>
-              <Field label={template === "1" ? "Exact SKU" : "Revenue period"}>
+              <Field label={template === "1" ? "Exact SKU" : "Revenue period"} error={fieldErrors.scopeName}>
                 <input
                   maxLength={80}
                   value={scopeName}
-                  onChange={(e) => setScopeName(e.target.value)}
+                  aria-invalid={!!fieldErrors.scopeName}
+                  onChange={(e) => { setScopeName(e.target.value); clearField("scopeName"); }}
                   placeholder={
                     template === "1" ? "BS-SENSOR-01" : "2026-12 synthetic"
                   }
@@ -467,57 +478,66 @@ function ServiceForm() {
               <Field
                 label="16 fixed slot labels"
                 hint="One public label per line. Keep the ordering stable; quantities remain private."
+                error={fieldErrors.slots}
               >
                 <textarea
                   rows={8}
                   value={slots}
-                  onChange={(e) => setSlots(e.target.value)}
+                  aria-invalid={!!fieldErrors.slots}
+                  onChange={(e) => { setSlots(e.target.value); clearField("slots"); }}
                 />
               </Field>
             </>
           ) : step === 2 ? (
             <>
-              <Field label="Public service title">
+              <Field label="Public service title" error={fieldErrors.title}>
                 <input
                   maxLength={100}
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  aria-invalid={!!fieldErrors.title}
+                  onChange={(e) => { setTitle(e.target.value); clearField("title"); }}
                 />
               </Field>
-              <Field label="Description">
+              <Field label="Description" error={fieldErrors.description}>
                 <textarea
                   rows={3}
                   maxLength={2000}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  aria-invalid={!!fieldErrors.description}
+                  onChange={(e) => { setDescription(e.target.value); clearField("description"); }}
                 />
               </Field>
               <Field
                 label="Approved thresholds"
                 hint="Comma-separated positive integers, strictly increasing; maximum eight."
+                error={fieldErrors.tiers}
               >
                 <input
                   value={tiers}
-                  onChange={(e) => setTiers(e.target.value)}
+                  aria-invalid={!!fieldErrors.tiers}
+                  onChange={(e) => { setTiers(e.target.value); clearField("tiers"); }}
                 />
               </Field>
               <div className="form-grid">
-                <Field label="Price (test USDC)">
+                <Field label="Price (test USDC)" error={fieldErrors.price}>
                   <input
                     value={price}
-                    onChange={(e) => setPrice(e.target.value)}
+                    aria-invalid={!!fieldErrors.price}
+                    onChange={(e) => { setPrice(e.target.value); clearField("price"); }}
                   />
                 </Field>
-                <Field label="Proof timeout (seconds)">
+                <Field label="Proof timeout (seconds)" error={fieldErrors.timeout}>
                   <input
                     value={timeout}
-                    onChange={(e) => setTimeoutValue(e.target.value)}
+                    aria-invalid={!!fieldErrors.timeout}
+                    onChange={(e) => { setTimeoutValue(e.target.value); clearField("timeout"); }}
                   />
                 </Field>
-                <Field label="Maximum snapshot age (seconds)">
+                <Field label="Maximum snapshot age (seconds)" error={fieldErrors.maxAge}>
                   <input
                     value={maxAge}
-                    onChange={(e) => setMaxAge(e.target.value)}
+                    aria-invalid={!!fieldErrors.maxAge}
+                    onChange={(e) => { setMaxAge(e.target.value); clearField("maxAge"); }}
                   />
                 </Field>
               </div>
@@ -562,6 +582,7 @@ function ServiceForm() {
               <Button
                 onClick={() => {
                   setError(null);
+                  setFieldErrors({});
                   try {
                     validateScope();
                     if (step === 2) validatePolicy();
