@@ -1,0 +1,35 @@
+{
+  "observedAtUtc": "2026-12-20T09:40:20Z",
+  "network": "Stellar Testnet",
+  "verifierId": "CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU",
+  "commands": [
+    "pnpm zk:test",
+    "pnpm testnet:verifier",
+    "pnpm verify:deployment",
+    "pnpm testnet:health"
+  ],
+  "newProofs": [
+    { "case": "inventory-yes", "proofSha256": "4ff053f9f6172a87cc5b057d2b0af9bc0c93f08cb9d2ff1ce5994c23c7662a7d" },
+    { "case": "inventory-no", "proofSha256": "69d9338389535cdc4b9897567eb66ae6ec06cd35ce69a7c038dc476d802d24f3" },
+    { "case": "inventory-equality", "proofSha256": "27a5b1b259caf171c419ee0cb41f368425fd2b93f2b7eac296c9f39e6b900e4f" },
+    { "case": "revenue-yes", "proofSha256": "7d365b0229ae49a10bb8c72599a400e0f1d1965d275b07961b79e9759844a28b" },
+    { "case": "revenue-no", "proofSha256": "4ef63ac58794e50e9ba2b112d53f4fb9a2f1ef7739b4b1e5bd0525d61aca35dc" },
+    { "case": "zero", "proofSha256": "db022e91ff05052bbf68cfea5a07d6c4873ff9434ac1dd80623c98df768b37ff" },
+    { "case": "max", "proofSha256": "b0b4fd3c4137898ec75b2753d173330f4cd1de818be0bd6bcf0c7d0d8ff49a7f" }
+  ],
+  "circuitChecksPassed": 38,
+  "deployedVerifierRpcSimulations": { "acceptedValid": 7, "rejectedInvalid": 13, "totalPassed": 20 },
+  "deploymentRecheck": {
+    "ledger": 6344432,
+    "jobs": 57,
+    "services": 7,
+    "vaults": 12,
+    "officialUsdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "availableAtomic": "20000000",
+    "pendingAtomic": "0",
+    "verified": true
+  },
+  "hostedApiReady": true,
+  "hostedApiIndexLagLedgers": 17,
+  "scope": "New synthetic public proof bundles, local circuit checks and read-only deployed Testnet RPC simulations. No transaction, signature or USDC transfer was sent. These simulations do not close installed-wallet or hosted-CI acceptance gaps."
+}

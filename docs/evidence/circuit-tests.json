@@ -3,37 +3,37 @@
     {
       "name": "inventory-yes",
       "status": "PASS",
-      "provingMs": 797
+      "provingMs": 587
     },
     {
       "name": "inventory-no",
       "status": "PASS",
-      "provingMs": 1819
+      "provingMs": 512
     },
     {
       "name": "inventory-equality",
       "status": "PASS",
-      "provingMs": 1797
+      "provingMs": 496
     },
     {
       "name": "revenue-yes",
       "status": "PASS",
-      "provingMs": 1272
+      "provingMs": 519
     },
     {
       "name": "revenue-no",
       "status": "PASS",
-      "provingMs": 1270
+      "provingMs": 548
     },
     {
       "name": "zero",
       "status": "PASS",
-      "provingMs": 1083
+      "provingMs": 508
     },
     {
       "name": "max",
       "status": "PASS",
-      "provingMs": 1008
+      "provingMs": 495
     },
     {
       "name": "reject-modified-answer",
