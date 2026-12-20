@@ -1,0 +1,17 @@
+{
+  "network": "Stellar Testnet",
+  "configuredVaultId": "13",
+  "configuredServiceIds": [
+    "1"
+  ],
+  "missingLocalPolicyRejected": true,
+  "otherVaultRejected": true,
+  "otherServiceRejected": true,
+  "jobCountBefore": "59",
+  "jobCountAfter": "59",
+  "newDurablePurchaseIntents": 0,
+  "signatures": 0,
+  "broadcasts": 0,
+  "scope": "LIVE_MCP_TOOL_DISCOVERY_AND_PRE_SIGN_DENIALS",
+  "passed": true
+}

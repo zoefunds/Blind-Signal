@@ -33,7 +33,7 @@ if(!prior)assert.equal(before-afterFund,5_000_000n);
 json(evidencePath,{network:'Stellar Testnet',deploymentId:deployment.deploymentId,asset:deployment.asset,issuer:USDC.getIssuer(),buyer:buyer.publicKey(),jobId:String(jobId),fundingHash:funding.hash,fundingLedger:funding.ledger,buyerBeforeAtomic:String(before),buyerAfterFundAtomic:String(afterFund),priceAtomic:'5000000',stage:'FUNDED_WAITING_EXPIRY'});
 
 while(await ledgerNow()<funded.terms.expires_at)await new Promise(resolve=>setTimeout(resolve,3000));
-const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent'} as Record<string,string>,stderr:'pipe'});
+const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent',BLINDSIGNAL_MCP_VAULT_ID:'10',BLINDSIGNAL_MCP_SERVICE_IDS:'1'} as Record<string,string>,stderr:'pipe'});
 const mcp=new Client({name:'blindsignal-refund-live',version:'0.1.0'});
 let refund:{status:string;hash?:string;jobId?:string};
 try{

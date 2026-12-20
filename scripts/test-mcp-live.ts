@@ -8,7 +8,7 @@ import {json} from './testnet-lib.mjs';
 const evidencePath='docs/evidence/mcp-live-smoke.json';
 const prior=existsSync(evidencePath)?JSON.parse(readFileSync(evidencePath,'utf8')):null;
 const before=await chain.getCounters();
-const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent'} as Record<string,string>,stderr:'pipe'});
+const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent',BLINDSIGNAL_MCP_VAULT_ID:'3',BLINDSIGNAL_MCP_SERVICE_IDS:'1'} as Record<string,string>,stderr:'pipe'});
 const client=new Client({name:'blindsignal-live-acceptance',version:'0.1.0'});
 let result:{hash:string;status:string;jobId?:string;reconciliationRequired?:boolean};
 try{

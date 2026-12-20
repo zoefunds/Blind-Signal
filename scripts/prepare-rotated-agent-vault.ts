@@ -7,8 +7,10 @@ import {identity,json} from './testnet-lib.mjs';
 
 // One fresh policy for the rotated local buyer. Keep the signed envelope private;
 // any interrupted attempt must reconcile its original hash before a new signature.
-const statePath='private/rotated-agent-vault-2026-12-20.json';
-const evidencePath='docs/evidence/rotated-agent-vault-2026-12-20.json';
+const label=process.argv[2]??'rotated-agent-vault-2026-12-20';
+if(!/^[a-z0-9-]{1,64}$/.test(label))throw new Error('VAULT_RUN_LABEL_INVALID');
+const statePath=`private/${label}.json`;
+const evidencePath=`docs/evidence/${label}.json`;
 const owner=identity('buyer'),agent=identity('agent');
 const client=new BlindSignalClient(deployment,{
  publicKey:owner.publicKey(),networkPassphrase:deployment.networkPassphrase,

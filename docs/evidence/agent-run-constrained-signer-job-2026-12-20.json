@@ -1,0 +1,35 @@
+{
+  "run": "constrained-signer-job-2026-12-20",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "vaultId": "14",
+  "objective": "inventory",
+  "planner": "DETERMINISTIC",
+  "trace": [
+    {
+      "stage": "POLICY_VALIDATED"
+    },
+    {
+      "stage": "SERVICE_SELECTED",
+      "serviceId": "1",
+      "threshold": "500"
+    },
+    {
+      "stage": "SUBMITTED",
+      "hash": "abbf716589854605237b79ae3cd9c5e7cb8819153c9e69647be46ae6d11cd49a"
+    },
+    {
+      "stage": "FUNDED",
+      "jobId": "60",
+      "hash": "abbf716589854605237b79ae3cd9c5e7cb8819153c9e69647be46ae6d11cd49a"
+    },
+    {
+      "stage": "ANSWER_CONFIRMED",
+      "answer": true,
+      "jobId": "60"
+    },
+    {
+      "stage": "RECOMMENDATION",
+      "text": "Threshold met in the committed synthetic snapshot. No external order placed."
+    }
+  ]
+}

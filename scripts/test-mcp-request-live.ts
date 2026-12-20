@@ -18,7 +18,7 @@ assert.equal(quote.price,5_000_000n);
 const vaultId=await writeChain<bigint>(owner,'create_vault',{owner:owner.publicKey(),params:{agent:agent.publicKey(),allowed:[1n],per_job_max:5_000_000n,gross_cap:5_000_000n,expires_at:(await ledgerNow())+3600n,deposit:5_000_000n}},'mcp-request-live-vault');
 const vaultTx=JSON.parse(readFileSync('docs/evidence/mcp-request-live-vault.json','utf8'));
 const expectedVersion=prior?String(prior.expectedSnapshotVersion):String(quote.snapshot_version);
-const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent'} as Record<string,string>,stderr:'pipe'});
+const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent',BLINDSIGNAL_MCP_VAULT_ID:String(vaultId),BLINDSIGNAL_MCP_SERVICE_IDS:'1'} as Record<string,string>,stderr:'pipe'});
 const mcp=new Client({name:'blindsignal-request-live',version:'0.1.0'});
 const intent={runId:'mcp-request-live-job',vaultId:String(vaultId),serviceId:'1',threshold:'500',expectedPriceAtomic:'5000000',expectedSnapshotVersion:expectedVersion};
 let result:{status:string;hash:string;jobId?:string};

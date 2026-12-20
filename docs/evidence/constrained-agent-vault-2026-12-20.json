@@ -1,0 +1,21 @@
+{
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "stage": "CONFIRMED",
+  "vaultId": "14",
+  "creationHash": "181293435e826eb8e5b5066902f6e379d3e88bebf9690393676205ba305dfdc2",
+  "creationLedger": 6349417,
+  "owner": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+  "agent": "GA3PDG56TRGTTOS7KA2N3NNAXC3IRLHCFV7R4VDN5ZHF3Y5EQL4WGNO3",
+  "allowedServiceIds": [
+    "1"
+  ],
+  "depositAtomic": "5000000",
+  "perJobMaxAtomic": "5000000",
+  "grossCapAtomic": "5000000",
+  "availableAtomic": "5000000",
+  "pendingAtomic": "0",
+  "grossReservedEverAtomic": "0",
+  "expiresAt": "1797785131",
+  "passed": true
+}

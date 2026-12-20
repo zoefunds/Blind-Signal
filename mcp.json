@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "blindsignal-testnet": {
+      "command": "pnpm",
+      "args": ["mcp:stdio"],
+      "env": {"BLINDSIGNAL_MCP_AGENT": ""}
+    }
+  }
+}

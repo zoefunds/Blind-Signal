@@ -2,7 +2,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync,renameSync,rmdirSync,ope
 import {identity,json} from '../../../scripts/testnet-lib.mjs';
 import {deployment} from '../../../scripts/protocol-lib.js';
 import {BlindSignalClient} from '../../../packages/sdk/src/index.ts';
-import {TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
+import {assertAgentSigningIntent,type AgentSigningIntent} from '../../../packages/sdk/src/constrained-agent-signer.ts';
 
 const argv=process.argv.slice(2);
 const option=(name:string)=>argv[argv.indexOf(name)+1];
@@ -26,7 +26,12 @@ try{
  const trace:Array<Record<string,unknown>>=existsSync(evidencePath)?JSON.parse(readFileSync(evidencePath,'utf8')).trace:[];
  function record(stage:string,fields:Record<string,unknown>={}){trace.push({stage,...fields});json(evidencePath,{run,deploymentId:deployment.deploymentId,vaultId:String(id),objective,planner:'DETERMINISTIC',trace});console.log(JSON.stringify({stage,...fields}));}
  const key=identity('agent');
- const client=new BlindSignalClient(deployment,{publicKey:key.publicKey(),networkPassphrase:deployment.networkPassphrase,signTransaction:async xdr=>{const tx=TransactionBuilder.fromXDR(xdr,deployment.networkPassphrase) as Transaction;tx.sign(key);return tx.toXDR();}});
+ let approved:AgentSigningIntent|undefined;
+ const client=new BlindSignalClient(deployment,{publicKey:key.publicKey(),networkPassphrase:deployment.networkPassphrase,signTransaction:async xdr=>{
+  if(!approved)throw new Error('AGENT_SIGNER_INTENT_MISSING');
+  const tx=assertAgentSigningIntent(xdr,approved);
+  tx.sign(key);return tx.toXDR();
+ }});
  await client.verifyDeployment();
  let jobId:bigint|undefined=state.jobId?BigInt(state.jobId):undefined;
  if(state.hash){
@@ -50,6 +55,7 @@ try{
   record('SERVICE_SELECTED',{serviceId:String(selected.serviceId),threshold:String(selected.threshold)});
   const quote=await client.quote(selected.serviceId,selected.threshold);
   const {expiresAt,fee,payout,asOfLedger,...terms}=quote;
+  approved={kind:'purchase',agent:key.publicKey(),protocolId:deployment.protocolId,networkPassphrase:deployment.networkPassphrase,abi:client.abi,vaultId:id,allowedServiceIds:vault.allowed,threshold:selected.threshold,maxPriceAtomic:vault.per_job_max,expectedQuote:terms};
   save();
   let result;
   try{result=await client.mutate<bigint>('create_agent_job',{id,quote:terms},hash=>{state.hash=hash;state.status='SUBMITTED';save();record('SUBMITTED',{hash});});}

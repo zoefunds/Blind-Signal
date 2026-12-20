@@ -22,7 +22,7 @@ const cases:Record<string,unknown>[]= [
 const runFiles=()=>readdirSync('private/mcp-runs').sort();
 const beforeJobs=(await chain.getCounters()).jobs;
 const beforeFiles=runFiles();
-const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent'} as Record<string,string>,stderr:'pipe'});
+const transport=new StdioClientTransport({command:process.execPath,args:['--import=tsx','apps/mcp/src/server.ts'],cwd:process.cwd(),env:{...process.env,BLINDSIGNAL_MCP_AGENT:'local-testnet-agent',BLINDSIGNAL_MCP_VAULT_ID:'4',BLINDSIGNAL_MCP_SERVICE_IDS:'1'} as Record<string,string>,stderr:'pipe'});
 const client=new Client({name:'blindsignal-hostile-input-test',version:'0.1.0'});
 try{
   await client.connect(transport);

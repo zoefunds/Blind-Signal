@@ -3,16 +3,27 @@ import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {readFileSync} from 'node:fs';
 import {BlindSignalClient,hex} from '../../../packages/sdk/src/index.ts';
+import {assertAgentSigningIntent} from '../../../packages/sdk/src/constrained-agent-signer.ts';
 import {wire} from '../../../packages/schemas/src/index.ts';
 import {identity} from '../../../scripts/testnet-lib.mjs';
-import {TransactionBuilder,type Transaction} from '@stellar/stellar-sdk';
 import {agentPurchase} from './purchase.js';
 import {refundExpiredQuery} from './refund.js';
 import {Id,Atomic} from '../../../packages/schemas/src/index.js';
 const manifest=JSON.parse(readFileSync('deployments/testnet.json','utf8'));
 const key=process.env.BLINDSIGNAL_MCP_AGENT==='local-testnet-agent'?identity('agent'):null;
-const signer=key?{publicKey:key.publicKey(),networkPassphrase:manifest.networkPassphrase,signTransaction:async(xdr:string)=>{const tx=TransactionBuilder.fromXDR(xdr,manifest.networkPassphrase) as Transaction;tx.sign(key);return tx.toXDR();}}:undefined;
-const client=new BlindSignalClient(manifest,signer);
+const localVault=process.env.BLINDSIGNAL_MCP_VAULT_ID;
+const localServices=process.env.BLINDSIGNAL_MCP_SERVICE_IDS?.split(',')??[];
+if(key&&(!localVault||!/^[1-9][0-9]*$/.test(localVault)||localServices.length===0||localServices.some(id=>!/^[1-9][0-9]*$/.test(id))||new Set(localServices).size!==localServices.length))throw new Error('MCP_LOCAL_AGENT_POLICY_REQUIRED: set BLINDSIGNAL_MCP_VAULT_ID and BLINDSIGNAL_MCP_SERVICE_IDS');
+const client=new BlindSignalClient(manifest);
+function scopedClient(intent:{kind:'purchase';vaultId:bigint;serviceId:bigint;threshold:bigint;maxPriceAtomic:bigint}|{kind:'refund';jobId:bigint}){
+ if(!key||!localVault)throw new Error('MCP_LOCAL_SIGNER_UNAVAILABLE');
+ if(intent.kind==='purchase'&&(intent.vaultId!==BigInt(localVault)||!localServices.includes(String(intent.serviceId))))throw new Error('MCP_LOCAL_AGENT_POLICY_DENIED');
+ const signer={publicKey:key.publicKey(),networkPassphrase:manifest.networkPassphrase,signTransaction:async(xdr:string)=>{
+  const tx=assertAgentSigningIntent(xdr,{agent:key.publicKey(),protocolId:manifest.protocolId,networkPassphrase:manifest.networkPassphrase,abi:client.abi,...(intent.kind==='purchase'?{kind:'purchase' as const,vaultId:intent.vaultId,allowedServiceIds:localServices.map(BigInt),threshold:intent.threshold,maxPriceAtomic:intent.maxPriceAtomic}:{kind:'refund' as const,jobId:intent.jobId})});
+  tx.sign(key);return tx.toXDR();
+ }};
+ return new BlindSignalClient(manifest,signer);
+}
 const server=new McpServer({name:'blindsignal-testnet',version:'0.1.0'});
 const output=(value:unknown)=>({content:[{type:'text' as const,text:JSON.stringify(wire(value))}]});
 const fieldHex=z.string().regex(/^[0-9a-f]{64}$/);
@@ -33,7 +44,13 @@ server.registerTool('get_service_quote',{description:'Read a fresh contract-comp
 server.registerTool('check_agent_budget',{description:'Read an actual vault policy and its remaining lifetime gross allocation; no funds move.',inputSchema:z.strictObject({vaultId:Id})},async({vaultId})=>{const vault=await client.getVault(BigInt(vaultId));return output({source:'AUTHORITATIVE_RPC',vault,remainingGross:vault.gross_cap-vault.gross_reserved_ever});});
 server.registerTool('get_proof_status',{description:'Read authoritative on-chain job status. Provider telemetry is not proof of settlement.',inputSchema:z.strictObject({jobId:Id})},async({jobId})=>{const job=await client.getJob(BigInt(jobId));return output({source:'AUTHORITATIVE_RPC',jobId,status:job.status,answer:job.status===2?job.answer:null,proofDigest:job.status===2?job.proof_digest:null});});
 server.registerTool('get_verified_result',{description:'Return a result only after a Testnet contract settlement; a pending or refunded job is rejected.',inputSchema:z.strictObject({jobId:Id})},async({jobId})=>{const receipt=await client.verifyReceipt(BigInt(jobId));if(!receipt.proofVerifiedOnChain)throw new Error('JOB_NOT_SETTLED');return output({source:'AUTHORITATIVE_RPC',jobId,answer:receipt.job.answer,proofDigest:receipt.job.proof_digest,receipt});});
-if(signer)server.registerTool('agent_purchase',{description:'Fund one job using the dedicated local Testnet agent key and a stable run ID. Repeated calls reconcile the original signed hash; unresolved transactions never create another purchase. Contract enforces allowlist, limits, expiry and revocation.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),vaultId:Id,serviceId:Id,threshold:Id})},async(args)=>output(await agentPurchase(client,args,signer.publicKey)));
-if(signer)server.registerTool('request_verified_query',{description:'Fund one policy-approved Testnet query only if its price and snapshot match the approved preview. This moves vault USDC to job escrow; use a stable run ID to reconcile any uncertain transaction.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),vaultId:Id,serviceId:Id,threshold:Id,expectedPriceAtomic:Atomic,expectedSnapshotVersion:Id})},async(args)=>output(await agentPurchase(client,args,signer.publicKey)));
-if(signer)server.registerTool('refund_expired_query',{description:'Submit a Testnet refund only after expiry to the original buyer or vault stored on chain. This spends the local signer’s XLM network fee; a stable run ID reconciles an uncertain hash before any retry.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),jobId:Id})},async({runId,jobId})=>output(await refundExpiredQuery(client,runId,jobId)));
+if(key)server.registerTool('agent_purchase',{description:'Fund one job using the dedicated local Testnet agent key and a stable run ID. Repeated calls reconcile the original signed hash; unresolved transactions never create another purchase. Contract enforces allowlist, limits, expiry and revocation.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),vaultId:Id,serviceId:Id,threshold:Id})},async(args)=>{
+ const vault=await client.getVault(BigInt(args.vaultId));
+ return output(await agentPurchase(scopedClient({kind:'purchase',vaultId:BigInt(args.vaultId),serviceId:BigInt(args.serviceId),threshold:BigInt(args.threshold),maxPriceAtomic:vault.per_job_max}),args,key.publicKey()));
+});
+if(key)server.registerTool('request_verified_query',{description:'Fund one policy-approved Testnet query only if its price and snapshot match the approved preview. This moves vault USDC to job escrow; use a stable run ID to reconcile any uncertain transaction.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),vaultId:Id,serviceId:Id,threshold:Id,expectedPriceAtomic:Atomic,expectedSnapshotVersion:Id})},async(args)=>{
+ const vault=await client.getVault(BigInt(args.vaultId));
+ return output(await agentPurchase(scopedClient({kind:'purchase',vaultId:BigInt(args.vaultId),serviceId:BigInt(args.serviceId),threshold:BigInt(args.threshold),maxPriceAtomic:vault.per_job_max}),args,key.publicKey()));
+});
+if(key)server.registerTool('refund_expired_query',{description:'Submit a Testnet refund only after expiry to the original buyer or vault stored on chain. This spends the local signer’s XLM network fee; a stable run ID reconciles an uncertain hash before any retry.',inputSchema:z.strictObject({runId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),jobId:Id})},async({runId,jobId})=>output(await refundExpiredQuery(scopedClient({kind:'refund',jobId:BigInt(jobId)}),runId,jobId)));
 await server.connect(new StdioServerTransport());
