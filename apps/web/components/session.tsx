@@ -13,6 +13,7 @@ import { Button, ErrorBox, Modal, Details } from "./ui";
 import type { Signer, Mutation } from "../../../packages/sdk/src/index";
 import manifest from "../../../deployments/testnet.json";
 import { classifyTransactionError } from "@/lib/transaction-state";
+import { providerProfileReview, providerProfileSignedArgs } from "@/lib/provider-profile-review";
 const NETWORK = "Test SDF Network ; September 2015";
 type ReviewRow = [string, string];
 function asRecord(value: unknown): Record<string, unknown> {
@@ -20,7 +21,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 function publicReviewRows(method: Mutation, value: unknown): ReviewRow[] {
   const args = asRecord(value), params = asRecord(args.params), quote = asRecord(args.quote);
-  const rows: ReviewRow[] = [];
+  const rows: ReviewRow[] = providerProfileReview(method, args);
   if (typeof args.id === "bigint") rows.push([method === "create_agent_job" ? "Vault" : "Target ID", args.id.toString()]);
   if (typeof quote.service_id === "bigint") rows.push(["Service", quote.service_id.toString()]);
   if (typeof quote.threshold === "bigint") rows.push(["Threshold", quote.threshold.toString()]);
@@ -58,6 +59,8 @@ function publicReviewRows(method: Mutation, value: unknown): ReviewRow[] {
   return rows;
 }
 function signedArgs(method: Mutation, values: unknown[]): Record<string, unknown> {
+  const profile = providerProfileSignedArgs(method, values);
+  if (profile) return profile;
   const [first, second] = values;
   if (method === "create_direct_job") return { quote: second };
   if (method === "create_agent_job") return { id: first, quote: second };

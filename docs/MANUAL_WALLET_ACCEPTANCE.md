@@ -19,7 +19,9 @@ The [installed Varial buyer purchase for job #51](evidence/ui/installed-varial-p
 4. With the trustline confirmed and official USDC still zero, verify the insufficient-funds guard requests no signature. Only then arrange official Testnet USDC for subsequent approved financial cases.
 5. Review the remaining cancellation, purchase, timeout/refund and provider steps with the owner one at a time. Capture the saved hash before submission and reconcile it before another intent.
 
-The fresh-account request is pending. It is preparation for a new isolated session, not evidence that job #52 is explained or that any remaining acceptance case has passed. The financial-test pause remains in force until the owner and operator review the isolated signing path.
+The user supplied fresh public address `GBGEDUWQXKYB5P5T7PB6Z46J3B4LH4M27CXQG4U3T7ZX2MA4C6D7PMSC`. It did not match a stored local automation identity. Horizon subsequently confirmed account creation at ledger 6380613 with 10,000 test XLM and no USDC trustline. The user confirmed successful installed-wallet connection on Testnet on December 22; this is user-reported evidence, without direct browser observation. This is preparation for a new isolated session, not evidence that job #52 is explained or that any remaining acceptance case has passed. The financial-test pause remains in force until the owner and operator review the isolated signing path.
+
+For provider registration, enter a public provider name and description in the studio. Review the provider address and public profile hash before signing. For updates, also review the preserved active/inactive flag. After confirmation, compare the on-chain metadata hash with the immutable metadata document and indexed directory profile. An API save alone does not publish a profile. A signed transaction restored after reload must show the same hash and availability, independent of current form values.
 
 ## Cases to execute
 
