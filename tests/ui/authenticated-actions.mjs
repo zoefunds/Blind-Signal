@@ -156,6 +156,13 @@ try{
    await expect(review.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:30000});
    await review.getByRole('button',{name:'Close dialog'}).click();
    checks.push('Future-price input blocks invalid values and valid value opens read-only review without signing');
+   await page.getByRole('button',{name:'Deactivate service',exact:true}).click();
+   const availabilityReview=page.getByRole('dialog',{name:'Deactivate service'});
+   await expect(availabilityReview.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:30000});
+   await expect(availabilityReview).toContainText('set_service_active');
+   await expect(availabilityReview).toContainText('without deleting historical snapshots or funded obligations');
+   await availabilityReview.getByRole('button',{name:'Close dialog'}).click();
+   checks.push('Deactivation review simulated on Testnet and closed without signing or changing availability');
   }
   assert.equal(transactions,0);
   assert.equal(metadataWrites,0,'validation-only journey must not write service metadata');

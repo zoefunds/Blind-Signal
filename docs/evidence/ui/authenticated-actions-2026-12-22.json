@@ -26,7 +26,8 @@
         "Seven-day provider earnings fetched from hosted API",
         "Service #6 earnings filter fetched from hosted API",
         "Service wizard validated eight fields inline including markup rejection, retained entered values across steps, passed automated WCAG A/AA, and never published",
-        "Future-price input blocks invalid values and valid value opens read-only review without signing"
+        "Future-price input blocks invalid values and valid value opens read-only review without signing",
+        "Deactivation review simulated on Testnet and closed without signing or changing availability"
       ],
       "messageSignatures": 1,
       "transactionSignatures": 0,
