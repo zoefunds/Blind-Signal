@@ -2,7 +2,11 @@
 
 Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/readyz). The browser uses its same-origin frontend proxy. All `/v1` responses and mutations are Testnet scoped to the [deployment manifest](../deployments/testnet.json). This is a reference to implemented routes in [app.ts](../apps/api/src/app.ts), [auth.ts](../apps/api/src/auth.ts) and [preferences.ts](../apps/api/src/preferences.ts); contract writes are signed by the user's wallet or a constrained local agent, not by this API.
 
-This handwritten reference is not an OpenAPI schema. No machine-readable OpenAPI endpoint or document is currently shipped; generating and validating complete request/response schemas remains an open BUILD requirement.
+The machine-readable [OpenAPI 3.1.1 specification](openapi.json) covers all 50 registered operations, including operator and agent controls. The API serves the same document at [`/openapi.json`](https://blind-signal-api.vercel.app/openapi.json). It describes request bodies, path/query parameters, response envelopes, cookie/CSRF and bearer authentication, error responses, decimal-string money and SSE. Contract rules, numeric bounds beyond JSON Schema and cross-field checks remain authoritative as described in each operation.
+
+Generate the committed artifact with `pnpm api:spec`; check it with `pnpm api:spec:check`. The check requires local PostgreSQL `initdb` and `pg_ctl` on PATH, creates a temporary isolated cluster, applies the migrations, checks both directions of registered-route coverage, validates the OpenAPI structure and compiles every request/response schema. It also validates actual local public/authenticated responses, Date serialization and CORS preflight. `node --import=tsx tests/api/openapi.mjs --live` additionally validates public hosted reads and one unsigned authoritative quote. It never signs or broadcasts and does not replace installed-wallet or complete authenticated-flow acceptance.
+
+The source is [openapi.ts](../apps/api/src/openapi.ts); update its operation alongside any server route change. A missing or obsolete operation prevents API startup. Runtime Zod validation is retained: documentation schemas do not authorize requests, replace session checks or alter contract enforcement. The test uses the official [OpenAPI structural schema](https://spec.openapis.org/oas/3.1/schema/2022-10-07), with its single dynamic schema anchor explicitly resolved for Ajv compatibility; operation schemas are validated separately.
 
 | Route | Method | Purpose |
 | --- | --- | --- |

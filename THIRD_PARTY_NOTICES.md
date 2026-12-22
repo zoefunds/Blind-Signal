@@ -12,3 +12,6 @@
 - ws 8.23.0 and semver 7.8.6 — patched transitive dependencies pinned via pnpm overrides. Package metadata is MIT and ISC respectively.
 
 `pnpm licenses list --json` reported 12 license identifiers across the installed dependency tree on 2026-12-16: 0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, CC-BY-4.0, GPL-3.0, ISC, LGPL-3.0-or-later, MIT, MPL-2.0 and Unlicense. The only LGPL entry was an optional platform libvips binary used by Sharp. These notices summarize reviewed primitives; package-level license files remain the authoritative terms.
+
+- OpenAPI Initiative structural schema for OpenAPI 3.1, retrieved December 22, 2026 from https://spec.openapis.org/oas/3.1/schema/2022-10-07 — Apache-2.0; unchanged source stored in `tests/api/fixtures/openapi-3.1-schema.json`, license retained alongside as `OPENAPI-LICENSE`. Test code resolves its single dynamic schema anchor explicitly for Ajv compatibility, then separately compiles every operation schema.
+- Ajv 8.20.0 and ajv-formats 3.0.1 — MIT, development-only OpenAPI/JSON Schema validation; these versions were already present transitively and are now pinned direct test dependencies.

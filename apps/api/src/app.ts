@@ -1,3 +1,4 @@
+import {registerOpenApi} from './openapi.js';
 import {preferenceRoutes} from './preferences.js';
 import {agentRunRoutes} from './agent-runs.js';
 import {randomUUID} from 'node:crypto';
@@ -16,10 +17,11 @@ const params=(req:any)=>z.object({id:Id}).parse(req.params);
 const addressParams=(req:any)=>z.object({address:z.string().regex(/^G[A-Z2-7]{55}$/)}).parse(req.params);
 export function createApp(sql:Database=database()){
   const app=Fastify({bodyLimit:16384,logger:{level:'info',redact:['req.headers.authorization','req.headers.cookie','body','req.body']},disableRequestLogging:true,trustProxy:(_address,hop)=>hop<1,requestTimeout:30000});
+  registerOpenApi(app);
   app.addHook('onRequest',async(req,reply)=>{
     reply.header('X-Content-Type-Options','nosniff').header('Referrer-Policy','same-origin');
     if(allowedOrigin(req.headers.origin))reply.header('Access-Control-Allow-Origin',req.headers.origin!).header('Vary','Origin').header('Access-Control-Allow-Credentials','true');
-    if(req.method==='OPTIONS'){checkOrigin(req);reply.header('Access-Control-Allow-Methods','GET,POST,OPTIONS').header('Access-Control-Allow-Headers','content-type,x-csrf-token,authorization').code(204).send();return;}
+    if(req.method==='OPTIONS'){checkOrigin(req);reply.header('Access-Control-Allow-Methods','GET,POST,PATCH,OPTIONS').header('Access-Control-Allow-Headers','content-type,x-csrf-token,authorization').code(204).send();return;}
     const bucket=Math.floor(Date.now()/60000);
     const authAttempt=/^\/v1\/auth\/(challenge|verify)$/.test(req.url.split('?')[0]);
     const key=digest(`${req.ip}:${authAttempt?'auth-attempt':'general'}`);

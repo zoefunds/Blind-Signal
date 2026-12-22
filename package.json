@@ -25,6 +25,8 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@types/node": "22.19.15",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "circom2": "0.2.23",
     "circomlib": "2.0.5",
     "esbuild": "0.28.2",
@@ -134,6 +136,8 @@
     "ui:account-live": "node --import=tsx tests/ui/account-workspace-live.mjs",
     "ui:notifications-pagination-live": "node --import=tsx tests/ui/notifications-pagination-live.mjs",
     "test:notification-marker": "node --import=tsx tests/api/notification-marker.mjs",
-    "test:automation-buyer-isolation": "node tests/security/automation-buyer-isolation.mjs"
+    "test:automation-buyer-isolation": "node tests/security/automation-buyer-isolation.mjs",
+    "api:spec": "node --import=tsx scripts/export-openapi.mjs",
+    "api:spec:check": "node --import=tsx scripts/export-openapi.mjs --check && node --import=tsx tests/api/openapi.mjs"
   }
 }

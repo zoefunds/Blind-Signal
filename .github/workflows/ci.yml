@@ -55,7 +55,8 @@ jobs:
       - name: Install Stellar CLI runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libdbus-1-3 libudev1
+          sudo apt-get install -y libdbus-1-3 libudev1 postgresql libpq-dev
+          pg_config --bindir >> "$GITHUB_PATH"
       - name: Scan repository history for secrets
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
@@ -107,6 +108,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:3042/healthz >/dev/null
           curl -fsS http://127.0.0.1:3000/ >/dev/null
+          pnpm api:spec:check
           node --import=tsx tests/api/auth.mjs
           pnpm ui:test
           pnpm ui:a11y

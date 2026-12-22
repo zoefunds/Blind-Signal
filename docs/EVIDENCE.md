@@ -15,6 +15,8 @@ The [current commit-specific release gate](evidence/release-gate-2026-12-20-ba10
 
 These checks follow the full December 20 gate; they do not constitute a new full release-gate run.
 
+- [OpenAPI and serialization checks](evidence/openapi-2026-12-22.json): all 50 registered operations documented, 14 local responses and 32 hosted public responses plus an unsigned quote validated. Includes the nested Date serialization correction and allowed-origin PATCH preflight.
+
 - [Provider directory counts](evidence/provider-directory-counts-2026-12-22.json): isolated database counts, deployment isolation and pagination, plus live read comparison.
 - [Provider public profiles](evidence/provider-profile-2026-12-22.json): authenticated metadata validation and canonical hash binding. No installed-wallet profile publication is claimed.
 - [Snapshot history pagination](evidence/snapshot-history-pagination-2026-12-22.json): 110-version isolated traversal and actual Testnet indexed pages. Full browser pagination remains unverified.

@@ -1,0 +1,52 @@
+{
+  "observedAtUtc": "2026-12-22T15:02:54.298288+00:00",
+  "network": "Stellar Testnet",
+  "apiOrigin": "https://blind-signal-api.vercel.app",
+  "apiDeploymentId": "dpl_7m89X4mMDkjKxP6ZDCWfMfXAk2ap",
+  "apiDeploymentReady": true,
+  "openapiVersion": "3.1.1",
+  "specificationPath": "docs/openapi.json",
+  "specificationSha256": "87b547e6a4248b84887b27429f3b503ec51d9655f942b724b33c040dd0a32ca0",
+  "operations": 50,
+  "checks": {
+    "officialStructuralSchema": true,
+    "requestResponseSchemaCompilation": true,
+    "bidirectionalRegisteredRouteCoverage": true,
+    "undocumentedRouteStartupRejected": true,
+    "committedArtifactMatchesSource": true,
+    "localResponsesValidated": 14,
+    "livePublicResponsesValidated": 32,
+    "liveUnsignedAuthoritativeQuotes": 1,
+    "dateSerializationRegression": true,
+    "allowedPatchPreflight": true,
+    "unapprovedOriginRejected": true,
+    "providerDirectoryProfileRegression": true,
+    "snapshotHistory110VersionRegression": true,
+    "rootWebTypecheck": true,
+    "lint": true,
+    "productionWebBuild": true,
+    "workflowStaticValidation": true,
+    "stagedGitleaksScan": "Passed, 381969 bytes scanned, zero findings",
+    "localDocumentationLinks": 556
+  },
+  "endpoint": {
+    "path": "/openapi.json",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "cacheControl": "public, max-age=300"
+  },
+  "fixes": [
+    "wire() preserves nested Date values as ISO strings instead of empty objects; bigint and byte encoding unchanged.",
+    "Existing profile PATCH method included in allowed-origin CORS preflight."
+  ],
+  "signatures": 0,
+  "broadcasts": 0,
+  "limits": [
+    "Local authentication fixtures and metadata writes used disposable PostgreSQL only; not installed Varial acceptance.",
+    "Hosted checks cover public reads and a read-only quote; not every live authenticated mutation.",
+    "Official structural schema single dynamic anchor resolved explicitly for Ajv; individual operation schemas compiled separately.",
+    "Application-level numeric refinements and cross-field contract rules remain server/contract authority and are described separately.",
+    "GitHub runner execution remains blocked by account billing; actionlint is local static validation."
+  ],
+  "fullBuildAcceptanceComplete": false
+}

@@ -25,6 +25,7 @@ export function parseMoney(value:string):bigint{
 export function formatMoney(n:bigint):string{if(n<0n)throw new Error('INVALID_MONEY');return `${n/10_000_000n}.${(n%10_000_000n).toString().padStart(7,'0').replace(/0+$/,'')||'00'}`;}
 export function wire(value:unknown):any{
   if(typeof value==='bigint')return value.toString();
+  if(value instanceof Date)return value.toISOString();
   if(value instanceof Uint8Array)return {$bytes:Array.from(value,b=>b.toString(16).padStart(2,'0')).join('')};
   if(Array.isArray(value))return value.map(wire);
   if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,wire(v)]));return value;
