@@ -54,7 +54,10 @@ export function createApp(sql:Database=database()){
   const pageSchema=z.object({limit:z.coerce.number().int().min(1).max(100).default(24),cursor:z.coerce.number().int().min(0).max(100000).default(0),search:z.string().max(100).optional(),provider:z.string().max(56).optional(),buyer:z.string().max(56).optional(),owner:z.string().max(56).optional(),agent:z.string().max(56).optional(),status:z.enum(['1','2','3']).optional(),template:z.enum(['1','2']).optional(),sort:z.enum(['newest','price']).default('newest'),active:z.enum(['true','false']).optional(),maxPriceAtomic:z.string().regex(/^(0|[1-9][0-9]{0,17})$/).optional(),freshness:z.enum(['fresh','stale']).optional(),funding:z.enum(['Direct','Vault']).optional()}).strict();
   for(const [route,kind]of [['services','service'],['jobs','job'],['vaults','vault'],['providers','provider']] as const){
     app.get(`/v1/${route}`,async(req)=>{const q=pageSchema.parse(req.query);if(kind!=='service'&&(q.maxPriceAtomic||q.freshness))throw Object.assign(new Error('SERVICE_FILTER_ONLY'),{statusCode:400});if(kind!=='job'&&q.funding)throw Object.assign(new Error('JOB_FILTER_ONLY'),{statusCode:400});const rows=await sql`
-      SELECT o.*,m.data AS metadata,sn.data AS snapshot FROM chain_objects o
+      SELECT o.*,m.data AS metadata,sn.data AS snapshot,
+        CASE WHEN o.kind='provider' THEN (SELECT count(*)::text FROM chain_objects s WHERE s.deployment_id=o.deployment_id AND s.kind='service' AND s.data->>'provider'=o.id) END AS service_count,
+        CASE WHEN o.kind='provider' THEN (SELECT count(*)::text FROM chain_objects s WHERE s.deployment_id=o.deployment_id AND s.kind='service' AND s.data->>'provider'=o.id AND s.data->>'active'='true') END AS active_service_count
+      FROM chain_objects o
       LEFT JOIN public_metadata m ON m.hash=o.data->'terms'->'metadata_hash'->>'$bytes'
       LEFT JOIN chain_objects sn ON o.kind='service' AND sn.deployment_id=o.deployment_id AND sn.kind='snapshot' AND sn.id=(o.id || ':' || (o.data->>'latest'))
       WHERE o.deployment_id=${deployment.deploymentId} AND o.kind=${kind}
@@ -71,7 +74,7 @@ export function createApp(sql:Database=database()){
       AND (${q.freshness??null}::text IS NULL OR (${q.freshness??null}='fresh' AND sn.data IS NOT NULL AND (sn.data->'data'->>'observed_at')::numeric + (o.data->'terms'->>'max_age')::numeric >= EXTRACT(EPOCH FROM NOW())) OR (${q.freshness??null}='stale' AND (sn.data IS NULL OR (sn.data->'data'->>'observed_at')::numeric + (o.data->'terms'->>'max_age')::numeric < EXTRACT(EPOCH FROM NOW()))))
       ORDER BY CASE WHEN ${q.sort}='price' THEN (o.data->'terms'->>'price')::numeric END ASC NULLS LAST,
         CASE WHEN ${kind}='provider' THEN (o.data->>'created_at')::numeric ELSE o.id::numeric END DESC,o.id DESC LIMIT ${q.limit+1} OFFSET ${q.cursor}`;
-      return {...await envelope(rows.slice(0,q.limit).map(r=>({...r.data,metadata:r.metadata??null,...(kind==='service'?{snapshot:r.snapshot??null}:{})}))),nextCursor:rows.length>q.limit?q.cursor+q.limit:null};});
+      return {...await envelope(rows.slice(0,q.limit).map(r=>({...r.data,metadata:r.metadata??null,...(kind==='service'?{snapshot:r.snapshot??null}:{}),...(kind==='provider'?{serviceCount:r.service_count,activeServiceCount:r.active_service_count}:{})}))),nextCursor:rows.length>q.limit?q.cursor+q.limit:null};});
   }
   app.get('/v1/services/:id',async(req)=>{const {id}=params(req);const service=await chain.getService(BigInt(id));const [m]=await sql`SELECT data FROM public_metadata WHERE hash=${Buffer.from(service.terms.metadata_hash).toString('hex')}`;return envelope({...service,metadata:m?.data??null,snapshot:service.latest>0n?await chain.getSnapshot(BigInt(id),service.latest):null});});
   app.get('/v1/services/:id/snapshots',async(req)=>{const {id}=params(req);const rows=await sql`SELECT data FROM chain_objects WHERE deployment_id=${deployment.deploymentId} AND kind='snapshot' AND split_part(id,':',1)=${id} ORDER BY (data->'data'->>'version')::numeric DESC LIMIT 100`;return envelope(rows.map(r=>r.data));});

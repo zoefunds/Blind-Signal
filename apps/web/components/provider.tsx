@@ -1020,7 +1020,7 @@ function ProviderOpenJobs() {
 }
 export function ProviderDirectory() {
   const [cursor, setCursor] = useState(0);
-  const q = useApi<Envelope<{ address: string; active: boolean }[]>>(
+  const q = useApi<Envelope<{ address: string; active: boolean; serviceCount: string; activeServiceCount: string }[]>>(
     `/v1/providers?limit=24&cursor=${cursor}`,
   );
   return (
@@ -1045,6 +1045,9 @@ export function ProviderDirectory() {
                 {short(p.address)}
                 <CopyButton value={p.address} />
               </h2>
+              <p>
+                {p.serviceCount} registered services · {p.activeServiceCount} active
+              </p>
               <p>
                 Provider self-attested. Inspect each service’s exact scope and
                 provenance before buying.

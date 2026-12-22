@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-22",
+  "local": {
+    "command": "node --import=tsx tests/api/provider-directory.mjs",
+    "isolatedPostgres": true,
+    "syntheticFixtures": true,
+    "checks": ["total and active counts", "zero-service provider", "deployment isolation", "pagination and empty page"],
+    "passed": true
+  },
+  "hosted": {
+    "api": "https://blind-signal-api.vercel.app",
+    "deployment": "dpl_3USX3iL9JAhHamxT71Gw9SAnkMiP",
+    "asOfLedger": 6380801,
+    "checkedProviders": 3,
+    "countsMatchIndependentlyFetchedServiceLists": true,
+    "financialTransactions": 0
+  },
+  "validation": ["pnpm typecheck", "pnpm lint", "pnpm web:build"],
+  "limitations": ["Installed-wallet acceptance remains open", "Rendered browser verification unavailable in this chat", "Active service flag does not imply fresh snapshot or provider availability"]
+}
