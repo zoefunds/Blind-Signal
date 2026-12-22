@@ -1,0 +1,33 @@
+{
+  "origin": "https://blind-signal.vercel.app",
+  "checks": [
+    "Landing figures match live indexed API counts",
+    "Public mobile navigation opens and Escape restores focus",
+    "Support topic changes recovery guidance",
+    "Support rejects malformed transaction hash",
+    "Support checks confirmed Testnet transaction through API",
+    "Support result has no mobile overflow or automated WCAG A/AA violation",
+    "Support shows job #52 ledger close time without claiming Varial display or approval",
+    "Support labels an isolated historical Horizon fallback without wallet attribution",
+    "Support clears a confirmed result when the transaction hash changes",
+    "Support treats a missing Testnet hash as unresolved",
+    "Support identifies a confirmed failed Testnet transaction",
+    "Support downloads public diagnostics",
+    "Docs download deployment manifest",
+    "Service threshold and provider-address copy respond",
+    "Purchase requests wallet connection before signing",
+    "Queries filter real refunded and settled jobs",
+    "Queries pagination changes actual indexed rows and returns",
+    "Receipt JSON export contains confirmed chain result",
+    "Receipt share button copies canonical URL",
+    "Receipt print button invokes browser print",
+    "Explorer search and event type filter respond",
+    "Explorer pagination changes confirmed event rows and returns",
+    "Mobile navigation opens and follows route",
+    "Settings enforces wallet gate"
+  ],
+  "errors": [],
+  "passed": true,
+  "observedDate": "2026-12-22",
+  "scope": "Hosted public interactions; historical fallback and unavailable-state responses are isolated test injections."
+}
