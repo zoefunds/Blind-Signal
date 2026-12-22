@@ -14,6 +14,7 @@ Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/re
 | `/v1/quotes` | POST | Authoritative current quote for `serviceId`, `threshold` |
 | `/v1/jobs/:id`, `/v1/vaults/:id`, `/v1/providers/:address` | GET | Authoritative RPC detail |
 | `/v1/providers/:address/stats` | GET | Full indexed provider service/job counts, confirmed payout totals and seven latest creation-day aggregates |
+| `/v1/provider-metadata` | POST | Authenticated immutable public profile document: `title` (3–100 characters), `description` (1–2000). Address is bound to the session. Returns canonical JSON and its hash; publication separately requires provider-authorized `register_provider` or `update_provider`. |
 | `/v1/jobs/:id/receipt`, `/v1/jobs/:id/proof` | GET | Terminal receipt and indexed public proof, when available |
 | `/v1/jobs/:id/events` | GET | Job event stream |
 | `/v1/explorer/events`, `/v1/explorer/stats` | GET | Indexed public chain activity and statistics |

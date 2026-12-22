@@ -51,6 +51,8 @@ try{
  await expect(page.getByText('Your services')).toBeVisible({timeout:30000});
  if(!state.register_provider){
   await expect(page.getByText('Register your provider identity')).toBeVisible();
+  await page.getByLabel('Provider name',{exact:true}).fill('Synthetic browser provider');
+  await page.getByLabel('Provider description',{exact:true}).fill('Public synthetic Testnet provider for the local browser acceptance harness.');
   await page.getByRole('button',{name:'Register provider'}).click();
   const dialog=page.getByRole('dialog',{name:'Register provider'});await expect(dialog.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:45000});await dialog.getByRole('button',{name:'Review in wallet & sign'}).click();await expect(page.getByRole('heading',{name:'Register your provider identity'})).toHaveCount(0,{timeout:90000});
  }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {createServer} from 'node:net';
@@ -44,7 +45,27 @@ try {
   assert.equal(secondPage.data[0].activeServiceCount,'0');
   assert.equal(secondPage.nextCursor,null);
   assert.equal((await page(2)).data.length,0);
-  console.log(JSON.stringify({isolatedLocalPostgres:true,syntheticFixtures:true,counts:true,zeroServices:true,deploymentIsolation:true,pagination:true,passed:true}));
+  const token='b'.repeat(64),digest=value=>createHash('sha256').update(value).digest('hex');
+  await sql`INSERT INTO sessions(token_hash,address,deployment_id,csrf_hash,expires_at) VALUES(${digest(token)},${first},${deployment.deploymentId},${digest('csrf')},now()+interval '1 hour')`;
+  const post=payload=>app.inject({method:'POST',url:'/v1/provider-metadata',headers:{authorization:`Bearer ${token}`},payload});
+  assert.equal((await app.inject({method:'POST',url:'/v1/provider-metadata',payload:{title:'No auth',description:'Public'}})).statusCode,401);
+  for(const payload of [{title:'xx',description:'Public'},{title:'<svg>',description:'Public'},{title:'Test provider',description:'x'.repeat(2001)},{title:'Test provider',description:'Public',address:second}])assert.equal((await post(payload)).statusCode,400);
+  const saved=await post({title:'Test provider',description:'Public synthetic profile'});
+  assert.equal(saved.statusCode,200,saved.body);
+  const profile=saved.json();assert.equal(digest(profile.canonical),profile.hash);
+  assert.equal(JSON.parse(profile.canonical).address,first);
+  assert.equal((await page(0)).data[0].metadata,null,'unpublished metadata must not appear');
+  await sql`UPDATE chain_objects SET data=data || ${sql.json({metadata_hash:{$bytes:profile.hash}})} WHERE deployment_id=${deployment.deploymentId} AND kind='provider' AND id=${first}`;
+  assert.equal((await page(0)).data[0].metadata.title,'Test provider');
+  await sql`UPDATE chain_objects SET data=data || ${sql.json({metadata_hash:{$bytes:profile.hash}})} WHERE deployment_id=${deployment.deploymentId} AND kind='provider' AND id=${second}`;
+  assert.equal((await page(1)).data[0].metadata,null,'foreign provider metadata is not attached');
+  const updated=await post({title:'Updated provider',description:'New public version'});
+  assert.equal(updated.statusCode,200);assert.notEqual(updated.json().hash,profile.hash);
+  assert.equal((await page(0)).data[0].metadata.title,'Test provider','new metadata is not published until chain hash changes');
+  assert.equal((await app.inject({method:'GET',url:`/v1/metadata/${profile.hash}`})).json().canonical,profile.canonical);
+  await sql`UPDATE public_metadata SET data=data || ${sql.json({title:'Tampered'})} WHERE hash=${profile.hash}`;
+  assert.equal((await page(0)).data[0].metadata,null,'modified JSON must not pass the committed canonical hash');
+  console.log(JSON.stringify({isolatedLocalPostgres:true,syntheticFixtures:true,counts:true,zeroServices:true,deploymentIsolation:true,pagination:true,profileAuth:true,profileValidation:true,addressBinding:true,publishedHashBinding:true,immutableVersions:true,passed:true}));
 } finally {
   if(app)await app.close();
   if(sql)await sql.end();

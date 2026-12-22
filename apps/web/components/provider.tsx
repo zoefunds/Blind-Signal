@@ -97,7 +97,7 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
       `/v1/jobs?provider=${w.address}&limit=100`,
       10000,
     ),
-    registration = useApi<Envelope<{ active: boolean }>>(
+    registration = useApi<Envelope<{ active: boolean; metadata: ProviderProfile | null }>>(
       `/v1/providers/${w.address}`,
     ),
     earningsData = useApi<Envelope<{
@@ -125,25 +125,14 @@ function ProviderOverview({ earnings }: { earnings: boolean }) {
     registration.error.code === "CHAIN_READ_FAILED";
   return (
     <>
-      {unregistered && (
-        <Panel title="Register your provider identity">
-          <p style={{ marginBottom: 18 }}>
-            Registration binds this public wallet as the provider. You will then
-            publish metadata and immutable query policies.
-          </p>
-          <TransactionAction
-            label="Register provider"
-            method="register_provider"
-            args={async () => ({
-              provider: w.address,
-              metadata_hash: bytes(
-                await hash(`BlindSignal provider ${w.address}`),
-              ),
-            })}
-            description="Register this public address on Stellar Testnet. This is self-attestation, not approval by an external authority."
-            onSuccess={() => void registration.refetch()}
-          />
-        </Panel>
+      {!earnings && (unregistered || registration.data) && (
+        <ProviderProfileEditor
+          key={w.address}
+          registered={!unregistered}
+          active={registration.data?.data.active ?? true}
+          metadata={registration.data?.data.metadata ?? null}
+          onSuccess={() => void registration.refetch()}
+        />
       )}
       {registration.error && !unregistered && (
         <ErrorBox error={registration.error} retry={() => void registration.refetch()} />
@@ -1018,9 +1007,49 @@ function ProviderOpenJobs() {
     </div>
   </>;
 }
+type ProviderProfile = { kind: "provider"; title: string; description: string };
+function ProviderProfileEditor({ registered, active, metadata, onSuccess }: {
+  registered: boolean; active: boolean; metadata: ProviderProfile | null; onSuccess: () => void;
+}) {
+  const w = useWallet();
+  const [title, setTitle] = useState(metadata?.title ?? "");
+  const [description, setDescription] = useState(metadata?.description ?? "");
+  const [edited, setEdited] = useState(false);
+  useEffect(() => {
+    if (!edited) { setTitle(metadata?.title ?? ""); setDescription(metadata?.description ?? ""); }
+  }, [metadata, edited]);
+  const titleError = title.trim().length < 3 ? "Enter at least three characters." : /[<>]/.test(title) ? "HTML markup is not allowed." : "";
+  const descriptionError = !description.trim() ? "Describe your public provider profile." : /[<>]/.test(description) ? "HTML markup is not allowed." : "";
+  return <Panel title={registered ? "Public provider profile" : "Register your provider identity"}>
+    <p>Your name and description will be public. Registration is self-attestation, not independent verification. Saving a new version requires your wallet signature.</p>
+    <Field label="Provider name" error={edited ? titleError : undefined}>
+      <input value={title} maxLength={100} aria-invalid={edited && !!titleError} onChange={e => {setEdited(true);setTitle(e.target.value);}} />
+    </Field>
+    <Field label="Provider description" error={edited ? descriptionError : undefined}>
+      <textarea value={description} maxLength={2000} aria-invalid={edited && !!descriptionError} onChange={e => {setEdited(true);setDescription(e.target.value);}} />
+    </Field>
+    <TransactionAction label={registered ? "Update provider profile" : "Register provider"}
+      method={registered ? "update_provider" : "register_provider"}
+      disabled={!!titleError || !!descriptionError}
+      args={async () => {
+        if (registered) {
+          const current = await api<Envelope<{active:boolean}>>(`/v1/providers/${w.address}`);
+          if (current.data.active !== active) throw new Error("Provider availability changed. Reload before updating your profile.");
+        }
+        const body={title:title.trim(),description:description.trim()};
+        const saved=await api<{hash:string;canonical:string}>("/v1/provider-metadata",{method:"POST",headers:{"x-csrf-token":w.csrf},body:JSON.stringify(body)});
+        const expected=canonicalJson({...body,kind:"provider",version:1,address:w.address,provenance:"PROVIDER_SELF_ATTESTED"});
+        if(saved.canonical!==expected || saved.hash!==await hash(expected))throw new Error("Metadata hash mismatch");
+        return {provider:w.address,metadata_hash:bytes(saved.hash),...(registered?{active}:{})};
+      }}
+      description="Publish the reviewed public provider profile hash on Stellar Testnet. Your existing provider availability is preserved. Test assets have no monetary value."
+      onSuccess={onSuccess}
+    />
+  </Panel>;
+}
 export function ProviderDirectory() {
   const [cursor, setCursor] = useState(0);
-  const q = useApi<Envelope<{ address: string; active: boolean; serviceCount: string; activeServiceCount: string }[]>>(
+  const q = useApi<Envelope<{ address: string; active: boolean; serviceCount: string; activeServiceCount: string; metadata: ProviderProfile | null }[]>>(
     `/v1/providers?limit=24&cursor=${cursor}`,
   );
   return (
@@ -1041,6 +1070,8 @@ export function ProviderDirectory() {
               <Pill tone={p.active ? "success" : "neutral"}>
                 {p.active ? "Active provider" : "Inactive provider"}
               </Pill>
+              {p.metadata?.kind === "provider" && <h2 style={{ marginTop: 20 }}>{p.metadata.title}</h2>}
+              {p.metadata?.kind === "provider" && <p>{p.metadata.description}</p>}
               <h2 className="mono" style={{ margin: "20px 0" }}>
                 {short(p.address)}
                 <CopyButton value={p.address} />

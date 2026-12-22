@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-22",
+  "localCommand": "node --import=tsx tests/api/provider-directory.mjs",
+  "localScope": "Isolated PostgreSQL with synthetic indexed state and a test session; no ledger transaction",
+  "checks": ["unauthenticated writes rejected", "invalid text and caller-supplied address rejected", "session address binding", "canonical hash", "unpublished metadata hidden", "foreign provider metadata hidden", "immutable previous version", "modified metadata JSON hidden"],
+  "localPassed": true,
+  "hosted": {
+    "apiDeployment": "dpl_Ae7AAV7fz6nhe5tvK8ePXFmzAayT",
+    "asOfLedger": 6380847,
+    "providerDetailReads": 3,
+    "unauthenticatedWriteStatus": 401,
+    "passed": true
+  },
+  "validation": ["pnpm typecheck", "pnpm lint", "pnpm web:build"],
+  "walletPublicationVerified": false,
+  "renderedBrowserVerified": false,
+  "financialTransactions": 0
+}
