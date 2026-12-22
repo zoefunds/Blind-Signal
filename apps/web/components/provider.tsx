@@ -1019,8 +1019,9 @@ function ProviderOpenJobs() {
   </>;
 }
 export function ProviderDirectory() {
+  const [cursor, setCursor] = useState(0);
   const q = useApi<Envelope<{ address: string; active: boolean }[]>>(
-    "/v1/providers?limit=100",
+    `/v1/providers?limit=24&cursor=${cursor}`,
   );
   return (
     <>
@@ -1062,6 +1063,11 @@ export function ProviderDirectory() {
           Registered provider identities will appear after indexing.
         </Empty>
       )}
+      <IndexStatus data={q.data} />
+      <div className="form-actions" aria-label="Provider pages">
+        {cursor > 0 && <Button className="secondary" onClick={() => setCursor(Math.max(0, cursor - 24))}>Previous</Button>}
+        {q.data?.nextCursor != null && <Button className="secondary" onClick={() => setCursor(q.data!.nextCursor!)}>Next</Button>}
+      </div>
     </>
   );
 }
