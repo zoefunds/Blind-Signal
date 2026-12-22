@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-22",
+  "source": "Direct native Chrome accessibility and screenshot observations through computer-use tools",
+  "wallet": {
+    "extension": "Varial",
+    "version": "5.54.0",
+    "selectedAddressSuffix": "GBGE…PMSC",
+    "networkSettingsValue": "Test Net",
+    "networkChanged": false
+  },
+  "onboarding": {
+    "address": "GBGEDUWQXKYB5P5T7PB6Z46J3B4LH4M27CXQG4U3T7ZX2MA4C6D7PMSC",
+    "xlmBalance": "10000.0000000",
+    "trustline": "not established",
+    "reserveCalculationLedger": 6380953
+  },
+  "providerForm": {
+    "emptyRegistrationDisabled": true,
+    "twoCharacterNameShowsInlineError": true,
+    "validNameAndDescriptionEnableRegistration": true,
+    "testTextCleared": true,
+    "registrationClicked": false
+  },
+  "signaturesRequested": 0,
+  "transactionsSubmitted": 0,
+  "limitations": ["Wrong-network rejection remains pending", "Trustline approval remains pending", "Profile publication was not attempted", "Desktop inspection does not prove all responsive or accessibility requirements"]
+}
