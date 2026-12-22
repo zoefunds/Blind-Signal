@@ -1,15 +1,26 @@
 # BlindSignal evidence ledger
 
-Observed on 2026-12-16 and updated 2026-12-20. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
+Observed on 2026-12-16 and updated 2026-12-22. This is public Testnet evidence, not a claim of mainnet readiness or a completed hackathon submission. Recheck RPC and the [deployment manifest](../deployments/testnet.json) after any Testnet reset.
 
 ## Deployed system
 
-The [current commit-specific release gate](evidence/release-gate-2026-12-20-2dd84fd.json) reran the real proof suite, native contracts, pinned WASM build, generated bindings, TypeScript, lint, live deployment check, hosted UI, 25-route accessibility, dependency audit and Git history secret scan against source commit `2dd84fd` and the current Vercel aliases. It reports the exact local/hosted scope and remaining installed-wallet and GitHub CI gaps.
+The [current commit-specific release gate](evidence/release-gate-2026-12-20-ba106e9.json) reran the real proof suite, native contracts, pinned WASM build, generated bindings, TypeScript, lint, live deployment check, hosted UI, 25-route accessibility, dependency audit and Git history secret scan against source commit `ba106e9` and the Vercel aliases at the time of that run. It reports the exact local/hosted scope and remaining installed-wallet and GitHub CI gaps.
 
 - Network: Stellar Testnet, passphrase `Test SDF Network ; September 2015`.
 - Protocol: [`CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS`](https://stellar.expert/explorer/testnet/contract/CAOCZNKMR52RFHKBYBH4BYA3LSG7KSFA73UQ5IWY4WZDQ4IU7CBKN5KS).
 - Immutable Groth16 verifier: [`CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU`](https://stellar.expert/explorer/testnet/contract/CBNSMGBNVMLPLQO2Q5BNK6FJHIGD4W27QK7PUAN355MSOOCJ7ZV23NVU).
 - Official Testnet USDC identity, derived SAC, artifact hashes and deployment transactions are in the manifest. The circuit-specific setup is single-operator Testnet-only and has not been audited.
+
+## December 22 scoped checks
+
+These checks follow the full December 20 gate; they do not constitute a new full release-gate run.
+
+- [Provider directory counts](evidence/provider-directory-counts-2026-12-22.json): isolated database counts, deployment isolation and pagination, plus live read comparison.
+- [Provider public profiles](evidence/provider-profile-2026-12-22.json): authenticated metadata validation and canonical hash binding. No installed-wallet profile publication is claimed.
+- [Snapshot history pagination](evidence/snapshot-history-pagination-2026-12-22.json): 110-version isolated traversal and actual Testnet indexed pages. Full browser pagination remains unverified.
+- [Native wallet/profile observations](evidence/ui/native-wallet-profile-2026-12-22.json): new account connected on Test Net, missing official USDC trustline, and provider field validation. No financial signature or broadcast.
+- [Public repository access](evidence/public-source-restored-2026-12-22.json): authorized PUBLIC visibility and unauthenticated source access.
+- [GitHub billing check](evidence/github-ci-billing-2026-12-22.json): runner did not start, with the explicit account-lock annotation. This is a blocked CI result.
 
 ## New isolated buyer settlement
 

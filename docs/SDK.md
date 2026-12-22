@@ -9,7 +9,9 @@ import manifest from './deployments/testnet.json' with { type: 'json' };
 const client = new BlindSignalClient(manifest);
 await client.verifyDeployment();
 const services = await client.listServices({ template: 'inventory', fresh: true });
-const service = await client.getService(services[0].id);
+const selected = services[0];
+if (!selected) throw new Error('NO_FRESH_INVENTORY_SERVICE');
+const service = await client.getService(selected.id);
 const quote = await client.quote(service.id, 500n);
 ```
 
@@ -43,6 +45,7 @@ Provider and vault methods are `registerProvider`, `updateProvider`, `createServ
 
 ```ts
 const response = await fetch('https://blind-signal-api.vercel.app/v1/jobs/40/proof');
+if (!response.ok) throw new Error(`PROOF_FETCH_FAILED:${response.status}`);
 const { data } = await response.json();
 const receipt = await client.verifyReceipt(40n, data.bundle);
 if (!receipt.publicBundleVerified) throw new Error('PUBLIC_BUNDLE_NOT_VERIFIED');

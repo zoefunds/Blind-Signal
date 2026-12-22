@@ -1,0 +1,19 @@
+{
+  "observedAtUtc": "2026-12-22T14:52:12.594423+00:00",
+  "repository": "zoefunds/Blind-Signal",
+  "runId": 51086693142,
+  "jobId": 157745659480,
+  "runUrl": "https://github.com/zoefunds/Blind-Signal/actions/runs/51086693142",
+  "status": "completed",
+  "conclusion": "failure",
+  "startedAtUtc": "2026-12-22T14:47:33Z",
+  "completedAtUtc": "2026-12-22T14:47:39Z",
+  "steps": [],
+  "annotation": "The job was not started because your account is locked due to a billing issue.",
+  "sources": [
+    "GitHub Actions jobs API",
+    "GitHub check-run annotations API"
+  ],
+  "hostedChecksExecuted": false,
+  "scope": "Read-only API observation after authorized public repository publication. A failure conclusion does not mean a runner executed."
+}

@@ -4,7 +4,7 @@ BlindSignal's deployed instance is fixed to [Stellar Testnet](../deployments/tes
 
 ```mermaid
 flowchart LR
-  B[Buyer browser + Freighter] --> W[Next.js on Vercel]
+  B[Buyer browser + Varial] --> W[Next.js on Vercel]
   W --> A[Fastify API on Vercel]
   W --> R[Stellar RPC]
   A --> D[(PostgreSQL public index)]
@@ -19,7 +19,7 @@ flowchart LR
   C --> U[Official Testnet USDC SAC]
 ```
 
-The buyer signs a reviewed Soroban transaction with Freighter. The browser and API can build quotes and display indexed data, but neither can set a job's immutable terms after funding or pay a provider. The contract computes the job context and authorizes state transitions. The provider holds the private values and salt locally, generates a Groth16 proof, then signs settlement with its own Testnet identity. The deployed demo daemon uses limited synthetic snapshots; it is a separate Vercel project from the public API and frontend.
+The buyer signs a reviewed Soroban transaction with Varial through the legacy `@stellar/freighter-api` transport. Signing and broadcasting are separate user actions. The browser and API can build quotes and display indexed data, but neither can set a job's immutable terms after funding or pay a provider. The contract computes the job context and authorizes state transitions. The provider holds the private values and salt locally, generates a Groth16 proof, then signs settlement with its own Testnet identity. The deployed demo daemon uses limited synthetic snapshots; it is a separate Vercel project from the public API and frontend.
 
 The API provides wallet challenge sessions, metadata, presence, provider telemetry, public lists, receipts and transaction lookup. Authenticated metadata and preferences are in PostgreSQL. The chain indexer stores events, current public objects and public proof bundles under a deployment ID. Indexed lists can lag; `/readyz` reports cursor freshness and coverage. Job, quote, vault and provider detail reads use RPC where specified. A provider heartbeat or proving stage is explicitly `PROVIDER_REPORTED`, never a ledger confirmation. See [API source](../apps/api/src/app.ts), [operations](OPERATIONS.md) and [API reference](API.md).
 

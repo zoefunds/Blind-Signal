@@ -2,6 +2,8 @@
 
 Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/readyz). The browser uses its same-origin frontend proxy. All `/v1` responses and mutations are Testnet scoped to the [deployment manifest](../deployments/testnet.json). This is a reference to implemented routes in [app.ts](../apps/api/src/app.ts), [auth.ts](../apps/api/src/auth.ts) and [preferences.ts](../apps/api/src/preferences.ts); contract writes are signed by the user's wallet or a constrained local agent, not by this API.
 
+This handwritten reference is not an OpenAPI schema. No machine-readable OpenAPI endpoint or document is currently shipped; generating and validating complete request/response schemas remains an open BUILD requirement.
+
 | Route | Method | Purpose |
 | --- | --- | --- |
 | `/healthz`, `/readyz` | GET | Process liveness; database, chain and index readiness |
