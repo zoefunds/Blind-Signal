@@ -6,6 +6,8 @@
 
 ## Project copy
 
+**Current public-source blocker (December 22):** GitHub reports this repository as PRIVATE. The earlier public-link checks are historical; they do not establish current judge access. Public release requires owner confirmation and an unauthenticated source-access recheck. GitHub Actions also still reports a failed-payment or spending-limit restriction before jobs start.
+
 **BlindSignal — Buy Answers. Not Data.** A buyer or constrained agent purchases a fixed inventory or revenue threshold answer over a provider's committed, private 16-slot dataset. The provider generates a Groth16 proof locally. An immutable Stellar Testnet verifier checks it, and the Soroban protocol releases official Circle Testnet USDC only when the proof satisfies the job's fixed terms. Invalid proofs cannot trigger payout, and an expired job can be refunded to its original funding source. YES and NO are both valid paid outcomes. The demo data is synthetic and self-attested; a proof verifies computation against a commitment, not real-world data provenance.
 
 ## Links to paste into the organizer form

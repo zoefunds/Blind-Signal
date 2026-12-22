@@ -20,3 +20,6 @@ f911040c63f9ee75a0359dd02ea881ff3e2a3ef2:docs/evidence/ui/explorer-search-2026-1
 6c626e03ab9d2b0ffb30fe3f2554df29cd5971bc:docs/evidence/agent-browser-funded-ui-2026-12-17.json:generic-api-key:3
 # Public Vercel API deployment ID in the listener shutdown check.
 3ddc60310c26052e0e6a7623fcc00bdd2e152020:docs/evidence/agent-listener-shutdown-2026-12-18.json:generic-api-key:4
+# Public Vercel deployment IDs from confirmed deployments, not API credentials.
+bdce800c1b5e5b5115c8748fd8497612b318ecae:docs/evidence/snapshot-history-pagination-2026-12-22.json:generic-api-key:3
+dd04501692493dae5b3ca56c36ed256767e575fb:docs/evidence/provider-profile-2026-12-22.json:generic-api-key:8
