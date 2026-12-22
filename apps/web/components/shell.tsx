@@ -92,7 +92,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <aside id="workspace-navigation" ref={sidebarRef} onKeyDown={keepFocusInSidebar} className={`sidebar ${open ? "open" : ""}`}>
             <Link href="/" className="brand">
               <span className="brand-symbol">
-                <Radio size={21} />
+                <img src="/icon.svg" alt="" width={28} height={28} />
               </span>
               blind<span>signal</span>
             </Link>
@@ -146,7 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {landing ? (
             <Link href="/" className="brand">
               <span className="brand-symbol">
-                <Radio size={21} />
+                <img src="/icon.svg" alt="" width={28} height={28} />
               </span>
               blind<span>signal</span>
             </Link>
