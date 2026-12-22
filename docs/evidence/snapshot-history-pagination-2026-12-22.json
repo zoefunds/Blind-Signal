@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-22T08:32:06.976Z",
+  "apiDeployment": "dpl_6EqtzrFo2CevfLgyEGMAKf8NgzK1",
+  "serviceId": "1",
+  "versions": [
+    "10",
+    "9",
+    "8",
+    "7"
+  ],
+  "asOfLedger": 6380929,
+  "liveTwoPageCheck": true,
+  "isolatedPostgres110VersionCheck": true,
+  "newInsertionRegressionPassed": true,
+  "signatures": 0,
+  "broadcasts": 0,
+  "renderedBrowserVerified": false,
+  "passed": true
+}

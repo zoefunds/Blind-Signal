@@ -78,7 +78,15 @@ export function createApp(sql:Database=database()){
       return {...await envelope(rows.slice(0,q.limit).map(r=>({...r.data,metadata:kind==='provider'?(r.metadata && r.metadata.kind==='provider' && r.metadata.address===r.id && canonicalJson(r.metadata)===r.metadata_canonical && digest(r.metadata_canonical)===r.metadata_hash?r.metadata:null):r.metadata??null,...(kind==='service'?{snapshot:r.snapshot??null}:{}),...(kind==='provider'?{serviceCount:r.service_count,activeServiceCount:r.active_service_count}:{})}))),nextCursor:rows.length>q.limit?q.cursor+q.limit:null};});
   }
   app.get('/v1/services/:id',async(req)=>{const {id}=params(req);const service=await chain.getService(BigInt(id));const [m]=await sql`SELECT data FROM public_metadata WHERE hash=${Buffer.from(service.terms.metadata_hash).toString('hex')}`;return envelope({...service,metadata:m?.data??null,snapshot:service.latest>0n?await chain.getSnapshot(BigInt(id),service.latest):null});});
-  app.get('/v1/services/:id/snapshots',async(req)=>{const {id}=params(req);const rows=await sql`SELECT data FROM chain_objects WHERE deployment_id=${deployment.deploymentId} AND kind='snapshot' AND split_part(id,':',1)=${id} ORDER BY (data->'data'->>'version')::numeric DESC LIMIT 100`;return envelope(rows.map(r=>r.data));});
+  app.get('/v1/services/:id/snapshots',async(req)=>{
+    const {id}=params(req);
+    const q=z.object({limit:z.coerce.number().int().min(1).max(100).default(24),beforeVersion:Id.optional()}).strict().parse(req.query);
+    const rows=await sql`SELECT data FROM chain_objects WHERE deployment_id=${deployment.deploymentId} AND kind='snapshot' AND split_part(id,':',1)=${id}
+      AND (${q.beforeVersion??null}::numeric IS NULL OR (data->'data'->>'version')::numeric < ${q.beforeVersion??null}::numeric)
+      ORDER BY (data->'data'->>'version')::numeric DESC LIMIT ${q.limit+1}`;
+    const page=rows.slice(0,q.limit);
+    return {...await envelope(page.map(r=>r.data)),nextBeforeVersion:rows.length>q.limit?String(page[page.length-1].data.data.version):null};
+  });
   app.post('/v1/quotes',async(req)=>{const body=z.object({serviceId:Id,threshold:Id}).strict().parse(req.body);return {data:wire(await chain.quote(BigInt(body.serviceId),BigInt(body.threshold))),deploymentId:deployment.deploymentId,source:'AUTHORITATIVE_RPC'};});
   app.get('/v1/jobs/:id',async(req)=>{const {id}=params(req);return {...await envelope(await chain.getJob(BigInt(id))),source:'AUTHORITATIVE_RPC'};});
   app.get('/v1/jobs/:id/telemetry',async(req)=>{const {id}=params(req);const [row]=await sql`SELECT provider,stage,tx_hash,updated_at FROM provider_job_telemetry WHERE deployment_id=${deployment.deploymentId} AND job_id=${id}`;return {jobId:id,source:'PROVIDER_REPORTED',stage:row?.stage??null,provider:row?.provider??null,txHash:row?.tx_hash??null,updatedAt:row?.updated_at??null,fresh:!!row&&Date.now()-new Date(row.updated_at).getTime()<90000};});

@@ -283,10 +283,13 @@ export function Marketplace() {
   );
 }
 export function ServiceDetail({ id }: { id: string }) {
+  const [historyPages, setHistoryPages] = useState<string[]>([]);
+  useEffect(() => setHistoryPages([]), [id]);
+  const beforeVersion = historyPages.at(-1);
   const router = useRouter(),
     q = useApi<Envelope<Service>>(`/v1/services/${id}`, 20000),
-    history = useApi<Envelope<NonNullable<Service["snapshot"]>[]>>(
-      `/v1/services/${id}/snapshots`,
+    history = useApi<Envelope<NonNullable<Service["snapshot"]>[]> & {nextBeforeVersion:string|null}>(
+      `/v1/services/${id}/snapshots?limit=12${beforeVersion ? `&beforeVersion=${beforeVersion}` : ""}`,
     ),
     presence = useApi<{online:boolean;lastSeen:string|null;source:string}>(
       q.data ? `/v1/providers/${q.data.data.provider}/presence` : null,15000,
@@ -425,8 +428,13 @@ export function ServiceDetail({ id }: { id: string }) {
               ))
             )}
             {history.data?.data.length === 0 && (
-              <p>No snapshots registered yet.</p>
+              <p>{beforeVersion ? "No older snapshots in this indexed history." : "No snapshots registered yet."}</p>
             )}
+            <IndexStatus data={history.data} />
+            <div className="form-actions" aria-label="Snapshot history pages">
+              {historyPages.length > 0 && <Button className="secondary" onClick={() => setHistoryPages(pages => pages.slice(0, -1))}>Newer snapshots</Button>}
+              {history.data?.nextBeforeVersion && <Button className="secondary" onClick={() => setHistoryPages(pages => [...pages, history.data!.nextBeforeVersion!])}>Older snapshots</Button>}
+            </div>
           </Panel>
         </div>
         <Panel title="Your query" className="sticky">

@@ -10,7 +10,7 @@ Production: [blind-signal-api.vercel.app](https://blind-signal-api.vercel.app/re
 | `/v1/funding/usdc` | GET | Official Testnet faucet instructions |
 | `/v1/funding/xlm` | POST | Friendbot XLM for a new public account; no USDC |
 | `/v1/services`, `/v1/jobs`, `/v1/vaults`, `/v1/providers` | GET | Paginated indexed public lists with supported filters. Provider rows include decimal-string `serviceCount` and `activeServiceCount` across that provider's services in the current deployment, independent of page size. Active count describes the service flag, not snapshot freshness or provider availability. |
-| `/v1/services/:id`, `/v1/services/:id/snapshots` | GET | Authoritative service detail; indexed snapshot history |
+| `/v1/services/:id`, `/v1/services/:id/snapshots` | GET | Authoritative service detail; indexed snapshot history. History accepts `limit` (1–100, default 24) and optional positive decimal-string `beforeVersion`; `nextBeforeVersion` is the exclusive cursor for older versions, or null. New snapshots do not shift subsequent older pages. |
 | `/v1/quotes` | POST | Authoritative current quote for `serviceId`, `threshold` |
 | `/v1/jobs/:id`, `/v1/vaults/:id`, `/v1/providers/:address` | GET | Authoritative RPC detail |
 | `/v1/providers/:address/stats` | GET | Full indexed provider service/job counts, confirmed payout totals and seven latest creation-day aggregates |
