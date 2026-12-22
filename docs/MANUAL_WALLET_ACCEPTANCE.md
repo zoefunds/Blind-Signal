@@ -8,8 +8,18 @@ The [installed Varial buyer purchase for job #51](evidence/ui/installed-varial-p
 
 1. Use the deployed [BlindSignal app](https://blind-signal.vercel.app/) in Chrome with the official [Varial wallet](https://varialwallet.com/) (formerly Freighter). Select **Stellar Testnet** inside Varial. Record only the public G-address. The legacy `@stellar/freighter-api` transport remains compatible with Varial; the installed Varial journey is the wallet acceptance target.
 2. Open [onboarding](https://blind-signal.vercel.app/onboarding) and connect the wallet. If the account has no XLM, use the app's Testnet Friendbot action and confirm the resulting account on Horizon. Check the official Circle Testnet USDC issuer and trustline before sending any test funds. After the wallet signs, review the saved transaction and click **Submit signed trustline on Testnet** separately. Friendbot provides XLM, not USDC.
-3. Obtain at least 1.0 **testnet** USDC in this wallet from Circle's faucet or a dedicated Testnet account. Verify the classic trustline and balance against the pinned asset in [the deployment manifest](../deployments/testnet.json). Never use mainnet funds.
+3. Keep the official USDC balance at zero until the U02 insufficient-funds check has been recorded. Only after that check and a separately reviewed decision to resume financial testing, obtain at least 1.0 **testnet** USDC in this wallet from Circle's faucet or a dedicated Testnet account. Verify the classic trustline and balance against the pinned asset in [the deployment manifest](../deployments/testnet.json). Never use mainnet funds.
 4. Check the [live demo preflight](https://blind-signal.vercel.app/demo) and [API readiness](https://blind-signal-api.vercel.app/readyz). If the index is stale, the provider is offline, or the service snapshot is stale, record the degraded state and wait for a fresh authoritative quote; do not claim settlement.
+
+## Next session order
+
+1. Record the new user-controlled Testnet public address and verify it differs from the historical installed buyer and all local automation identities. The user keeps all wallet secrets; do not import this account into local test scripts.
+2. Complete network refusal and connection/reconnection checks without requesting a transaction signature. If a named network is unavailable in the installed wallet, record that limitation rather than claim it passed.
+3. Review the exact official Circle trustline transaction separately with the owner. Signing and submission are separate actions. A disappearing prompt or unexpected returned signature stops the session; reconcile the original hash before proceeding.
+4. With the trustline confirmed and official USDC still zero, verify the insufficient-funds guard requests no signature. Only then arrange official Testnet USDC for subsequent approved financial cases.
+5. Review the remaining cancellation, purchase, timeout/refund and provider steps with the owner one at a time. Capture the saved hash before submission and reconcile it before another intent.
+
+The fresh-account request is pending. It is preparation for a new isolated session, not evidence that job #52 is explained or that any remaining acceptance case has passed. The financial-test pause remains in force until the owner and operator review the isolated signing path.
 
 ## Cases to execute
 
