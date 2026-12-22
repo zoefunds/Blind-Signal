@@ -140,6 +140,22 @@ try{
    await page.getByRole('button',{name:'Back'}).click();
    await expect(scope.locator('input')).toHaveValue('AUDIT-SENSOR-01');
    checks.push('Service wizard validated eight fields inline including markup rejection, retained entered values across steps, passed automated WCAG A/AA, and never published');
+   await page.goto(origin+'/provider/services/1',{waitUntil:'networkidle'});
+   const updatePrice=page.getByRole('button',{name:'Update future price'});
+   const futurePrice=page.locator('label.field').filter({has:page.locator('span:text-is("New price (test USDC)")')});
+   await expect(updatePrice).toBeDisabled();
+   await futurePrice.locator('input').fill('0');
+   await expect(futurePrice.getByRole('alert')).toContainText('positive test USDC price');
+   await expect(futurePrice.locator('input')).toHaveAttribute('aria-invalid','true');
+   await expect(updatePrice).toBeDisabled();
+   await futurePrice.locator('input').fill('0.60');
+   await expect(futurePrice.getByRole('alert')).toHaveCount(0);
+   await expect(updatePrice).toBeEnabled();
+   await updatePrice.click();
+   const review=page.getByRole('dialog',{name:'Update future price'});
+   await expect(review.getByRole('button',{name:'Review in wallet & sign'})).toBeEnabled({timeout:30000});
+   await review.getByRole('button',{name:'Close dialog'}).click();
+   checks.push('Future-price input blocks invalid values and valid value opens read-only review without signing');
   }
   assert.equal(transactions,0);
   assert.equal(metadataWrites,0,'validation-only journey must not write service metadata');
@@ -149,6 +165,6 @@ try{
   await context.close();
  }
  report.passed=true;
- json('docs/evidence/ui/authenticated-actions-2026-12-20.json',report);
+ json('docs/evidence/ui/authenticated-actions-2026-12-22.json',report);
  console.log(JSON.stringify({origin,roles:report.roles.map(({role,checks,messageSignatures,transactionSignatures})=>({role,checks:checks.length,messageSignatures,transactionSignatures})),passed:true}));
 }finally{await browser.close();}

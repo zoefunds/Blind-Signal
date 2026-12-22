@@ -776,6 +776,11 @@ function ServiceControls({ id }: { id: string }) {
     snapshot.scope_tag === BigInt("0x" + s.scope_tag.$bytes).toString() &&
     snapshot.template_id === String(s.terms.template_id) &&
     snapshot.snapshot_version === String(BigInt(s.latest) + 1n);
+  let priceError: string | undefined;
+  if (price) {
+    try { parseMoney(price); }
+    catch { priceError = "Enter a positive test USDC price with at most seven decimal places."; }
+  }
   return (
     <div className="split">
       <div className="stack">
@@ -905,11 +910,12 @@ function ServiceControls({ id }: { id: string }) {
               ["Registered snapshot", `v${s.latest}`],
             ]}
           />
-          <Field label="New price (test USDC)">
+          <Field label="New price (test USDC)" hint="Applies only to future queries. Enter up to seven decimal places." error={priceError}>
             <input
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               inputMode="decimal"
+              aria-invalid={!!priceError}
             />
           </Field>
           <div style={{ marginTop: 18 }}>
@@ -917,6 +923,7 @@ function ServiceControls({ id }: { id: string }) {
               label="Update future price"
               method="update_service_price"
                 scope={`service:${id}`}
+              disabled={!price || !!priceError}
               args={() => ({ id: BigInt(id), price: parseMoney(price) })}
               description="This price applies only to newly funded jobs. Existing quotes must be reviewed again; funded jobs retain their original price."
               onSuccess={() => void q.refetch()}
