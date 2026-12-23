@@ -1,0 +1,47 @@
+{
+  "observedAtUtc": "2026-12-23T04:36:02.764Z",
+  "origin": "https://blind-signal.vercel.app",
+  "checks": [
+    "Raw specification link opens the actual same-origin endpoint",
+    "Download matches committed specification; pending state disables duplicate requests",
+    "Isolated 503 clears prior success and Retry downloads real API response",
+    "Malformed and empty isolated responses are rejected; real retry succeeds"
+  ],
+  "viewports": [
+    {
+      "width": 320,
+      "overflow": false,
+      "automatedA11yViolations": 0
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "automatedA11yViolations": 0
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "automatedA11yViolations": 0
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "automatedA11yViolations": 0
+    },
+    {
+      "width": 3440,
+      "overflow": false,
+      "automatedA11yViolations": 0
+    }
+  ],
+  "specificationSha256": "87b547e6a4248b84887b27429f3b503ec51d9655f942b724b33c040dd0a32ca0",
+  "separateSignSubmitGuidance": true,
+  "pageErrors": [],
+  "signatures": 0,
+  "broadcasts": 0,
+  "scope": "Real hosted documentation and downloads. Outage/malformed/empty responses and delayed response are isolated Playwright interceptions only. No installed wallet interaction; automated accessibility is not manual screen-reader acceptance.",
+  "frontendDeploymentId": "dpl_5Cu7Jwfyuc3VRwL31BwQmzBLcc7w",
+  "frontendReady": true,
+  "mobileScreenshot": "docs/evidence/ui/api-documentation-390-2026-12-23.png",
+  "mobileScreenshotInspected": true
+}

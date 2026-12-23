@@ -96,7 +96,7 @@
     "testnet:refresh-snapshots": "tsx scripts/refresh-snapshots.ts",
     "testnet:sync-rotated-snapshots": "tsx scripts/sync-provider-rotated-snapshots.ts",
     "testnet:upload-current-provider-snapshots": "tsx scripts/upload-current-provider-snapshots-env.ts",
-    "ui:test": "node --import=tsx tests/ui/provider-profile-review.mjs && node --import=tsx tests/ui/transaction-state.mjs && node --import=tsx tests/ui/trustline-intent.mjs && node --import=tsx tests/sdk/recover-signed.mjs && node --import=tsx tests/sdk/quote-after-signing.mjs && node tests/ui/smoke.mjs && node tests/ui/landing-mobile-nav.mjs && node tests/ui/landing-outcomes.mjs && node tests/ui/interactions.mjs && node tests/ui/responsive-extremes.mjs && node tests/ui/wallet-guards.mjs && node tests/ui/pending-recovery.mjs && node tests/ui/trustline-recovery.mjs && node tests/ui/trustline-sign-submit-gate.mjs && node tests/ui/provider-heartbeat-monitor.mjs && node tests/ui/provider-failure-monitor.mjs",
+    "ui:test": "node --import=tsx tests/ui/provider-profile-review.mjs && node --import=tsx tests/ui/transaction-state.mjs && node --import=tsx tests/ui/trustline-intent.mjs && node --import=tsx tests/sdk/recover-signed.mjs && node --import=tsx tests/sdk/quote-after-signing.mjs && node tests/ui/smoke.mjs && node tests/ui/landing-mobile-nav.mjs && node tests/ui/landing-outcomes.mjs && node tests/ui/interactions.mjs && node tests/ui/responsive-extremes.mjs && node tests/ui/wallet-guards.mjs && node tests/ui/pending-recovery.mjs && node tests/ui/trustline-recovery.mjs && node tests/ui/trustline-sign-submit-gate.mjs && node tests/ui/provider-heartbeat-monitor.mjs && node tests/ui/provider-failure-monitor.mjs && node tests/ui/api-documentation.mjs",
     "ui:privacy-egress": "node tests/ui/provider-private-egress.mjs --isolated-auth",
     "ui:privacy-egress-live": "node tests/ui/provider-private-egress.mjs",
     "ui:landing-nav": "node tests/ui/landing-mobile-nav.mjs",
@@ -138,6 +138,7 @@
     "test:notification-marker": "node --import=tsx tests/api/notification-marker.mjs",
     "test:automation-buyer-isolation": "node tests/security/automation-buyer-isolation.mjs",
     "api:spec": "node --import=tsx scripts/export-openapi.mjs",
-    "api:spec:check": "node --import=tsx scripts/export-openapi.mjs --check && node --import=tsx tests/api/openapi.mjs"
+    "api:spec:check": "node --import=tsx scripts/export-openapi.mjs --check && node --import=tsx tests/api/openapi.mjs",
+    "ui:api-docs": "node tests/ui/api-documentation.mjs"
   }
 }

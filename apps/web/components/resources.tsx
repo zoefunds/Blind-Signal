@@ -121,6 +121,44 @@ export function Docs({ topic }: { topic?: string }) {
     </>
   );
 }
+function ApiSpecification() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [saved, setSaved] = useState(false);
+  async function saveSpecification() {
+    if (busy) return;
+    setBusy(true); setError(null); setSaved(false);
+    try {
+      const document = await api<{ openapi?: unknown; info?: { title?: unknown }; paths?: unknown }>("/openapi.json");
+      if (typeof document.openapi !== "string" || !document.openapi.startsWith("3.1.") ||
+          document.info?.title !== "BlindSignal Testnet API" || !document.paths ||
+          typeof document.paths !== "object" || Array.isArray(document.paths) ||
+          Object.keys(document.paths).length === 0) {
+        throw new Error("The API returned an invalid specification. Please try again.");
+      }
+      download("blindsignal-openapi.json", document);
+      setSaved(true);
+    } catch (cause) { setError(cause); }
+    finally { setBusy(false); }
+  }
+  return <section aria-label="OpenAPI specification">
+    <h2>Complete OpenAPI specification</h2>
+    <p>Download the machine-readable API contract for your client or API explorer.
+      It includes authentication, request validation, pagination and response schemas.
+      Wallet sessions coordinate access; only Stellar contracts authorize settlement.</p>
+    <p><a className="text-link" href="/api/openapi.json" target="_blank" rel="noreferrer">
+      Open API specification <ArrowUpRight size={16} />
+    </a></p>
+    <Button className="secondary" busy={busy} onClick={() => void saveSpecification()}>
+      <Download size={16} />{busy ? "Downloading specification…" : "Download OpenAPI JSON"}
+    </Button>
+    <p role="status" aria-live="polite">{saved ? "Specification downloaded. Import blindsignal-openapi.json into your API tool." : ""}</p>
+    {error != null && <ErrorBox error={error} retry={() => void saveSpecification()} />}
+    <p>Browser sessions use an HttpOnly cookie and a CSRF token for mutations.
+      Local CLI clients use a bearer session. Never paste a wallet secret into an API tool.
+      A successful quote or simulation does not transfer funds.</p>
+  </section>;
+}
 function DocContent({ topic }: { topic: string }) {
   if (topic === "getting-started")
     return (
@@ -141,7 +179,8 @@ function DocContent({ topic }: { topic: string }) {
           </li>
           <li>
             Review price, fee, payout, snapshot, and expiry. Sign the exact
-            escrow transaction.
+            escrow transaction, then use the separate Submit action to broadcast
+            it. Keep the original transaction hash if confirmation is interrupted.
           </li>
           <li>
             Follow the job monitor. A valid YES or NO is billable. If no proof
@@ -244,6 +283,9 @@ function DocContent({ topic }: { topic: string }) {
           Same-origin browser requests use <code>/api/v1</code>. Monetary writes
           are signed locally and submitted directly to Stellar RPC.
         </p>
+        <ApiSpecification />
+        <h2>Common endpoints</h2>
+        <p>This table is a quick reference. The specification includes every API operation.</p>
         <div className="table-wrap" role="region" aria-label="Public API interfaces table" tabIndex={0}>
           <table>
             <thead>
@@ -305,7 +347,8 @@ function DocContent({ topic }: { topic: string }) {
         </div>
         <pre className="code">{`curl https://blind-signal.vercel.app/api/v1/services\n\ncurl -X POST https://blind-signal.vercel.app/api/v1/quotes \\\n  -H 'Content-Type: application/json' \\\n  -d '{"serviceId":"1","threshold":"500"}'`}</pre>
         <p>
-          All monetary amounts and u64 IDs are decimal strings. Bytes use{" "}
+          Atomic monetary amounts and u64 IDs are decimal strings. Wallet balance
+          responses use decimal token amounts, as described in the schema. Bytes use{" "}
           <code>{'{"$bytes":"hex"}'}</code>. Indexed responses disclose
           deployment, ledger, freshness, and any history gap. Treat stale
           indexes as discovery data; signing always revalidates current state.
