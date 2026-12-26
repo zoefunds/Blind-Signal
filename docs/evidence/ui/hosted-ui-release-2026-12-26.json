@@ -1,0 +1,484 @@
+{
+  "sourceCommit": "866f55d",
+  "origin": "https://blind-signal.vercel.app",
+  "command": "WEB_ORIGIN=https://blind-signal.vercel.app pnpm ui:test",
+  "exitCode": 0,
+  "completedAtUtc": "2026-12-26T06:05:33.090Z",
+  "installedVarialVerified": false,
+  "checks": {
+    "landingNavigation": {
+      "observedAtUtc": "2026-12-26T06:00:12.693Z",
+      "origin": "https://blind-signal.vercel.app",
+      "scope": "Actual rendered landing navigation; no wallet or transaction request",
+      "results": [
+        {
+          "width": 320,
+          "status": 200,
+          "menuTouchTargetPx": [
+            44,
+            44
+          ],
+          "visibleIcon": true,
+          "noOverlap": true,
+          "noOverflow": true,
+          "keyboardEscape": true
+        },
+        {
+          "width": 390,
+          "status": 200,
+          "menuTouchTargetPx": [
+            44,
+            44
+          ],
+          "visibleIcon": true,
+          "noOverlap": true,
+          "noOverflow": true,
+          "keyboardEscape": true
+        },
+        {
+          "width": 768,
+          "status": 200,
+          "menuTouchTargetPx": [
+            44,
+            44
+          ],
+          "visibleIcon": true,
+          "noOverlap": true,
+          "noOverflow": true,
+          "keyboardEscape": true
+        }
+      ],
+      "desktopNavigationVisible": true,
+      "mobileMenuAccessibilityViolations": [],
+      "pageErrors": [],
+      "passed": true
+    },
+    "landingOutcomes": {
+      "observedAtUtc": "2026-12-26T06:00:24.060Z",
+      "origin": "https://blind-signal.vercel.app",
+      "api": "https://blind-signal-api.vercel.app",
+      "source": "Actual indexed Testnet events and authoritative job/receipt; outage state tested with an explicitly isolated HTTP 503",
+      "events": {
+        "settled": {
+          "jobId": "63",
+          "ledger": "6351604",
+          "txHash": "87da43bae45963dea7dcb5c60ee14cf0fdc34af1551a0ee01f27fe2ab518300a"
+        },
+        "refunded": {
+          "jobId": "55",
+          "ledger": "6306430",
+          "txHash": "663473bd9d4214413e9d31d2477f373ff15e4d663bdd184cf923c5a50e3c3dda"
+        }
+      },
+      "settledProofVerifiedOnChain": true,
+      "refundStatus": 3,
+      "widths": [
+        {
+          "width": 390,
+          "status": 200,
+          "settledJob": "63",
+          "refundedJob": "55",
+          "noOverflow": true
+        },
+        {
+          "width": 1440,
+          "status": 200,
+          "settledJob": "63",
+          "refundedJob": "55",
+          "noOverflow": true
+        }
+      ],
+      "mobileAccessibilityViolations": [],
+      "isolatedErrorState": true,
+      "pageErrors": [],
+      "passed": true
+    },
+    "responsive": {
+      "observedAtUtc": "2026-12-26T06:01:56.703Z",
+      "origin": "https://blind-signal.vercel.app",
+      "viewports": [
+        320,
+        3440
+      ],
+      "routeCount": 25,
+      "checks": [
+        {
+          "width": 320,
+          "route": "/",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/marketplace",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/marketplace/1",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/jobs",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/jobs/40",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/receipts/40",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/agents",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/agents/new",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/agents/2",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/provider",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/provider/inbox",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/provider/earnings",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/provider/services/new",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/provider/services/1",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/providers",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/explorer",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/docs",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/docs/api",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/docs/privacy",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/demo",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/onboarding",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/profile",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/settings",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/notifications",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "route": "/support",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 320,
+          "pageErrors": []
+        },
+        {
+          "width": 3440,
+          "route": "/",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/marketplace",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/marketplace/1",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/jobs",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/jobs/40",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/receipts/40",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/agents",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/agents/new",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/agents/2",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/provider",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/provider/inbox",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/provider/earnings",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/provider/services/new",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/provider/services/1",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/providers",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/explorer",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/docs",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/docs/api",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/docs/privacy",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/demo",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/onboarding",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/profile",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/settings",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/notifications",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "route": "/support",
+          "status": 200,
+          "overflow": false
+        },
+        {
+          "width": 3440,
+          "pageErrors": []
+        }
+      ],
+      "failures": [],
+      "passed": true
+    },
+    "providerFailure": {
+      "observedAtUtc": "2026-12-26T06:05:19.675Z",
+      "origin": "https://blind-signal.vercel.app",
+      "jobId": "45",
+      "mode": "ISOLATED_PENDING_AND_TELEMETRY_RESPONSES_FROM_REAL_REFUNDED_TESTNET_JOB",
+      "freshProviderErrorVisible": true,
+      "failedSettlementVisible": true,
+      "staleErrorNotPresentedAsCurrent": true,
+      "unresolvedSettlementRequiresChainCheck": true,
+      "refundDisabledBeforeLedgerDeadline": true,
+      "viewports": [
+        320,
+        390
+      ],
+      "mobileOverflow": false,
+      "automatedWcagViolations": 0,
+      "pageErrors": [],
+      "screenshots": [
+        "docs/evidence/ui/provider-issue-320.png",
+        "docs/evidence/ui/provider-issue-390.png"
+      ],
+      "passed": true
+    },
+    "apiDocs": {
+      "observedAtUtc": "2026-12-26T06:05:33.090Z",
+      "origin": "https://blind-signal.vercel.app",
+      "checks": [
+        "Raw specification link opens the actual same-origin endpoint",
+        "Download matches committed specification; pending state disables duplicate requests",
+        "Isolated 503 clears prior success and Retry downloads real API response",
+        "Malformed and empty isolated responses are rejected; real retry succeeds"
+      ],
+      "viewports": [
+        {
+          "width": 320,
+          "overflow": false,
+          "automatedA11yViolations": 0
+        },
+        {
+          "width": 390,
+          "overflow": false,
+          "automatedA11yViolations": 0
+        },
+        {
+          "width": 768,
+          "overflow": false,
+          "automatedA11yViolations": 0
+        },
+        {
+          "width": 1440,
+          "overflow": false,
+          "automatedA11yViolations": 0
+        },
+        {
+          "width": 3440,
+          "overflow": false,
+          "automatedA11yViolations": 0
+        }
+      ],
+      "specificationSha256": "87b547e6a4248b84887b27429f3b503ec51d9655f942b724b33c040dd0a32ca0",
+      "separateSignSubmitGuidance": true,
+      "pageErrors": [],
+      "signatures": 0,
+      "broadcasts": 0,
+      "scope": "Real hosted documentation and downloads. Outage/malformed/empty responses and delayed response are isolated Playwright interceptions only. No installed wallet interaction; automated accessibility is not manual screen-reader acceptance."
+    }
+  }
+}
