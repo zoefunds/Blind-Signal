@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Download, Upload } from "lucide-react";
+import { ArrowUpRight, Download, Upload, RefreshCw } from "lucide-react";
 import {
   api,
   ApiError,
@@ -1051,12 +1051,14 @@ export function ProviderDirectory() {
   const [cursor, setCursor] = useState(0);
   const q = useApi<Envelope<{ address: string; active: boolean; serviceCount: string; activeServiceCount: string; metadata: ProviderProfile | null }[]>>(
     `/v1/providers?limit=24&cursor=${cursor}`,
+    10000,
   );
   return (
     <>
       <PageTitle
         eyebrow="Public registry"
         title="Data providers"
+        action={<Button className="secondary" busy={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={16} />Refresh providers</Button>}
         description="Registered on-chain identities. Registration is self-attestation, not independent verification of their data."
       />
       {q.isPending ? (
@@ -1098,10 +1100,10 @@ export function ProviderDirectory() {
         </Empty>
       )}
       <IndexStatus data={q.data} />
-      <div className="form-actions" aria-label="Provider pages">
+      <nav className="form-actions" aria-label="Provider pages">
         {cursor > 0 && <Button className="secondary" onClick={() => setCursor(Math.max(0, cursor - 24))}>Previous</Button>}
         {q.data?.nextCursor != null && <Button className="secondary" onClick={() => setCursor(q.data!.nextCursor!)}>Next</Button>}
-      </div>
+      </nav>
     </>
   );
 }
