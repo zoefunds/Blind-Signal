@@ -34,10 +34,10 @@ try{
     .catch(error=>window.postMessage({source:'FREIGHTER_EXTERNAL_MSG_RESPONSE',messagedId:request.messageId,apiError:{code:-1,message:String(error)}},window.location.origin));
   });
  });
- await page.goto(origin+'/agents/10',{waitUntil:'networkidle'});
+ await page.goto(origin+'/agents/14',{waitUntil:'networkidle'});
  await page.locator('#main-content').getByRole('button',{name:'Connect wallet'}).click();
- await page.locator('#main-content').getByRole('button',{name:'Sign in with wallet'}).click();
- await expect(page.getByText('pnpm agent:listen --vault 10')).toBeVisible();
+ await page.locator('section').filter({hasText:'Agent execution'}).getByRole('button',{name:'Sign in with wallet'}).click();
+ await expect(page.getByText('pnpm agent:listen --vault 14')).toBeVisible();
  await expect(page.getByRole('button',{name:'Queue agent run'})).toBeDisabled();
  await expect(page.getByText('No agent runs have been requested for this vault.')).toBeVisible();
  assert.equal(messageSignatures,1);assert.equal(transactionSignatures,0);
