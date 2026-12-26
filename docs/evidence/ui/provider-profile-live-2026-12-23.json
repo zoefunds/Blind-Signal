@@ -1,0 +1,40 @@
+{
+  "observedAtUtc": "2026-12-26T05:57:08.011Z",
+  "network": "Stellar Testnet",
+  "deploymentId": "ec96b39737626baaa6dcc1ea9f6cba76fe0eda30b94c7b6f32f6c87731331111",
+  "provider": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+  "metadata": {
+    "title": "BlindSignal Browser Test Provider",
+    "description": "Dedicated synthetic provider for independently reproducible browser proving and settlement checks. No real customer records. Testnet assets only.",
+    "kind": "provider",
+    "version": 1,
+    "address": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+    "provenance": "PROVIDER_SELF_ATTESTED"
+  },
+  "metadataHash": "bd4a92d3c9c11bc18890dcb8d7361dae8f93bda8c4cc3f563027b83f2e7d5972",
+  "transaction": {
+    "hash": "35849cce7032f805dbe3c2e723a0f5487f10f2e67fdce222495bce9cfd853575",
+    "ledger": 6395422,
+    "closedAtUtc": "2026-12-23T04:39:28Z",
+    "source": "GBOB32IU35MPRS65LBIMN3UAG2ZXETOYOUT4GQ7MUBHJTBSCFQQPS32W",
+    "feeChargedStroops": "159692"
+  },
+  "activeUnchanged": true,
+  "service7Unchanged": true,
+  "officialUsdcEffects": 0,
+  "profilePersistedAfterReload": true,
+  "directoryRendered": true,
+  "indexCatchupPoll": true,
+  "manualRefresh": true,
+  "isolatedStaleDirectoryResponse": true,
+  "reviewMatches": null,
+  "signedNotAutoSubmitted": null,
+  "replay": true,
+  "transactionSignaturesThisRun": 0,
+  "pageErrors": [],
+  "documentOverflow": false,
+  "automatedA11yViolations": 0,
+  "signer": "ISOLATED_NODE_PROVIDER_BROWSER_IDENTITY_NOT_INSTALLED_VARIAL",
+  "scope": "Actual hosted UI profile update and on-chain metadata commitment using the dedicated synthetic provider identity. Does not establish installed Varial provider approval.",
+  "passed": true
+}
