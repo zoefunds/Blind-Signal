@@ -63,3 +63,5 @@ GitHub Actions has not executed a job because GitHub reports an unresolved owner
 - **Suspected key exposure:** stop the synthetic worker, revoke affected agent vaults when possible, inspect active funded obligations, rotate limited identities where protocol rules allow, and publish an incident note. Existing jobs remain bound to original provider/terms and may require expiry refunds.
 
 See [SECURITY.md](SECURITY.md) for threat boundaries and [ACCEPTANCE.md](ACCEPTANCE.md) for checks that remain open.
+
+A fresh database may start after the deployment ledger has aged out of Stellar RPC. The indexer resumes at the oldest ledger reported by RPC and rebuilds current public objects from contract reads. The catalog can serve data while `/readyz` returns 503 with `coverageGap: true`. Historical events and proof bundles outside retention require a verified archive.

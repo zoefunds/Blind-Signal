@@ -8,8 +8,22 @@ export async function indexOnce(sql:Database){
   const [saved]=await sql`SELECT * FROM indexer_cursors WHERE deployment_id=${d}`;
   let events;
   let gap=Boolean(saved?.coverage_gap);
-  try{events=await chain.server.getEvents({filters:[{type:'contract',contractIds:[deployment.protocolId]}],limit:100,...(saved?.cursor?{cursor:saved.cursor}:{startLedger:deployment.deploymentLedger})});}
-  catch(e){if(!/old|range|retention/i.test(String(e)))throw e;gap=true;const latest=await chain.server.getLatestLedger();events=await chain.server.getEvents({filters:[{type:'contract',contractIds:[deployment.protocolId]}],limit:100,startLedger:latest.sequence-10});}
+  const filters=[{type:'contract' as const,contractIds:[deployment.protocolId]}];
+  const startLedger=saved ? Number(saved.ledger) : deployment.deploymentLedger;
+  try {
+    events=await chain.server.getEvents({filters,limit:100,...(saved?.cursor?{cursor:saved.cursor}:{startLedger})});
+  } catch (error) {
+    // RPC may reject with a plain JSON object rather than an Error instance.
+    const message=error && typeof error==='object' && 'message' in error ? String(error.message) : String(error);
+    const range=/startLedger must be within the ledger range: (\d+) - (\d+)/i.exec(message);
+    if (!range) throw error;
+    const oldest=Number(range[1]), latest=Number(range[2]);
+    if (!Number.isSafeInteger(oldest) || !Number.isSafeInteger(latest) || oldest>latest) throw error;
+    // A checkpoint above the reported tip is not a history-retention gap.
+    if (!saved?.cursor && startLedger>latest) throw error;
+    gap=true;
+    events=await chain.server.getEvents({filters,limit:100,startLedger:oldest});
+  }
   const c=await chain.getCounters();
   if(c.services>1000n||c.jobs>1000n||c.vaults>1000n)throw new Error('BOUNDED_REBUILD_LIMIT_REQUIRES_PAGINATED_OPERATOR_REBUILD');
   const objects:Array<{kind:string,id:string,data:unknown}>=[];const owners=new Set<string>();
