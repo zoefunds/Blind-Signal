@@ -463,3 +463,4 @@ Public app and final Testnet protocol are deployed. No independent audit or fina
 
 - Confirmed the remaining low dependency advisory is `elliptic` through `circomlibjs` and ethers, with no patched version listed by the audit. Updated attribution and acceptance documentation for the Axios override and post-patch settlement.
 - A December 26 unauthenticated link check returned HTTP 200 for the live landing page, demo, job #64 receipt, API readiness, job #64 public proof endpoint, and raw GitHub README. HTTP status verifies reachability only. The earlier on-chain observer verified the proof and payout.
+- Current source recheck passed all six pinned artifact hashes and generated binding comparison against protocol WASM SHA-256 `8df361769ff1b1a48519307ba8b3d7158897efed614e10e17ba523361590ce49`. Remaining acceptance rows still require installed-wallet, full interaction, and hosted CI evidence.
