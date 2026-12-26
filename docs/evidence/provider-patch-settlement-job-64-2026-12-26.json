@@ -1,0 +1,22 @@
+{
+  "network": "Stellar Testnet",
+  "jobId": "64",
+  "fundingHash": "5e414b340c89f37f3aa9bdc6d0beaa2689c78a4df4dc776227257a06b5f975dc",
+  "fundingLedger": 6448550,
+  "settlementHash": "67d31ae5909fc6c099d62d8cedfff5f3994294e55ef2e5acd536f43f433453e1",
+  "settlementLedger": 6448554,
+  "snapshotVersion": "15",
+  "answer": true,
+  "proofDigest": "d2ca8c588f4213d986f8f4d0967c6551fa52d610896cf2c1d93c394bcb730fc8",
+  "publicBundleVerified": true,
+  "officialUsdcEffects": {
+    "buyerDebit": "0.5000000",
+    "escrowCredit": "0.5000000",
+    "providerCredit": "0.4900000",
+    "treasuryCredit": "0.0100000"
+  },
+  "buyer": "GD65SEAGHLUVZCSGI6XD77DMINZGDSNEHNE3R2SRV6QHXAWFWN3LJPIY",
+  "providerDeployment": "dpl_5hq1cqEAzuQSrKnigLr6Gy46qKWF",
+  "mode": "Local SDK buyer signer and hosted synthetic provider, followed by independent read-only observer. Not installed Varial.",
+  "passed": true
+}
